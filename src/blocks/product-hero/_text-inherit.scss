@@ -1,0 +1,22 @@
+// What follows the color of the block once the merchant chose it.
+@mixin apply {
+	// The theme colors headings, prices and the like with rules of its own, which
+	// beat the inheritance and would leave a dark title on the dark block of a
+	// merchant who chose a light text color. Every text follows the color of the
+	// block once the merchant chose the text color of the block. Without a color
+	// chosen, the theme's own colors stay. The class of the block is there twice
+	// for the title and the description: the weight these rules always had.
+	.wpdefcs-product-hero.wpdefcs-product-hero.has-text-color .wpdefcs-product-hero__title,
+	.wpdefcs-product-hero.wpdefcs-product-hero.has-text-color .wpdefcs-product-hero__description,
+	.wpdefcs-product-hero.has-text-color .wpdefcs-product-hero__stock,
+	.wpdefcs-product-hero.has-text-color .wp-block-wpdefcs-hero-price * {
+		color: inherit;
+	}
+
+	// The headings and the paragraphs the merchant adds, which the theme colors
+	// as well, unless they have a color of their own. The texts of the Hero
+	// itself are left out: the rules above already say what they are.
+	.wpdefcs-product-hero.has-text-color .wpdefcs-product-hero__content :where(h1, h2, h3, h4, h5, h6, p):not(.has-text-color, .wpdefcs-product-hero__title, .wpdefcs-product-hero__description) {
+		color: inherit;
+	}
+}

@@ -1,0 +1,236 @@
+// What the two lists of products (the Product Grid and the Product Carousel)
+// share in their look: the accent, the room and the soft light of a section,
+// the label and the title above the products, the card of the plugin, its
+// button and how much a product on sale saves. The colors come from the
+// server (ProductList): --wpdefcs-accent, --wpdefcs-on-accent and
+// --wpdefcs-paper, on the root.
+// $root: the block's root class, without the dot.
+// $item: class of an element with a button of its own, or null.
+@mixin product-list($root, $item: null) {
+	$b: ".#{$root}";
+	$skip-own: "";
+
+	@if $item {
+		$skip-own: ":not(.#{$item}--own-button *)";
+	}
+
+	#{$b} {
+		// The accent as a text over the background of the block: a step toward
+		// the text, so a light accent is still read.
+		--wpdefcs-accent-text: color-mix(in srgb, var(--wpdefcs-accent, currentcolor) 82%, currentcolor);
+	}
+
+	// The block is a section of the page: it has room above and below, and a
+	// soft light of the accent at its top. One class and no more, so the
+	// spacing and the background chosen for the block in the editor win.
+	:where(#{$b}) {
+		padding-block: clamp(2rem, 5vw, 4rem);
+		background-image: radial-gradient(ellipse 70% 55% at 50% 0%, color-mix(in srgb, var(--wpdefcs-accent, transparent) 9%, transparent), transparent 100%);
+	}
+
+	// In the dark scheme the arrows of a row are the block's: a light arrow on
+	// its dark background. Colors chosen for them are inline on the root, and
+	// win.
+	:where(#{$b}--scheme-dark) {
+		--wpdefcs-arrow-color: #f4f6f8;
+		--wpdefcs-arrow-bg: #0f1319d9;
+	}
+
+	// The heading: a label, the title and a text.
+	#{$b}__header {
+		container-name: wpdefcs-header;
+		container-type: inline-size;
+	}
+
+	// The editor draws the heading of a row itself, above the server's preview.
+	:is(#{$b}, #{$b}-editor) #{$b}__header-label {
+		display: inline-block;
+		max-width: 100%;
+		margin: 0 0 0.875rem;
+		padding: 0.4em 1em;
+		color: var(--wpdefcs-header-label-color, color-mix(in srgb, var(--wpdefcs-accent, currentcolor) 70%, currentcolor));
+		font-size: var(--wpdefcs-header-label-size, 0.8125rem);
+		font-weight: 600;
+		line-height: 1.3;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		overflow-wrap: break-word;
+		background: var(--wpdefcs-header-label-bg, color-mix(in srgb, var(--wpdefcs-accent, currentcolor) 14%, transparent));
+		border-radius: var(--wpdefcs-header-label-radius, 999px);
+	}
+
+	// The size of the title follows the width of the block, not of the screen.
+	:where(#{$b}__header-title) {
+		font-size: clamp(1.625rem, 1.1rem + 2.2cqi, 2.5rem);
+		font-weight: 700;
+		line-height: 1.15;
+		letter-spacing: -0.015em;
+		overflow-wrap: break-word;
+	}
+
+	// The words of the title that take the accent.
+	#{$b}__header-title mark {
+		color: var(--wpdefcs-header-highlight-color, var(--wpdefcs-accent-text));
+		background: none;
+	}
+
+	:where(#{$b}__header-subtitle) {
+		max-width: 60ch;
+		font-size: 1.0625rem;
+		line-height: 1.55;
+	}
+
+	:where(#{$b}--header-center #{$b}__header-subtitle) {
+		margin-inline: auto;
+	}
+
+	// The badges take the accent, until a color is chosen for them.
+	#{$b}__badge:not(#{$b}__badge--stock) {
+		color: var(--wpdefcs-badge-color, var(--wpdefcs-on-accent, #fff));
+		background: var(--wpdefcs-badge-bg, var(--wpdefcs-accent, #1e1e1e));
+	}
+
+	// How much a product on sale saves, beside its price.
+	#{$b}__saving {
+		display: inline-block;
+		margin-inline-start: 0.35em;
+		padding: 0.2em 0.6em;
+		// Small text over a tint of the accent: a longer step toward the text.
+		color: color-mix(in srgb, var(--wpdefcs-accent, currentcolor) 58%, currentcolor);
+		font-size: max(0.75rem, 0.7em);
+		font-weight: 700;
+		line-height: 1.3;
+		white-space: nowrap;
+		vertical-align: 0.15em;
+		background: color-mix(in srgb, var(--wpdefcs-accent, currentcolor) 15%, transparent);
+		border-radius: 999px;
+	}
+
+	// Over a photo the text is the one of the photo's cover, not the accent.
+	#{$b}--layout-overlay #{$b}__saving,
+	#{$b}--featured-banner #{$b}__item--featured #{$b}__saving,
+	#{$b}__featured #{$b}__saving {
+		color: inherit;
+		background: color-mix(in srgb, currentcolor 22%, transparent);
+	}
+
+	// The card of the plugin: a soft surface with round corners, a fine line
+	// and a shadow under it. A value chosen in the panels is inline on the
+	// root, and wins.
+	#{$b}--card-elevated {
+		--wpdefcs-radius: 1.25rem;
+		--wpdefcs-card-padding: 1.125rem;
+		--wpdefcs-card-border-width: 1px;
+		--wpdefcs-card-border-color: color-mix(in srgb, currentcolor 11%, transparent);
+		--wpdefcs-card-shadow: 0 1px 2px #0000000a, 0 1rem 2rem -1rem #00000029;
+		--wpdefcs-photo-inset: 0.625rem;
+		// A grid drops a column before its cards get too narrow for the button.
+		--wpdefcs-min-card-width: 11rem;
+	}
+
+	// Its surface, unless the card has a gradient of its own (the carousel):
+	// the gradient is said by a class of the same weight, earlier in the sheet.
+	#{$b}--card-elevated:not(#{$b}--card-gradient) {
+		--wpdefcs-card-bg: color-mix(in srgb, currentcolor 4%, var(--wpdefcs-paper, transparent));
+	}
+
+	// The photo sits inside the card, with corners of its own.
+	#{$b}--card-elevated#{$b}--layout-stacked #{$b}__item:not(#{$b}__item--featured) #{$b}__media {
+		margin: var(--wpdefcs-photo-inset) var(--wpdefcs-photo-inset) 0;
+		border-radius: max(0px, calc(var(--wpdefcs-radius) - var(--wpdefcs-photo-inset)));
+	}
+
+	#{$b}--card-elevated #{$b}__badges {
+		inset-block-start: 0.75rem;
+		inset-inline-start: 0.75rem;
+	}
+
+	#{$b}--card-elevated #{$b}__badges--end {
+		inset-inline-start: auto;
+		inset-inline-end: 0.75rem;
+	}
+
+	#{$b}--card-elevated #{$b}__badge {
+		padding: 0.3em 0.8em;
+		font-weight: 700;
+		letter-spacing: 0.02em;
+	}
+
+	// One class, so the typography chosen in the panels wins.
+	:where(#{$b}--card-elevated) #{$b}__title {
+		font-weight: 600;
+		line-height: 1.3;
+	}
+
+	:where(#{$b}--card-elevated) #{$b}__price {
+		font-size: var(--wpdefcs-price-size, 1.1875em);
+		font-weight: 700;
+		line-height: 1.3;
+	}
+
+	// The old price is smaller, and still read over the surface of the card.
+	:where(#{$b}--card-elevated) #{$b}__price del {
+		font-size: 0.78em;
+		opacity: 0.78;
+	}
+
+	// The price of the offer takes the accent.
+	:where(#{$b}--card-elevated:not(#{$b}--layout-overlay)) #{$b}__item:not(#{$b}__item--featured) #{$b}__price ins {
+		color: var(--wpdefcs-accent-text);
+	}
+
+	// The button filled with the accent of the block. The values chosen in the
+	// Button panel come with two classes of the root, and win.
+	#{$b}--button-accent #{$b}__action#{$skip-own} > .wp-block-button__link {
+		padding: 0.8em 1em;
+		color: var(--wpdefcs-on-accent, #fff);
+		font-size: 0.9375em;
+		font-weight: 600;
+		line-height: 1.3;
+		text-decoration: none;
+		background-color: var(--wpdefcs-accent);
+		border: 1px solid var(--wpdefcs-accent);
+		border-radius: 0.75rem;
+		box-shadow: none;
+	}
+
+	#{$b}--button-accent #{$b}__action#{$skip-own} > .wp-block-button__link:is(:hover, :focus-visible) {
+		background-color: color-mix(in srgb, var(--wpdefcs-accent) 86%, currentcolor);
+		border-color: color-mix(in srgb, var(--wpdefcs-accent) 86%, currentcolor);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+
+		#{$b}--button-accent #{$b}__action > .wp-block-button__link {
+			transition:
+				background-color 150ms ease,
+				border-color 150ms ease;
+		}
+	}
+}
+
+// The room at the sides of a list whose content is a column in its middle. A
+// block that goes from one edge of the window to the other needs it, or its
+// content would touch the edges. A block the theme keeps inside the margins
+// of the page needs none: its content starts where the paragraphs of the page
+// do, and a room of its own would only make the list narrower (on a phone,
+// too narrow for the piece of the next card that says there is more).
+// "100%" is the width of the block, in the column where the room is used: the
+// room is there when the block is as wide as the window, give or take the
+// 20px of a scroll bar, and is nothing otherwise. A block with a background
+// of its own (the dark scheme, a photo, a color chosen in the editor) always
+// has it: its content must not touch the edge of the background.
+// $root: the block's root class, without the dot.
+@mixin list-gutter($root) {
+	$b: ".#{$root}";
+	$full: "#{$b}.alignfull, #{$b}-editor:is(.alignfull, [data-align=\"full\"]) #{$b}";
+	$room: clamp(1rem, 4vw, 2rem);
+
+	#{$full} {
+		--wpdefcs-gutter: clamp(0px, calc((100% - 100vw + 20px) * 999), #{$room});
+	}
+
+	:is(#{$full}):is(#{$b}--scheme-dark, #{$b}--has-backdrop, .has-background) {
+		--wpdefcs-gutter: #{$room};
+	}
+}

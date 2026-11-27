@@ -1,0 +1,77 @@
+// Layout gallery, used in the quick start and in the "Choose layout" dialog.
+.wpdefcs-layout-gallery {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+	align-content: start;
+	gap: 1rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wpdefcs-layout-gallery__help {
+	margin-block: 0 1rem;
+	color: #757575;
+}
+
+.wpdefcs-layout-card.components-button {
+	display: flex;
+	flex-direction: column;
+	align-items: stretch;
+	gap: 0.35rem;
+	width: 100%;
+	height: 100%;
+	padding: 0.75rem;
+	color: #1e1e1e;
+	text-align: start;
+	background: #fff;
+	border: 1px solid #ddd;
+	border-radius: 4px;
+
+	&:hover,
+	&:focus-visible {
+		border-color: var(--wp-admin-theme-color, #3858e9);
+	}
+
+	// The Button component adds .is-pressed with a dark fill; keep the card light.
+	&.is-pressed:not(:disabled),
+	&.is-pressed:hover:not(:disabled) {
+		color: #1e1e1e;
+		background: #fff;
+		border-color: var(--wp-admin-theme-color, #3858e9);
+		box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #3858e9);
+	}
+}
+
+.wpdefcs-layout-card__thumbnail {
+	display: block;
+	height: 7.5rem;
+	margin-block-end: 0.25rem;
+	padding: 0.5rem;
+	overflow: hidden;
+	background: #f0f0f0;
+	border-radius: 2px;
+}
+
+.wpdefcs-layout-card__title {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	font-weight: 600;
+}
+
+.wpdefcs-layout-card__status {
+	padding: 0 0.4rem;
+	color: var(--wp-admin-theme-color, #3858e9);
+	font-size: 11px;
+	font-weight: 500;
+	border: 1px solid currentcolor;
+	border-radius: 2px;
+}
+
+.wpdefcs-layout-card__description {
+	color: #757575;
+	font-size: 12px;
+	line-height: 1.4;
+	white-space: normal;
+}

@@ -1,0 +1,249 @@
+// Preview: links are not followed inside the editor.
+.wpdefcs-about-editor a {
+	pointer-events: none;
+}
+
+// What the server says in the place of a block with nothing to show.
+.wpdefcs-about__notice {
+	padding: 1rem 1.25rem;
+	color: #1e1e1e;
+	font-size: 13px;
+	line-height: 1.5;
+	background: #f6f7f7;
+	border-left: 4px solid #757575;
+}
+
+.wpdefcs-about__notice p {
+	margin: 0;
+}
+
+// The sidebar: one highlight, with what removes it and moves it.
+.wpdefcs-about-item {
+	display: grid;
+	gap: 0.75rem;
+	margin: 0 0 1rem;
+	padding: 0.75rem;
+	border: 1px solid #ddd;
+	border-radius: 2px;
+}
+
+.wpdefcs-about-item__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	justify-content: flex-end;
+}
+
+.wpdefcs-about-fields {
+	display: grid;
+	gap: 1rem;
+}
+
+.wpdefcs-about-fields > * {
+	margin: 0;
+}
+
+.wpdefcs-about-photo {
+	display: grid;
+	gap: 0.75rem;
+}
+
+.wpdefcs-about-photo__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+// The block with nothing written: a drawing of the layout, in soft shapes, with
+// the place of each element and of the photo, and one line that says where the
+// content is written. It is the card of the block, and follows its width.
+.wpdefcs-about-empty {
+	--wpdefcs-about-empty-shape: #cfd8e6;
+	--wpdefcs-about-empty-strong: #9fb0c9;
+
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+	box-sizing: border-box;
+	container-type: inline-size;
+	min-height: 26rem;
+	overflow: hidden;
+	color: #1e1e1e;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	background: linear-gradient(100deg, #f4f6fb 0%, #edf1f8 55%, #e2e9f4 100%);
+	border: 1px dashed #b8c4d8;
+	border-radius: 1.5rem;
+}
+
+.wpdefcs-about-empty__content {
+	display: flex;
+	flex-direction: column;
+	gap: 0.9rem;
+	align-items: flex-start;
+	justify-content: center;
+	box-sizing: border-box;
+	padding: clamp(1.5rem, 5cqi, 3.5rem);
+	padding-block-end: 5.5rem;
+}
+
+.wpdefcs-about-empty__content span {
+	display: block;
+}
+
+.wpdefcs-about-empty__label {
+	width: 6.5rem;
+	height: 1.75rem;
+	background: #dfe6f2;
+	border: 1px solid var(--wpdefcs-about-empty-shape);
+	border-radius: 999px;
+}
+
+.wpdefcs-about-empty__title {
+	width: 82%;
+	height: 2.1rem;
+	background: var(--wpdefcs-about-empty-strong);
+	border-radius: 0.5rem;
+}
+
+.wpdefcs-about-empty__title--short {
+	width: 52%;
+	margin-block-end: 0.35rem;
+}
+
+.wpdefcs-about-empty__line {
+	width: 92%;
+	height: 0.6rem;
+	background: var(--wpdefcs-about-empty-shape);
+	border-radius: 999px;
+}
+
+.wpdefcs-about-empty__line--short {
+	width: 60%;
+}
+
+.wpdefcs-about-empty__features {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 1.5rem;
+	margin-block: 0.6rem 0.2rem;
+}
+
+.wpdefcs-about-empty__content .wpdefcs-about-empty__feature {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+}
+
+.wpdefcs-about-empty__dot {
+	width: 1.75rem;
+	height: 1.75rem;
+	background: var(--wpdefcs-about-empty-strong);
+	border-radius: 50%;
+}
+
+.wpdefcs-about-empty__content .wpdefcs-about-empty__words {
+	display: grid;
+	gap: 0.35rem;
+}
+
+.wpdefcs-about-empty__words span {
+	width: 3.75rem;
+	height: 0.5rem;
+	background: var(--wpdefcs-about-empty-shape);
+	border-radius: 999px;
+}
+
+.wpdefcs-about-empty__words span + span {
+	width: 2.75rem;
+}
+
+.wpdefcs-about-empty__content .wpdefcs-about-empty__card {
+	display: flex;
+	gap: 0.85rem;
+	align-items: center;
+	box-sizing: border-box;
+	width: min(100%, 19rem);
+	padding: 0.7rem;
+	background: #fff;
+	border-radius: 0.9rem;
+	box-shadow: 0 0.5rem 1.5rem rgb(30 50 90 / 8%);
+}
+
+.wpdefcs-about-empty__card-icon {
+	flex: none;
+	width: 2.4rem;
+	height: 2.4rem;
+	background: #dfe6f2;
+	border-radius: 0.6rem;
+}
+
+.wpdefcs-about-empty__card-text {
+	flex: 1;
+	height: 0.65rem;
+	background: var(--wpdefcs-about-empty-shape);
+	border-radius: 999px;
+}
+
+.wpdefcs-about-empty__buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	margin-block-start: 0.4rem;
+}
+
+.wpdefcs-about-empty__button {
+	width: 10.5rem;
+	height: 2.75rem;
+	background: var(--wpdefcs-about-empty-strong);
+	border-radius: 0.6rem;
+}
+
+.wpdefcs-about-empty__button--outline {
+	width: 8rem;
+	background: rgb(255 255 255 / 60%);
+	border: 1px solid var(--wpdefcs-about-empty-strong);
+}
+
+// The place of the photo: it fills its side and fades into the background, as
+// the photo of the block does.
+.wpdefcs-about-empty__photo {
+	display: grid;
+	place-items: center;
+	color: #8ea0bd;
+	background:
+		linear-gradient(to right, #edf1f8 0%, transparent 45%),
+		radial-gradient(circle at 70% 35%, #d5dfef 0%, #c5d2e8 60%, #b9c8e1 100%);
+}
+
+// Where the content is written: the only thing here that is read out.
+.wpdefcs-about-empty .wpdefcs-about-empty__hint {
+	position: absolute;
+	inset-block-end: 1rem;
+	inset-inline: 1rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.6rem;
+	align-items: baseline;
+	margin: 0;
+	padding: 0.7rem 1rem;
+	color: #1e1e1e;
+	font-size: 13px;
+	line-height: 1.5;
+	background: rgb(255 255 255 / 92%);
+	border: 1px solid #dbe2ee;
+	border-radius: 0.75rem;
+	box-shadow: 0 0.25rem 1rem rgb(30 50 90 / 8%);
+}
+
+// A narrow canvas: the photo is behind the text, as in the block on a phone,
+// so the drawing is the column of the content alone.
+@container (max-width: 640px) {
+
+	.wpdefcs-about-empty__photo {
+		display: none;
+	}
+
+	.wpdefcs-about-empty__content {
+		grid-column: 1 / -1;
+	}
+}

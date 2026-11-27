@@ -1,0 +1,196 @@
+// Preview: links are not followed inside the editor.
+.wpdefcs-testimonials-editor a {
+	pointer-events: none;
+}
+
+// The script of the visitor does not run in the preview: the arrows and the
+// dots are shown as they will be, without moving the row, which still scrolls.
+.wpdefcs-testimonials-editor .wpdefcs-testimonials__controls[hidden] {
+	display: flex;
+}
+
+.wpdefcs-testimonials-editor .wpdefcs-testimonials__arrow {
+	pointer-events: none;
+}
+
+// What the server says in the place of a block with nothing to show.
+.wpdefcs-testimonials__notice {
+	padding: 1rem 1.25rem;
+	color: #1e1e1e;
+	font-size: 13px;
+	line-height: 1.5;
+	background: #f6f7f7;
+	border-left: 4px solid #757575;
+}
+
+.wpdefcs-testimonials__notice p {
+	margin: 0;
+}
+
+// The sidebar: the fields of an element, one under the other.
+.wpdefcs-testimonials-fields {
+	display: grid;
+	gap: 1rem;
+}
+
+.wpdefcs-testimonials-fields > * {
+	margin: 0;
+}
+
+.wpdefcs-testimonials-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	justify-content: flex-end;
+	padding-block-start: 0.5rem;
+	border-block-start: 1px solid #e0e0e0;
+}
+
+.wpdefcs-testimonials-fields + .wpdefcs-testimonials-actions {
+	margin-block-start: 1rem;
+}
+
+// One fact of the strip, in the list of the sidebar.
+.wpdefcs-testimonials-item {
+	display: grid;
+	gap: 0.75rem;
+	padding: 0.75rem;
+	border: 1px solid #e0e0e0;
+	border-radius: 4px;
+}
+
+// The block with nothing written: a drawing of the layout, in soft shapes,
+// with the place of the heading, of the cards and of the strip, and one line
+// that says where the content is written.
+.wpdefcs-testimonials-empty {
+	--wpdefcs-testimonials-empty-shape: #cfd8e6;
+	--wpdefcs-testimonials-empty-strong: #9fb0c9;
+
+	position: relative;
+	display: grid;
+	gap: 1.5rem;
+	box-sizing: border-box;
+	container-type: inline-size;
+	padding: clamp(1.5rem, 4cqi, 3rem);
+	padding-block-end: 5.5rem;
+	color: #1e1e1e;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	background: linear-gradient(180deg, #f4f6fb 0%, #e9eef7 100%);
+	border: 1px dashed #b8c4d8;
+	border-radius: 1.5rem;
+}
+
+.wpdefcs-testimonials-empty span {
+	display: block;
+}
+
+.wpdefcs-testimonials-empty__header {
+	display: grid;
+	gap: 0.8rem;
+}
+
+.wpdefcs-testimonials-empty__label {
+	width: 9rem;
+	height: 1.6rem;
+	background: #dfe6f2;
+	border: 1px solid var(--wpdefcs-testimonials-empty-shape);
+	border-radius: 999px;
+}
+
+.wpdefcs-testimonials-empty__title {
+	width: min(70%, 26rem);
+	height: 2rem;
+	background: var(--wpdefcs-testimonials-empty-strong);
+	border-radius: 0.5rem;
+}
+
+.wpdefcs-testimonials-empty__text {
+	width: min(86%, 34rem);
+	height: 0.6rem;
+	background: var(--wpdefcs-testimonials-empty-shape);
+	border-radius: 999px;
+}
+
+.wpdefcs-testimonials-empty__cards {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 0.9rem;
+}
+
+.wpdefcs-testimonials-empty .wpdefcs-testimonials-empty__card {
+	display: flex;
+	flex-direction: column;
+	gap: 0.55rem;
+	box-sizing: border-box;
+	padding: 1.25rem;
+	background: #fff;
+	border-radius: 1rem;
+	box-shadow: 0 0.4rem 1.2rem rgb(30 50 90 / 7%);
+}
+
+.wpdefcs-testimonials-empty .wpdefcs-testimonials-empty__person {
+	display: flex;
+	gap: 0.6rem;
+	align-items: center;
+	margin-block-end: 0.4rem;
+}
+
+.wpdefcs-testimonials-empty__dot {
+	flex: none;
+	width: 2.25rem;
+	height: 2.25rem;
+	background: var(--wpdefcs-testimonials-empty-strong);
+	border-radius: 50%;
+}
+
+.wpdefcs-testimonials-empty__bar {
+	width: 55%;
+	height: 0.9rem;
+	background: var(--wpdefcs-testimonials-empty-strong);
+	border-radius: 999px;
+}
+
+.wpdefcs-testimonials-empty__line {
+	width: 100%;
+	height: 0.5rem;
+	background: var(--wpdefcs-testimonials-empty-shape);
+	border-radius: 999px;
+}
+
+.wpdefcs-testimonials-empty__line--short {
+	width: 60%;
+}
+
+.wpdefcs-testimonials-empty__strip {
+	height: 3rem;
+	background: rgb(255 255 255 / 70%);
+	border: 1px solid var(--wpdefcs-testimonials-empty-shape);
+	border-radius: 1rem;
+}
+
+.wpdefcs-testimonials-empty .wpdefcs-testimonials-empty__hint {
+	position: absolute;
+	inset-block-end: 1rem;
+	inset-inline: 1rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.6rem;
+	align-items: baseline;
+	margin: 0;
+	padding: 0.7rem 1rem;
+	color: #1e1e1e;
+	font-size: 13px;
+	line-height: 1.5;
+	background: rgb(255 255 255 / 92%);
+	border: 1px solid #dbe2ee;
+	border-radius: 0.75rem;
+	box-shadow: 0 0.25rem 1rem rgb(30 50 90 / 8%);
+}
+
+// A narrow canvas: one card under the other, as on a phone.
+@container (max-width: 560px) {
+
+	.wpdefcs-testimonials-empty__cards {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

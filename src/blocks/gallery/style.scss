@@ -1,0 +1,434 @@
+@use "../../styles/backdrop" as *;
+
+// The Carousel Gallery block: a heading over the photos of a product: one
+// large, the next two beside it, and a row of thumbnails under them.
+
+// Three boxes, one inside the other, as in the other blocks:
+// - the root is the room the block has (full by its alignment);
+// - the panel is the block as it is seen: the full width, or as wide as the
+//   owner says, centered. The background fills it;
+// - the shell is how wide the content is, centered in the panel.
+
+// The colors run on CSS variables the server sets on the root: the accent,
+// the theme's background (paper) and text (ink), and the background of the
+// block (surface) when the owner chose one. Without one the surface is the
+// paper with a touch of the accent.
+.wpdefcs-gallery {
+	--wpdefcs-gallery-paper: #fff;
+	--wpdefcs-gallery-ink: currentcolor;
+	--wpdefcs-gallery-accent: currentcolor;
+	--wpdefcs-gallery-surface: color-mix(in srgb, var(--wpdefcs-gallery-accent) 7%, var(--wpdefcs-gallery-paper));
+	--wpdefcs-gallery-muted: color-mix(in srgb, var(--wpdefcs-gallery-ink) 68%, var(--wpdefcs-gallery-surface));
+	--wpdefcs-gallery-gap: clamp(0.75rem, 1.4cqi, 1rem);
+	--wpdefcs-gallery-photo-radius: 1.25rem;
+	--wpdefcs-gallery-ratio: 3 / 2;
+	// What is behind a photo, seen while it loads and beside a photo shown
+	// whole: a step from the background of the block, whatever that is. A color
+	// far from it would show as a thin line around the rounded corners, where
+	// the browser blends the edge of the photo with what is under it.
+	--wpdefcs-gallery-frame: color-mix(in srgb, var(--wpdefcs-gallery-ink) 6%, var(--wpdefcs-gallery-surface));
+
+	box-sizing: border-box;
+	container-type: inline-size;
+	color: var(--wpdefcs-gallery-ink);
+}
+
+// The block never grows past its parent, except when it is full or wide.
+.wpdefcs-gallery:where(:not(.alignfull, .alignwide)) {
+	max-width: 100%;
+}
+
+.wpdefcs-gallery--ratio-16-9 {
+	--wpdefcs-gallery-ratio: 16 / 9;
+}
+
+.wpdefcs-gallery--ratio-4-3 {
+	--wpdefcs-gallery-ratio: 4 / 3;
+}
+
+.wpdefcs-gallery--ratio-1-1 {
+	--wpdefcs-gallery-ratio: 1 / 1;
+}
+
+// The panel: the background of the block, with a soft light of the accent
+// from the top.
+.wpdefcs-gallery__panel {
+	box-sizing: border-box;
+	overflow: clip;
+	background:
+		radial-gradient(ellipse 70% 55% at 50% 0%, color-mix(in srgb, var(--wpdefcs-gallery-accent) 14%, transparent), transparent 100%),
+		var(--wpdefcs-gallery-surface);
+}
+
+@include backdrop("wpdefcs-gallery", "wpdefcs-gallery__panel", var(--wpdefcs-gallery-surface));
+
+// A block with a width of its own: as wide as that at most, centered, with
+// corners where it does not touch the edge of its room.
+.wpdefcs-gallery--block-capped > .wpdefcs-gallery__panel {
+	max-inline-size: min(100%, var(--wpdefcs-gallery-block-width));
+	margin-inline: auto;
+	border-radius: max(clamp(0px, calc((100cqi - var(--wpdefcs-gallery-block-width)) * 999), var(--wpdefcs-gallery-block-radius, 1.5rem)), min(var(--wpdefcs-gallery-block-radius, 1.5rem), max(0px, calc((100vw - 100cqi - 1.5rem) * 4))));
+}
+
+// The full width with the corners its owner chose, for a block with room at
+// its sides.
+.wpdefcs-gallery--block-rounded,
+.wpdefcs-gallery--block-rounded > .wpdefcs-gallery__panel {
+	border-radius: var(--wpdefcs-gallery-block-radius);
+}
+
+// The content, as wide as the owner says, centered in the panel. It is a
+// container: what is inside, and what changes on a narrow screen, follow it.
+.wpdefcs-gallery__shell {
+	// The room at the sides of the content, which is outside its width: the
+	// content is as wide as the owner says, and starts where the content of the
+	// other blocks of the page does.
+	--wpdefcs-gallery-side: clamp(1.25rem, 4cqi, 2.5rem);
+
+	box-sizing: border-box;
+	container-type: inline-size;
+	container-name: wpdefcs-gallery-shell;
+	width: 100%;
+	margin-inline: auto;
+	padding: clamp(2.5rem, 6cqi, 4.5rem) var(--wpdefcs-gallery-side);
+}
+
+.wpdefcs-gallery--content-capped .wpdefcs-gallery__shell {
+	max-inline-size: calc(var(--wpdefcs-gallery-content-width) + 2 * var(--wpdefcs-gallery-side));
+}
+
+// The heading: a column, each element where its alignment says.
+.wpdefcs-gallery__header {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	margin-block-end: clamp(1.5rem, 3.2cqi, 2.5rem);
+}
+
+.wpdefcs-gallery__header > * {
+	margin-block: 0;
+}
+
+.wpdefcs-gallery .wpdefcs-gallery__label {
+	display: inline-flex;
+	gap: 0.5rem;
+	align-items: center;
+	max-width: 100%;
+	padding: 0.45em 1.1em;
+	color: var(--wpdefcs-gallery-label-color, color-mix(in srgb, var(--wpdefcs-gallery-accent) 70%, var(--wpdefcs-gallery-ink)));
+	font-size: var(--wpdefcs-gallery-label-size, 0.85rem);
+	font-weight: 600;
+	line-height: 1.3;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	background: var(--wpdefcs-gallery-label-bg, color-mix(in srgb, var(--wpdefcs-gallery-accent) 14%, var(--wpdefcs-gallery-surface)));
+	border-radius: var(--wpdefcs-gallery-label-radius, 999px);
+}
+
+.wpdefcs-gallery__label-icon {
+	flex: none;
+	font-size: 1.25em;
+}
+
+.wpdefcs-gallery .wpdefcs-gallery__title {
+	align-self: stretch;
+	margin-block-start: 1rem;
+	color: var(--wpdefcs-gallery-title-color, var(--wpdefcs-gallery-ink));
+	font-size: var(--wpdefcs-gallery-title-size, clamp(1.9rem, 4.2cqi, 3.25rem));
+	font-weight: 700;
+	line-height: 1.12;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+	overflow-wrap: break-word;
+}
+
+.wpdefcs-gallery .wpdefcs-gallery__description {
+	max-width: min(100%, 46rem);
+	margin-block-start: 0.85rem;
+	color: var(--wpdefcs-gallery-description-color, var(--wpdefcs-gallery-muted));
+	font-size: var(--wpdefcs-gallery-description-size, clamp(1rem, 1.6cqi, 1.2rem));
+	line-height: 1.6;
+}
+
+// The alignment of each element of the heading.
+.wpdefcs-gallery--label-center .wpdefcs-gallery__label {
+	align-self: center;
+}
+
+.wpdefcs-gallery--label-end .wpdefcs-gallery__label {
+	align-self: flex-end;
+}
+
+.wpdefcs-gallery--title-center .wpdefcs-gallery__title {
+	text-align: center;
+}
+
+.wpdefcs-gallery--title-end .wpdefcs-gallery__title {
+	text-align: end;
+}
+
+.wpdefcs-gallery--description-center .wpdefcs-gallery__description {
+	align-self: center;
+	text-align: center;
+}
+
+.wpdefcs-gallery--description-end .wpdefcs-gallery__description {
+	align-self: flex-end;
+	text-align: end;
+}
+
+// The photos: the large one and, on a wide block, the next two beside it,
+// one over the other, as tall as the large photo.
+.wpdefcs-gallery__viewer {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--wpdefcs-gallery-gap);
+}
+
+// The large photo: a row with every photo, one in view at a time. It scrolls
+// sideways and stops at each photo, which is all a visitor without the script
+// needs; the thumbnails are the links to the photos.
+.wpdefcs-gallery__stage {
+	position: relative;
+	min-width: 0;
+	aspect-ratio: var(--wpdefcs-gallery-ratio);
+	overflow: hidden;
+	background: var(--wpdefcs-gallery-photo-bg, var(--wpdefcs-gallery-frame));
+	border-radius: var(--wpdefcs-gallery-photo-radius);
+}
+
+.wpdefcs-gallery .wpdefcs-gallery__track {
+	display: flex;
+	height: 100%;
+	margin: 0;
+	padding: 0;
+	overflow-x: auto;
+	list-style: none;
+	scroll-snap-type: x mandatory;
+	overscroll-behavior-x: contain;
+	scrollbar-width: none;
+}
+
+.wpdefcs-gallery .wpdefcs-gallery__track::-webkit-scrollbar {
+	display: none;
+}
+
+.wpdefcs-gallery__track:focus-visible {
+	outline: 2px solid var(--wpdefcs-gallery-accent);
+	outline-offset: -2px;
+	border-radius: var(--wpdefcs-gallery-photo-radius);
+}
+
+.wpdefcs-gallery .wpdefcs-gallery__slide {
+	flex: 0 0 100%;
+	min-width: 0;
+	height: 100%;
+	margin: 0;
+	scroll-snap-align: start;
+}
+
+.wpdefcs-gallery .wpdefcs-gallery__photo,
+.wpdefcs-gallery .wpdefcs-gallery__side-photo,
+.wpdefcs-gallery .wpdefcs-gallery__thumb-photo {
+	display: block;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	object-fit: cover;
+	border-radius: 0;
+}
+
+.wpdefcs-gallery--fit-contain .wpdefcs-gallery__photo {
+	object-fit: contain;
+}
+
+// The arrows, over the large photo. The script of the visitor shows them.
+.wpdefcs-gallery .wpdefcs-gallery__arrow {
+	position: absolute;
+	inset-block-start: 50%;
+	display: grid;
+	place-items: center;
+	width: 2.75rem;
+	min-width: 0;
+	height: 2.75rem;
+	min-height: 0;
+	padding: 0;
+	color: var(--wpdefcs-gallery-arrow-color, #0f172a);
+	font-size: 1.15rem;
+	background: var(--wpdefcs-gallery-arrow-bg, #fff);
+	border: 0;
+	border-radius: var(--wpdefcs-gallery-arrow-radius, 50%);
+	box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 22%);
+	transform: translateY(-50%);
+	cursor: pointer;
+	transition: transform 0.15s ease;
+}
+
+.wpdefcs-gallery .wpdefcs-gallery__arrow[hidden] {
+	display: none;
+}
+
+.wpdefcs-gallery__arrow--prev {
+	inset-inline-start: 1rem;
+}
+
+.wpdefcs-gallery__arrow--next {
+	inset-inline-end: 1rem;
+}
+
+.wpdefcs-gallery .wpdefcs-gallery__arrow:hover {
+	transform: translateY(-50%) scale(1.06);
+}
+
+.wpdefcs-gallery .wpdefcs-gallery__arrow:focus-visible,
+.wpdefcs-gallery .wpdefcs-gallery__thumb:focus-visible,
+.wpdefcs-gallery .wpdefcs-gallery__side-link:focus-visible {
+	outline: 2px solid var(--wpdefcs-gallery-accent);
+	outline-offset: 2px;
+}
+
+// In right-to-left text the arrows point the other way.
+[dir="rtl"] .wpdefcs-gallery__arrow svg {
+	transform: scaleX(-1);
+}
+
+// The two photos beside the large one. They are for a wide block: on a narrow
+// one the large photo has the whole width.
+.wpdefcs-gallery .wpdefcs-gallery__side {
+	display: none;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wpdefcs-gallery .wpdefcs-gallery__side-item {
+	min-height: 0;
+	margin: 0;
+	overflow: hidden;
+	background: var(--wpdefcs-gallery-photo-bg, var(--wpdefcs-gallery-frame));
+	border-radius: var(--wpdefcs-gallery-photo-radius);
+}
+
+.wpdefcs-gallery .wpdefcs-gallery__side-item[hidden] {
+	display: none;
+}
+
+.wpdefcs-gallery__side-link {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+}
+
+.wpdefcs-gallery .wpdefcs-gallery__side-photo {
+	transition: transform 0.3s ease;
+}
+
+.wpdefcs-gallery__side-link:hover .wpdefcs-gallery__side-photo {
+	transform: scale(1.04);
+}
+
+// The thumbnails: a row under the photos, which scrolls when they do not fit.
+.wpdefcs-gallery .wpdefcs-gallery__thumbs {
+	display: flex;
+	gap: 0.75rem;
+	justify-content: flex-start;
+	margin: 0;
+	margin-block-start: clamp(1rem, 2cqi, 1.5rem);
+	// Room for the edge of the thumbnail in view, which the scrolling box
+	// would cut.
+	padding: 0.25rem;
+	overflow-x: auto;
+	list-style: none;
+	scrollbar-width: thin;
+}
+
+.wpdefcs-gallery--thumbs-center .wpdefcs-gallery__thumbs {
+	justify-content: safe center;
+}
+
+.wpdefcs-gallery--thumbs-end .wpdefcs-gallery__thumbs {
+	justify-content: safe flex-end;
+}
+
+.wpdefcs-gallery .wpdefcs-gallery__thumb-item {
+	flex: none;
+	margin: 0;
+}
+
+.wpdefcs-gallery .wpdefcs-gallery__thumb {
+	display: block;
+	width: var(--wpdefcs-gallery-thumb-size, 4.75rem);
+	aspect-ratio: 5 / 4;
+	overflow: hidden;
+	border-radius: var(--wpdefcs-gallery-thumb-radius, 0.6rem);
+	opacity: 0.85;
+	transition: opacity 0.15s ease, box-shadow 0.15s ease;
+}
+
+.wpdefcs-gallery .wpdefcs-gallery__thumb:hover {
+	opacity: 1;
+}
+
+// The thumbnail of the photo in view has an edge in the accent.
+.wpdefcs-gallery .wpdefcs-gallery__thumb.is-current {
+	box-shadow: 0 0 0 3px var(--wpdefcs-gallery-thumb-active, var(--wpdefcs-gallery-accent));
+	opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.wpdefcs-gallery .wpdefcs-gallery__arrow,
+	.wpdefcs-gallery .wpdefcs-gallery__thumb,
+	.wpdefcs-gallery .wpdefcs-gallery__side-photo {
+		transition: none;
+	}
+}
+
+// From the width of a tablet: the two photos beside the large one, which
+// keeps its shape; the two share its height.
+@container wpdefcs-gallery-shell (min-width: 700px) {
+
+	.wpdefcs-gallery__viewer:not(.wpdefcs-gallery__viewer--no-side) {
+		grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+	}
+
+	.wpdefcs-gallery__viewer--side-start:not(.wpdefcs-gallery__viewer--no-side) {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr);
+	}
+
+	.wpdefcs-gallery__viewer--side-start .wpdefcs-gallery__stage {
+		order: 2;
+	}
+
+	.wpdefcs-gallery .wpdefcs-gallery__side {
+		display: grid;
+		grid-template-rows: repeat(2, minmax(0, 1fr));
+		gap: var(--wpdefcs-gallery-gap);
+	}
+
+	// The large photo is as tall as its shape says, and the two beside it
+	// follow that height instead of making the row taller.
+	.wpdefcs-gallery__viewer:not(.wpdefcs-gallery__viewer--no-side) .wpdefcs-gallery__side {
+		height: 0;
+		min-height: 100%;
+	}
+
+	// One photo, or two: there is none to put beside the large one, which
+	// would be as wide as the block and far too tall. It keeps the width it
+	// has in a gallery with more photos, centered, with its thumbnails under it.
+	:is(.wpdefcs-gallery--photos-1, .wpdefcs-gallery--photos-2) :is(.wpdefcs-gallery__viewer, .wpdefcs-gallery__thumbs) {
+		max-inline-size: calc(100% * 1.85 / 2.85);
+		margin-inline: auto;
+	}
+}
+
+// With forced colors the frames keep an edge.
+@media (forced-colors: active) {
+
+	.wpdefcs-gallery__stage,
+	.wpdefcs-gallery .wpdefcs-gallery__side-item,
+	.wpdefcs-gallery .wpdefcs-gallery__thumb {
+		border: 1px solid CanvasText;
+	}
+}

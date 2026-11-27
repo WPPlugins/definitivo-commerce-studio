@@ -1,0 +1,518 @@
+@use "../../styles/backdrop" as *;
+@use "../../styles/placeholder" as *;
+
+// The Features block: a heading over a grid of cards, each one a photo behind
+// a detail of a product.
+
+// Three boxes, one inside the other, as in the other blocks:
+// - the root is the room the block has (full by its alignment);
+// - the panel is the block as it is seen: the full width, or as wide as the
+//   owner says, centered. The background fills it;
+// - the shell is how wide the content is, centered in the panel.
+// The sizes that follow a width follow the shell, so a block from one edge of
+// a wide screen to the other is drawn as its content is wide.
+
+// The colors run on CSS variables the server sets on the root: the accent,
+// the theme's background (paper) and text (ink), and the background of the
+// block (surface) when the owner chose one. Without one the surface is the
+// paper with a touch of the accent.
+.wpdefcs-features {
+	--wpdefcs-features-paper: #fff;
+	--wpdefcs-features-ink: currentcolor;
+	--wpdefcs-features-accent: currentcolor;
+	--wpdefcs-features-surface: color-mix(in srgb, var(--wpdefcs-features-accent) 6%, var(--wpdefcs-features-paper));
+	--wpdefcs-features-muted: color-mix(in srgb, var(--wpdefcs-features-ink) 72%, var(--wpdefcs-features-surface));
+	--wpdefcs-features-gap: clamp(0.75rem, 1.4cqi, 1.25rem);
+	--wpdefcs-features-card-radius: 1.25rem;
+	--wpdefcs-features-card-min: clamp(13rem, 19cqi, 15.5rem);
+	--wpdefcs-features-columns: 3;
+
+	box-sizing: border-box;
+	container-type: inline-size;
+	color: var(--wpdefcs-features-ink);
+}
+
+// The block never grows past its parent, except when it is full or wide.
+.wpdefcs-features:where(:not(.alignfull, .alignwide)) {
+	max-width: 100%;
+}
+
+.wpdefcs-features--height-compact {
+	--wpdefcs-features-card-min: clamp(10.5rem, 15cqi, 12.5rem);
+}
+
+.wpdefcs-features--height-tall {
+	--wpdefcs-features-card-min: clamp(16rem, 24cqi, 20rem);
+}
+
+// The panel: the background of the block, with a soft light of the accent
+// from the top.
+.wpdefcs-features__panel {
+	box-sizing: border-box;
+	overflow: clip;
+	background:
+		radial-gradient(ellipse 70% 55% at 50% 0%, color-mix(in srgb, var(--wpdefcs-features-accent) 14%, transparent), transparent 100%),
+		var(--wpdefcs-features-surface);
+}
+
+@include backdrop("wpdefcs-features", "wpdefcs-features__panel", var(--wpdefcs-features-surface));
+
+// A block with a width of its own: as wide as that at most, centered, with
+// corners where it does not touch the edge of its room.
+.wpdefcs-features--block-capped > .wpdefcs-features__panel {
+	max-inline-size: min(100%, var(--wpdefcs-features-block-width));
+	margin-inline: auto;
+	border-radius: max(clamp(0px, calc((100cqi - var(--wpdefcs-features-block-width)) * 999), var(--wpdefcs-features-block-radius, 1.5rem)), min(var(--wpdefcs-features-block-radius, 1.5rem), max(0px, calc((100vw - 100cqi - 1.5rem) * 4))));
+}
+
+// The full width with the corners its owner chose, for a block with room at
+// its sides.
+.wpdefcs-features--block-rounded,
+.wpdefcs-features--block-rounded > .wpdefcs-features__panel {
+	border-radius: var(--wpdefcs-features-block-radius);
+}
+
+// The content, as wide as the owner says, centered in the panel. It is a
+// container: what is inside, and what changes on a narrow screen, follow it.
+.wpdefcs-features__shell {
+	box-sizing: border-box;
+	container-type: inline-size;
+	container-name: wpdefcs-features-shell;
+	width: 100%;
+	margin-inline: auto;
+	// The room at the sides of the content, which is outside its width: the
+	// content is as wide as the owner says, and starts where the content of the
+	// other blocks of the page does.
+	--wpdefcs-features-side: clamp(1.25rem, 4cqi, 2.5rem);
+
+	padding: clamp(2.5rem, 6cqi, 5rem) var(--wpdefcs-features-side);
+}
+
+.wpdefcs-features--content-capped .wpdefcs-features__shell {
+	max-inline-size: calc(var(--wpdefcs-features-content-width) + 2 * var(--wpdefcs-features-side));
+}
+
+// The heading: a column, each element where its alignment says.
+.wpdefcs-features__header {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	margin-block-end: clamp(1.75rem, 3.6cqi, 3rem);
+}
+
+.wpdefcs-features__header > * {
+	margin-block: 0;
+}
+
+.wpdefcs-features .wpdefcs-features__label {
+	display: inline-flex;
+	gap: 0.5rem;
+	align-items: center;
+	max-width: 100%;
+	padding: 0.45em 1.1em;
+	color: var(--wpdefcs-features-label-color, color-mix(in srgb, var(--wpdefcs-features-accent) 70%, var(--wpdefcs-features-ink)));
+	font-size: var(--wpdefcs-features-label-size, 0.85rem);
+	font-weight: 600;
+	line-height: 1.3;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	background: var(--wpdefcs-features-label-bg, color-mix(in srgb, var(--wpdefcs-features-accent) 16%, var(--wpdefcs-features-surface)));
+	border-radius: var(--wpdefcs-features-label-radius, 999px);
+}
+
+.wpdefcs-features__label-icon {
+	flex: none;
+	font-size: 1.25em;
+}
+
+.wpdefcs-features .wpdefcs-features__title {
+	align-self: stretch;
+	margin-block-start: 1rem;
+	color: var(--wpdefcs-features-title-color, var(--wpdefcs-features-ink));
+	font-size: var(--wpdefcs-features-title-size, clamp(1.9rem, 4.2cqi, 3.25rem));
+	font-weight: 700;
+	line-height: 1.12;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+	overflow-wrap: break-word;
+}
+
+.wpdefcs-features .wpdefcs-features__description {
+	max-width: min(100%, 46rem);
+	margin-block-start: 0.85rem;
+	color: var(--wpdefcs-features-description-color, var(--wpdefcs-features-muted));
+	font-size: var(--wpdefcs-features-description-size, clamp(1rem, 1.5cqi, 1.15rem));
+	line-height: 1.6;
+}
+
+// The alignment of each element of the heading.
+.wpdefcs-features--label-center .wpdefcs-features__label {
+	align-self: center;
+}
+
+.wpdefcs-features--label-end .wpdefcs-features__label {
+	align-self: flex-end;
+}
+
+.wpdefcs-features--title-center .wpdefcs-features__title {
+	text-align: center;
+}
+
+.wpdefcs-features--title-end .wpdefcs-features__title {
+	text-align: end;
+}
+
+.wpdefcs-features--description-center .wpdefcs-features__description {
+	align-self: center;
+	text-align: center;
+}
+
+.wpdefcs-features--description-end .wpdefcs-features__description {
+	align-self: flex-end;
+	text-align: end;
+}
+
+// The cards. Each row is at least as tall as the height the block has for a
+// card, and grows with the longest text.
+.wpdefcs-features .wpdefcs-features__cards {
+	display: grid;
+	grid-template-columns: repeat(var(--wpdefcs-features-columns), minmax(0, 1fr));
+	grid-auto-rows: minmax(var(--wpdefcs-features-card-min), auto);
+	gap: var(--wpdefcs-features-gap);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+// On a wide enough block, the first card is large, on one side, as tall as the
+// others together, which pile beside it; with more than three beside it, they
+// go in two columns. A narrower block has one card under the other, and none
+// of this applies, which is why it is all inside the query.
+@container wpdefcs-features-shell (min-width: 640px) {
+
+	.wpdefcs-features--arrangement-featured .wpdefcs-features__cards {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-auto-flow: dense;
+	}
+
+	.wpdefcs-features--arrangement-featured .wpdefcs-features__card--featured {
+		grid-column: 1;
+	}
+
+	.wpdefcs-features--arrangement-featured.wpdefcs-features--featured-end .wpdefcs-features__card--featured {
+		grid-column: 2;
+	}
+
+	// The large card is as tall as the rows the others take: one for each of
+	// them, or one for each two when they go in two columns.
+	@for $count from 2 through 4 {
+
+		.wpdefcs-features--arrangement-featured.wpdefcs-features--cards-#{$count} .wpdefcs-features__card--featured {
+			grid-row: 1 / span #{$count - 1};
+		}
+	}
+
+	.wpdefcs-features--arrangement-featured.wpdefcs-features--cards-5 .wpdefcs-features__card--featured {
+		grid-row: 1 / span 2;
+	}
+
+	.wpdefcs-features--arrangement-featured.wpdefcs-features--cards-6 .wpdefcs-features__card--featured {
+		grid-row: 1 / span 3;
+	}
+
+	// A block with one card: the card takes the row.
+	.wpdefcs-features--arrangement-featured.wpdefcs-features--cards-1 .wpdefcs-features__cards {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+// With room for it, five or six cards: the large one and two columns of the
+// others. With less room they keep two columns, the large card across both.
+@container wpdefcs-features-shell (min-width: 1024px) {
+
+	.wpdefcs-features--arrangement-featured.wpdefcs-features--side-wide .wpdefcs-features__cards {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+	}
+
+	.wpdefcs-features--arrangement-featured.wpdefcs-features--side-wide.wpdefcs-features--featured-end .wpdefcs-features__cards {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr);
+	}
+
+	.wpdefcs-features--arrangement-featured.wpdefcs-features--side-wide.wpdefcs-features--featured-end .wpdefcs-features__card--featured {
+		grid-column: 3;
+	}
+}
+
+@container wpdefcs-features-shell (min-width: 640px) and (max-width: 1023px) {
+
+	.wpdefcs-features--arrangement-featured.wpdefcs-features--side-wide .wpdefcs-features__card--featured,
+	.wpdefcs-features--arrangement-featured.wpdefcs-features--side-wide.wpdefcs-features--featured-end .wpdefcs-features__card--featured {
+		grid-row: auto;
+		grid-column: 1 / -1;
+		min-height: clamp(16rem, 44cqi, 22rem);
+	}
+
+	// A plain grid on a middle width: two columns at most.
+	.wpdefcs-features--arrangement-grid .wpdefcs-features__cards {
+		grid-template-columns: repeat(min(2, var(--wpdefcs-features-columns)), minmax(0, 1fr));
+	}
+}
+
+// A card. Its tone says the color of its text and, with it, the color that
+// goes over the photo: light text over a dark color, or dark text over a
+// light one. The card says another color, and how strong it is, on itself.
+.wpdefcs-features__card {
+	--wpdefcs-features-card-ink: #fff;
+	--wpdefcs-features-card-tone: #0b1220;
+	--wpdefcs-features-card-fill: var(--wpdefcs-features-card-overlay, var(--wpdefcs-features-card-tone));
+	--wpdefcs-features-card-alpha: 100%;
+	--wpdefcs-features-card-solid: 0.31;
+	--wpdefcs-features-card-mid: 0.47;
+	--wpdefcs-features-card-clear: 0.725;
+	--wpdefcs-features-card-to: to right;
+	--wpdefcs-features-card-soft: color-mix(in srgb, var(--wpdefcs-features-card-ink) 78%, var(--wpdefcs-features-card-fill));
+
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	align-items: center;
+	box-sizing: border-box;
+	container-type: inline-size;
+	container-name: wpdefcs-features-card;
+	min-width: 0;
+	margin: 0;
+	overflow: hidden;
+	color: var(--wpdefcs-features-card-ink);
+	background: var(--wpdefcs-features-card-fill);
+	border-radius: var(--wpdefcs-features-card-radius);
+}
+
+.wpdefcs-features__card--text-dark {
+	--wpdefcs-features-card-ink: #0f172a;
+	--wpdefcs-features-card-tone: #fff;
+}
+
+.wpdefcs-features__card:dir(rtl) {
+	--wpdefcs-features-card-to: to left;
+}
+
+// The large card has its text at the bottom, and the color rises from there.
+.wpdefcs-features__card--featured,
+.wpdefcs-features__card--featured:dir(rtl) {
+	--wpdefcs-features-card-to: to top;
+
+	align-items: flex-end;
+}
+
+// The photo fills the card, behind the text.
+.wpdefcs-features__card-media {
+	position: absolute;
+	z-index: 0;
+	inset: 0;
+}
+
+// The photo stops one pixel before the edge of the card. At the round corners
+// the browser softens the edge of the photo and the edge of the color over it
+// one by one, and a part of the photo would be left showing: a light line
+// around a card whose color is dark. Under that pixel is the color of the
+// card.
+.wpdefcs-features__card-image {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	clip-path: inset(1px round calc(var(--wpdefcs-features-card-radius) - 1px));
+}
+
+// The color over the photo, on the side of the text: solid under the text,
+// then clearing, so any photo leaves the text readable.
+.wpdefcs-features__card-media::after {
+	--wpdefcs-features-card-thick: color-mix(in srgb, var(--wpdefcs-features-card-fill) var(--wpdefcs-features-card-alpha), transparent);
+	--wpdefcs-features-card-thin: color-mix(in srgb, var(--wpdefcs-features-card-fill) calc(var(--wpdefcs-features-card-alpha) * 0.82), transparent);
+
+	position: absolute;
+	inset: 0;
+	content: "";
+	background: linear-gradient(var(--wpdefcs-features-card-to), var(--wpdefcs-features-card-thick) 0%, var(--wpdefcs-features-card-thick) calc(100% * var(--wpdefcs-features-card-solid)), var(--wpdefcs-features-card-thin) calc(100% * var(--wpdefcs-features-card-mid)), transparent calc(100% * var(--wpdefcs-features-card-clear)));
+	pointer-events: none;
+}
+
+// What a card says: a column, on the side the color is solid. A card is a
+// container, so the sizes that follow a width here follow the card: a narrow
+// card has smaller type and less room around it than a wide one.
+.wpdefcs-features__card-content {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 0.6rem;
+	box-sizing: border-box;
+	width: 100%;
+	padding: clamp(1.25rem, 5.5cqi, 2.25rem);
+}
+
+// Beside a photo the text keeps to its half of the card, where the color is
+// solid, and leaves the other half to what the photo shows.
+.wpdefcs-features__card--has-photo:not(.wpdefcs-features__card--featured) .wpdefcs-features__card-content {
+	max-width: max(52%, min(100%, 14.5rem));
+}
+
+.wpdefcs-features__card--featured .wpdefcs-features__card-content {
+	max-width: 34rem;
+}
+
+// A card too narrow for the text and the photo side by side (one of five or
+// six, a column of a narrow grid): the text goes to the bottom, across the
+// card, and the color rises from there, as in the large card.
+@container wpdefcs-features-card (max-width: 329px) {
+
+	.wpdefcs-features__card--has-photo:not(.wpdefcs-features__card--featured) .wpdefcs-features__card-media {
+		--wpdefcs-features-card-to: to top;
+	}
+
+	.wpdefcs-features__card--has-photo:not(.wpdefcs-features__card--featured) .wpdefcs-features__card-content {
+		align-self: flex-end;
+		max-width: 100%;
+	}
+}
+
+.wpdefcs-features__card-content > *,
+.wpdefcs-features__card-top > * {
+	margin: 0;
+}
+
+.wpdefcs-features__card-top {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+}
+
+.wpdefcs-features__card-icon {
+	flex: none;
+	color: var(--wpdefcs-features-card-icon-color, currentcolor);
+}
+
+// The small label: an icon and a few words in capitals.
+.wpdefcs-features .wpdefcs-features__card-label {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	color: var(--wpdefcs-features-card-label-color, var(--wpdefcs-features-card-soft));
+	font-size: var(--wpdefcs-features-card-label-size, 0.8rem);
+	font-weight: 600;
+	line-height: 1.3;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.wpdefcs-features__card-label .wpdefcs-features__card-icon {
+	font-size: 1.7em;
+}
+
+// The number: large, beside its icon.
+.wpdefcs-features .wpdefcs-features__card-stat {
+	display: flex;
+	gap: 0.3em;
+	align-items: center;
+	color: var(--wpdefcs-features-card-stat-color, var(--wpdefcs-features-card-ink));
+	font-size: var(--wpdefcs-features-card-stat-size, clamp(2.4rem, 9.5cqi, 3.5rem));
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: -0.02em;
+}
+
+.wpdefcs-features__card-stat .wpdefcs-features__card-icon {
+	font-size: 0.82em;
+}
+
+// An icon alone.
+.wpdefcs-features .wpdefcs-features__card-symbol {
+	display: flex;
+	font-size: 2.4rem;
+	line-height: 1;
+}
+
+.wpdefcs-features .wpdefcs-features__card-title {
+	color: var(--wpdefcs-features-card-title-color, var(--wpdefcs-features-card-ink));
+	font-size: var(--wpdefcs-features-card-title-size, clamp(1.2rem, 4.1cqi, 1.55rem));
+	font-weight: 700;
+	line-height: 1.15;
+	letter-spacing: -0.01em;
+	text-wrap: balance;
+	overflow-wrap: break-word;
+}
+
+.wpdefcs-features .wpdefcs-features__card--featured .wpdefcs-features__card-title {
+	font-size: var(--wpdefcs-features-card-title-size, clamp(1.6rem, 6.2cqi, 2.3rem));
+}
+
+.wpdefcs-features .wpdefcs-features__card-text {
+	color: var(--wpdefcs-features-card-text-color, var(--wpdefcs-features-card-soft));
+	font-size: var(--wpdefcs-features-card-text-size, clamp(0.92rem, 2.7cqi, 1.02rem));
+	line-height: 1.5;
+}
+
+.wpdefcs-features .wpdefcs-features__card--featured .wpdefcs-features__card-text {
+	max-width: 24rem;
+	font-size: var(--wpdefcs-features-card-text-size, clamp(1rem, 3cqi, 1.1rem));
+}
+
+// The alignment of each element of a card.
+.wpdefcs-features--card-top-center .wpdefcs-features__card-top {
+	align-items: center;
+}
+
+.wpdefcs-features--card-top-end .wpdefcs-features__card-top {
+	align-items: flex-end;
+}
+
+.wpdefcs-features--card-title-center .wpdefcs-features__card-title,
+.wpdefcs-features--card-text-center .wpdefcs-features__card-text {
+	text-align: center;
+}
+
+.wpdefcs-features--card-title-end .wpdefcs-features__card-title,
+.wpdefcs-features--card-text-end .wpdefcs-features__card-text {
+	text-align: end;
+}
+
+.wpdefcs-features--card-text-center .wpdefcs-features__card--featured .wpdefcs-features__card-text {
+	align-self: center;
+}
+
+.wpdefcs-features--card-text-end .wpdefcs-features__card--featured .wpdefcs-features__card-text {
+	align-self: flex-end;
+}
+
+// A narrow block (a phone, a column): one card under the other, the large one
+// first and a little taller.
+@container wpdefcs-features-shell (max-width: 639px) {
+
+	.wpdefcs-features .wpdefcs-features__cards {
+		grid-template-columns: minmax(0, 1fr);
+		grid-auto-rows: minmax(clamp(11rem, 46cqi, 15rem), auto);
+	}
+
+	.wpdefcs-features .wpdefcs-features__card--featured {
+		min-height: clamp(16rem, 80cqi, 24rem);
+	}
+
+	.wpdefcs-features .wpdefcs-features__title {
+		font-size: min(var(--wpdefcs-features-title-size, 99rem), clamp(1.7rem, 7.6cqi, 2.4rem));
+	}
+}
+
+// The place of the photo of a card that is yet to be chosen: it fills the
+// card under its color, with its picture on the side the photo shows (above
+// the text in the large card).
+@include placeholder("wpdefcs-features");
+
+.wpdefcs-features .wpdefcs-features__card-media > .wpdefcs-placeholder {
+	justify-items: end;
+	padding-inline-end: 12%;
+}
+
+.wpdefcs-features .wpdefcs-features__card--featured .wpdefcs-features__card-media > .wpdefcs-placeholder {
+	place-items: start center;
+	padding: 14% 0 0;
+}

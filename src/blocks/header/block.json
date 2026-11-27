@@ -1,0 +1,219 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wpdefcs/header",
+	"version": "1.0.1",
+	"title": "Page Header",
+	"category": "definitivo-commerce-studio",
+	"icon": "menu",
+	"description": "The bar at the top of a landing page: the brand, the links to the sections of the page and a button. For a page whose template has no header.",
+	"keywords": [
+		"header",
+		"navigation",
+		"menu",
+		"bar",
+		"logo",
+		"landing"
+	],
+	"textdomain": "definitivo-commerce-studio",
+	"attributes": {
+		"align": {
+			"type": "string",
+			"default": "full",
+			"wpdefcsGroup": "content"
+		},
+		"blockWidth": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"blockRadius": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"small",
+				"medium",
+				"large"
+			],
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"contentWidth": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"brand": {
+			"type": "object",
+			"default": {
+				"text": "",
+				"icon": "",
+				"imageId": 0,
+				"imageAlt": "",
+				"url": ""
+			},
+			"wpdefcsGroup": "content"
+		},
+		"links": {
+			"type": "array",
+			"default": [],
+			"wpdefcsGroup": "content"
+		},
+		"button": {
+			"type": "object",
+			"default": {
+				"show": true,
+				"text": "",
+				"url": "",
+				"icon": "shopping-cart",
+				"opensInNewTab": false
+			},
+			"wpdefcsGroup": "content"
+		},
+		"backgroundImageId": {
+			"type": "integer",
+			"default": 0,
+			"wpdefcsGroup": "content"
+		},
+		"backgroundFocalX": {
+			"type": "number",
+			"default": 0.5,
+			"wpdefcsGroup": "content"
+		},
+		"backgroundFocalY": {
+			"type": "number",
+			"default": 0.5,
+			"wpdefcsGroup": "content"
+		},
+		"menuAlign": {
+			"type": "string",
+			"default": "center",
+			"enum": [
+				"center",
+				"start",
+				"end"
+			],
+			"wpdefcsGroup": "layout"
+		},
+		"sticky": {
+			"type": "boolean",
+			"default": false,
+			"wpdefcsGroup": "layout"
+		},
+		"showLine": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "layout"
+		},
+		"backgroundOverlayStrength": {
+			"type": "integer",
+			"default": 0,
+			"wpdefcsGroup": "layout"
+		},
+		"brandSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"logoHeight": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"linkSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"buttonSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"buttonRadius": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"accentColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"surfaceColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"inkColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"brandColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"brandIconColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"linkColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"linkHoverColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"buttonTextColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"buttonBackgroundColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"backgroundOverlayColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"colorScheme": {
+			"type": "string",
+			"enum": [
+				"light",
+				"dark"
+			],
+			"default": "light",
+			"wpdefcsGroup": "color"
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true,
+			"padding": false,
+			"__experimentalDefaultControls": {
+				"margin": false
+			}
+		}
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php",
+	"viewScriptModule": "file:./view.js"
+}

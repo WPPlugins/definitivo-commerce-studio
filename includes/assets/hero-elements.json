@@ -1,0 +1,90 @@
+{
+	"note": "What each element of the Product Hero is when nothing is said, and the general limits (decision 0017): the most buttons, items of a list and photos of the social proof a Hero has, which a layout may lower (hero-layouts.json). The Hero keeps each element as an attribute of its own, an object of the content group; the attribute a Hero saves replaces the whole object, so the server and the editor read it over these defaults, field by field (includes/Blocks/ProductHero/Elements.php, src/blocks/product-hero/elements.js). The defaults of block.json are these. show: the element is drawn only when it is on; the elements with no show are always drawn (the title, the price). The description is on from the start: a layout that has no place for it does not draw it, and a product with no short description shows none. An element that depends on a text of the merchant's and has none is not drawn, and the sample text of the panel never becomes content. buttons is a list: the main button, then the second one. benefits and guarantees are lists of items (icon, title, line).",
+	"limits": {
+		"buttons": 3,
+		"items": 4,
+		"photos": 5
+	},
+	"elements": {
+		"topLabel": {
+			"show": false,
+			"text": "",
+			"icon": ""
+		},
+		"heading": {
+			"text": "",
+			"level": 2
+		},
+		"subtitle": {
+			"show": false,
+			"text": ""
+		},
+		"summary": {
+			"show": true,
+			"text": ""
+		},
+		"rating": {
+			"show": true,
+			"showStars": true,
+			"showScore": true,
+			"showCount": true,
+			"countText": ""
+		},
+		"price": {
+			"showOld": true,
+			"showBadge": true,
+			"badgeText": "",
+			"showNote": false,
+			"note": ""
+		},
+		"countdown": {
+			"show": false,
+			"label": ""
+		},
+		"buttons": [
+			{
+				"show": true,
+				"action": "cart",
+				"text": "",
+				"url": "",
+				"opensInNewTab": false,
+				"quickBuy": false,
+				"iconBefore": "",
+				"iconAfter": "arrow-right"
+			},
+			{
+				"show": false,
+				"action": "product",
+				"text": "",
+				"url": "",
+				"opensInNewTab": false,
+				"quickBuy": false,
+				"iconBefore": "",
+				"iconAfter": ""
+			}
+		],
+		"socialProof": {
+			"show": false,
+			"text": "",
+			"photoIds": [],
+			"url": ""
+		},
+		"trust": {
+			"show": false,
+			"text": "",
+			"icon": "shield-check"
+		},
+		"benefits": {
+			"show": false,
+			"style": "",
+			"placement": "",
+			"items": []
+		},
+		"guarantees": {
+			"show": false,
+			"style": "",
+			"placement": "",
+			"items": []
+		}
+	}
+}

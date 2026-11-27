@@ -1,0 +1,374 @@
+@use "sass:list";
+
+// What an element has of its own: its colors, the size of its text, the
+// rounding of its corners and where it sits. Until the owner chooses one, the
+// element is as the layout, the accent and the theme make it, so each rule
+// here is only for a root with the class of a value that is set
+// ("--own-title-color"), which the server writes beside the custom property
+// of the same name. The root is repeated in the selector so that the choice
+// wins over the rules of the layouts and of the tones, whatever the order of
+// the sheets.
+$root: ".wpdefcs-product-hero";
+$own: "#{$root}#{$root}#{$root}#{$root}#{$root}#{$root}";
+
+@mixin own($name) {
+
+	#{$own}--own-#{$name} {
+		@content;
+	}
+}
+
+// The label above the title.
+@include own("label-color") {
+
+	.wpdefcs-hero-badge--pill,
+	.wpdefcs-hero-badge--pill .wpdefcs-hero-badge__icon {
+		color: var(--wpdefcs-hero-own-label-color);
+	}
+}
+
+@include own("label-bg") {
+
+	.wpdefcs-hero-badge--pill {
+		border-color: transparent;
+		background-color: var(--wpdefcs-hero-own-label-bg);
+	}
+}
+
+@include own("label-size") {
+
+	.wpdefcs-hero-badge--pill {
+		font-size: var(--wpdefcs-hero-own-label-size);
+	}
+}
+
+@include own("label-radius") {
+
+	.wpdefcs-hero-badge--pill {
+		border-radius: var(--wpdefcs-hero-own-label-radius);
+	}
+}
+
+// The title, the subtitle and the summary.
+@include own("title-color") {
+
+	.wpdefcs-product-hero__title {
+		color: var(--wpdefcs-hero-own-title-color);
+	}
+}
+
+@include own("title-size") {
+
+	.wpdefcs-product-hero__title {
+		font-size: var(--wpdefcs-hero-own-title-size);
+	}
+}
+
+@include own("subtitle-color") {
+
+	.wpdefcs-hero-subtitle {
+		color: var(--wpdefcs-hero-own-subtitle-color);
+	}
+}
+
+@include own("subtitle-size") {
+
+	.wpdefcs-hero-subtitle {
+		font-size: var(--wpdefcs-hero-own-subtitle-size);
+	}
+}
+
+@include own("summary-color") {
+
+	.wpdefcs-product-hero__description {
+		color: var(--wpdefcs-hero-own-summary-color);
+	}
+}
+
+@include own("summary-size") {
+
+	.wpdefcs-product-hero__description {
+		font-size: var(--wpdefcs-hero-own-summary-size);
+	}
+}
+
+// The price: the current value, the old one and the badge of the discount.
+@include own("price-color") {
+
+	.wpdefcs-product-hero__price-current,
+	.wpdefcs-product-hero__price-current ins {
+		color: var(--wpdefcs-hero-own-price-color);
+	}
+}
+
+@include own("price-size") {
+
+	.wpdefcs-product-hero__price-current {
+		font-size: var(--wpdefcs-hero-own-price-size);
+	}
+}
+
+@include own("old-price-color") {
+
+	.wpdefcs-product-hero__price-old,
+	.wpdefcs-product-hero__price-current del {
+		color: var(--wpdefcs-hero-own-old-price-color);
+	}
+}
+
+@include own("sale-badge-color") {
+
+	.wpdefcs-product-hero__price-badge {
+		color: var(--wpdefcs-hero-own-sale-badge-color);
+	}
+}
+
+@include own("sale-badge-bg") {
+
+	.wpdefcs-product-hero__price-badge {
+		background-color: var(--wpdefcs-hero-own-sale-badge-bg);
+	}
+}
+
+@include own("sale-badge-radius") {
+
+	.wpdefcs-product-hero__price-badge {
+		border-radius: var(--wpdefcs-hero-own-sale-badge-radius);
+	}
+}
+
+// The rating: the stars take their color from a property of their own.
+@include own("rating-color") {
+
+	.wp-block-wpdefcs-hero-rating {
+		--wpdefcs-rating-color: var(--wpdefcs-hero-own-rating-color);
+	}
+}
+
+@include own("rating-size") {
+
+	.wp-block-wpdefcs-hero-rating,
+	.wp-block-wpdefcs-hero-rating .wpdefcs-product-hero__stars {
+		font-size: var(--wpdefcs-hero-own-rating-size);
+	}
+}
+
+// The countdown.
+@include own("countdown-color") {
+
+	.wpdefcs-product-hero__countdown {
+		color: var(--wpdefcs-hero-own-countdown-color);
+	}
+}
+
+@include own("countdown-size") {
+
+	.wpdefcs-product-hero__countdown {
+		font-size: var(--wpdefcs-hero-own-countdown-size);
+	}
+}
+
+// The buttons: the main one is filled, the second is a line or only its text.
+// The main button of a product that is out of stock is drawn as an outline
+// ("--main" says which one it is): the colors chosen for the main button are
+// still its colors, and a background chosen for it fills it.
+@include own("button-color") {
+
+	:is(.wpdefcs-product-hero__action--fill, .wpdefcs-product-hero__action--main) .wpdefcs-product-hero__button {
+		color: var(--wpdefcs-hero-own-button-color);
+	}
+}
+
+@include own("button-bg") {
+
+	:is(.wpdefcs-product-hero__action--fill, .wpdefcs-product-hero__action--main) .wpdefcs-product-hero__button {
+		border-color: var(--wpdefcs-hero-own-button-bg);
+		background-color: var(--wpdefcs-hero-own-button-bg);
+	}
+
+	:is(.wpdefcs-product-hero__action--fill, .wpdefcs-product-hero__action--main) .wpdefcs-product-hero__button:is(:hover, :focus-visible) {
+		filter: brightness(0.92);
+	}
+}
+
+@include own("second-button-color") {
+
+	:is(.wpdefcs-product-hero__action--outline, .wpdefcs-product-hero__action--text):not(.wpdefcs-product-hero__action--main) .wpdefcs-product-hero__button {
+		color: var(--wpdefcs-hero-own-second-button-color);
+	}
+}
+
+@include own("second-button-border") {
+
+	.wpdefcs-product-hero__action--outline:not(.wpdefcs-product-hero__action--main) .wpdefcs-product-hero__button {
+		border-color: var(--wpdefcs-hero-own-second-button-border);
+	}
+}
+
+@include own("button-size") {
+
+	.wpdefcs-product-hero__action .wpdefcs-product-hero__button {
+		font-size: var(--wpdefcs-hero-own-button-size);
+	}
+}
+
+@include own("button-radius") {
+
+	.wpdefcs-product-hero__action .wpdefcs-product-hero__button {
+		border-radius: var(--wpdefcs-hero-own-button-radius);
+	}
+}
+
+// The line of trust and the social proof.
+@include own("trust-color") {
+
+	.wpdefcs-hero-badge--trust {
+		color: var(--wpdefcs-hero-own-trust-color);
+	}
+}
+
+@include own("trust-icon-color") {
+
+	.wpdefcs-hero-badge--trust .wpdefcs-hero-badge__icon {
+		color: var(--wpdefcs-hero-own-trust-icon-color);
+	}
+}
+
+@include own("trust-size") {
+
+	.wpdefcs-hero-badge--trust {
+		font-size: var(--wpdefcs-hero-own-trust-size);
+	}
+}
+
+@include own("proof-color") {
+
+	.wpdefcs-hero-proof {
+		color: var(--wpdefcs-hero-own-proof-color);
+	}
+}
+
+@include own("proof-size") {
+
+	.wpdefcs-hero-proof {
+		font-size: var(--wpdefcs-hero-own-proof-size);
+	}
+}
+
+// The cards of the lists (benefits and guarantees). Their background is the
+// color of the cards, which the block already has.
+@include own("card-title-color") {
+
+	.wpdefcs-hero-feature .wpdefcs-hero-feature__title {
+		color: var(--wpdefcs-hero-own-card-title-color);
+	}
+}
+
+@include own("card-text-color") {
+
+	.wpdefcs-hero-feature .wpdefcs-hero-feature__line {
+		color: var(--wpdefcs-hero-own-card-text-color);
+	}
+}
+
+@include own("card-icon-color") {
+
+	.wpdefcs-hero-feature .wpdefcs-hero-feature__icon {
+		color: var(--wpdefcs-hero-own-card-icon-color);
+	}
+}
+
+@include own("card-size") {
+
+	.wpdefcs-hero-feature {
+		font-size: var(--wpdefcs-hero-own-card-size);
+	}
+
+	// The second line keeps its proportion to the first.
+	.wpdefcs-hero-feature__line {
+		font-size: 0.87em;
+	}
+}
+
+@include own("card-radius") {
+
+	.wpdefcs-hero-feature {
+		border-radius: var(--wpdefcs-hero-own-card-radius);
+	}
+}
+
+// The photo. The one that fills its half of the block goes from edge to edge
+// and keeps its square corners.
+#{$own}--own-image-radius:not(.wpdefcs-product-hero--presentation-fill) .wpdefcs-product-hero__image {
+	border-radius: var(--wpdefcs-hero-own-image-radius);
+}
+
+// Where an element sits in its place. The text of the element and what it
+// holds in a row follow the side. The element itself is moved the way its
+// layout places it. In the Split it is a
+// line of a row that wraps: most elements are the whole line, and the ones as
+// wide as what they hold (the label, the proof and the line of trust) give
+// their free space to the side they leave. An element that is not stretched
+// is kept inside its place, where a long word breaks.
+$aligned: (
+	"label": ".wpdefcs-hero-badge--pill",
+	"title": ".wpdefcs-product-hero__title",
+	"subtitle": ".wpdefcs-hero-subtitle",
+	"summary": ".wpdefcs-product-hero__description",
+	"price": ".wp-block-wpdefcs-hero-price",
+	"rating": ".wp-block-wpdefcs-hero-rating",
+	"countdown": ".wpdefcs-product-hero__countdown",
+	"buttons": ".wpdefcs-product-hero__buttons",
+	"trust": ".wpdefcs-hero-badge--trust",
+	"proof": ".wpdefcs-hero-proof",
+);
+$hugging: ("label", "trust", "proof");
+$sides: (
+	"start": (start, flex-start, 0 auto),
+	"center": (center, center, auto),
+	"end": (end, flex-end, auto 0),
+);
+
+@each $element, $selector in $aligned {
+
+	@each $side, $values in $sides {
+
+		#{$own}--align-#{$element}-#{$side} #{$selector} {
+			justify-content: list.nth($values, 2);
+			max-width: 100%;
+			text-align: list.nth($values, 1);
+		}
+
+		@if list.index($hugging, $element) {
+
+			#{$own}--align-#{$element}-#{$side} #{$root}--split #{$selector} {
+				margin-inline: list.nth($values, 3);
+			}
+		}
+	}
+}
+
+// The buttons of the Split are as wide as what they hold, with a margin that
+// keeps the next element out of their line. Aligned, they are the whole line,
+// and each button keeps its own width.
+#{$own}[class*="--align-buttons-"] #{$root}--split > #{$root}__content > #{$root}__buttons {
+	flex: 0 0 100%;
+	margin-inline: 0;
+}
+
+#{$own}[class*="--align-buttons-"] #{$root}--split #{$root}__buttons #{$root}__button {
+	flex-grow: 0;
+}
+
+// The price is a column, where what is aligned across is its lines; the line
+// of the old price and of the badge is a row inside it.
+@each $side, $values in $sides {
+
+	#{$own}--align-price-#{$side} .wp-block-wpdefcs-hero-price {
+		align-items: list.nth($values, 2);
+	}
+
+	#{$own}--align-price-#{$side} .wpdefcs-product-hero__price-top {
+		justify-content: list.nth($values, 2);
+	}
+}

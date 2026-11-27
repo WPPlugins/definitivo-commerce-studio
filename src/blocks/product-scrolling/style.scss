@@ -1,0 +1,1784 @@
+@use "../../styles/quick-buy" as *;
+@use "../../styles/rating" as *;
+@use "../../styles/theme-button" as *;
+@use "../../styles/card-elements" as *;
+@use "../../styles/backdrop" as *;
+@use "../../styles/scheme" as *;
+@use "../../styles/product-list" as *;
+
+// Card design runs on CSS variables: each card style sets defaults below, and
+// values chosen in the block's design panels (sizes, colors…) are inline on
+// the block, so they override them.
+
+// The row scrolls natively, so it is a complete list without JavaScript.
+// Card widths come from CSS only: the cards in view of the screen size (media
+// query), a minimum card width that keeps cards readable in a narrow area, and
+// the block's own width (container query). The server only estimates, per
+// screen size, whether every product fits (the is-static-* classes).
+
+.wpdefcs-product-scrolling {
+	--wpdefcs-visible: var(--wpdefcs-visible-desktop, 4);
+	--wpdefcs-peek: var(--wpdefcs-peek-desktop, 0);
+	--wpdefcs-gap: var(--wp--preset--spacing--50, 1.5rem);
+	--wpdefcs-radius: 0.25rem;
+	--wpdefcs-image-ratio: 1 / 1;
+	--wpdefcs-min-card-width: 8rem;
+	/* stylelint-disable-next-line length-zero-no-unit -- calc() needs the unit */
+	--wpdefcs-card-padding: 0px;
+}
+
+// The widths. The block is the full width of its place, or a card of some
+// pixels (the server writes that width, centered, in the style of the root).
+// The content is a column in the middle of the block, as wide as the owner
+// says; a block that goes from edge to edge keeps a little room at its sides.
+.wpdefcs-product-scrolling--block-capped {
+	box-sizing: border-box;
+	border-radius: clamp(0px, calc((100vw - var(--wpdefcs-block-width) - 2px) * 999), var(--wpdefcs-block-radius, 1.5rem));
+}
+
+// The full width with the corners its owner chose, for a block with room at
+// its sides.
+.wpdefcs-product-scrolling--block-rounded {
+	border-radius: var(--wpdefcs-block-radius);
+}
+
+// A block that is hidden stays hidden: the row of the products a visitor saw,
+// while it has nothing to show or waits out of sight, carries the attribute,
+// which the display of the column below would otherwise undo.
+.wpdefcs-product-scrolling[hidden] {
+	display: none;
+}
+
+.wpdefcs-product-scrolling--content-capped {
+	display: grid;
+	grid-template-columns: minmax(0, min(var(--wpdefcs-content-width, 100%), calc(100% - 2 * var(--wpdefcs-gutter, 0px))));
+	justify-content: center;
+}
+
+@include list-gutter("wpdefcs-product-scrolling");
+
+.wpdefcs-product-scrolling--ratio-4-5 {
+	--wpdefcs-image-ratio: 4 / 5;
+}
+
+.wpdefcs-product-scrolling--ratio-3-4 {
+	--wpdefcs-image-ratio: 3 / 4;
+}
+
+.wpdefcs-product-scrolling--ratio-4-3 {
+	--wpdefcs-image-ratio: 4 / 3;
+}
+
+.wpdefcs-product-scrolling--ratio-16-9 {
+	--wpdefcs-image-ratio: 16 / 9;
+}
+
+.wpdefcs-product-scrolling--card-outlined {
+	--wpdefcs-card-border-width: 1px;
+}
+
+.wpdefcs-product-scrolling--card-soft {
+	--wpdefcs-card-bg: color-mix(in srgb, currentcolor 4%, transparent);
+	--wpdefcs-card-shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 0.5rem 1.5rem rgb(0 0 0 / 8%);
+}
+
+// Cards with a visible outline, background or shadow pad their content.
+.wpdefcs-product-scrolling--card-surface {
+	--wpdefcs-card-padding: 1rem;
+}
+
+@media (max-width: 781px) {
+
+	.wpdefcs-product-scrolling {
+		--wpdefcs-visible: var(--wpdefcs-visible-tablet, 3);
+		--wpdefcs-peek: var(--wpdefcs-peek-tablet, 0);
+	}
+}
+
+@media (max-width: 599px) {
+
+	.wpdefcs-product-scrolling {
+		--wpdefcs-visible: var(--wpdefcs-visible-mobile, 2);
+		--wpdefcs-peek: var(--wpdefcs-peek-mobile, 0);
+	}
+}
+
+// The viewport is the container the card layouts answer to.
+.wpdefcs-product-scrolling__viewport {
+	container-type: inline-size;
+	container-name: wpdefcs-scrolling;
+}
+
+// Cards in view, plus half a card when a cut-off card shows: the gaps between
+// the cards that are at least partly in view are --wpdefcs-gaps.
+// The row is positioned so that it is the containing block of anything laid out
+// with `position: absolute` inside it: a scrolling box only clips such an
+// element if it is its containing block, and one that gets away leaves the
+// row's overflow and widens the page, which then scrolls sideways.
+.wpdefcs-product-scrolling__track {
+	--wpdefcs-gaps: calc(var(--wpdefcs-visible) - 1 + var(--wpdefcs-peek));
+	--wpdefcs-card-width: calc((100% - var(--wpdefcs-gaps) * var(--wpdefcs-gap)) / (var(--wpdefcs-visible) + var(--wpdefcs-peek) * 0.5));
+
+	position: relative;
+	display: flex;
+	gap: var(--wpdefcs-gap);
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scroll-snap-type: x proximity;
+	scrollbar-width: thin;
+}
+
+// Without JavaScript the native scrollbar is the only control, so it stays
+// at full size.
+@media (scripting: none) {
+
+	.wpdefcs-product-scrolling__track {
+		scrollbar-width: auto;
+	}
+}
+
+// With JavaScript the row has its own controls, and touch, trackpad, keyboard
+// and dragging still scroll it, so the native scrollbar goes. It only goes
+// where the browser says scripts run: a browser that does not know the query
+// keeps the bar, which is the safe side.
+@media (scripting: enabled) {
+
+	.wpdefcs-product-scrolling__track {
+		scrollbar-width: none;
+	}
+
+	.wpdefcs-product-scrolling__track::-webkit-scrollbar {
+		display: none;
+	}
+}
+
+// The row scrolls, so it also clips what falls outside it. With cards that cast
+// a shadow, the row gets room for it on every side and takes the same room back
+// with a negative margin: the cards, their widths (a percentage of what is left
+// inside the padding), where they start along the heading and the height of the
+// block stay as they were. The snap points keep the cards at the block's edge,
+// and the script leaves the room out of its measures. The room is transparent
+// but belongs to the row, so the heading before it stays above it.
+// The room at the sides is never wider than the space between the cards: it
+// is inside the row's box, so a wider one shows a piece of the card next to
+// the one in view. With a gap of 0 there is no room at the sides, and the
+// shadow ends at the edge of the block.
+// A shadow wider than the room would end in a straight line where the row's
+// box ends, so the row fades out across the room (a mask, which only changes
+// how the row is painted). The cards at rest are on the opaque part: the room
+// ends where the first card starts. The 4 px next to the cards stay opaque, so
+// a focus ring drawn outside the first or the last card is not dimmed.
+.wpdefcs-product-scrolling--card-shadow .wpdefcs-product-scrolling__track {
+	--wpdefcs-room: min(1rem, var(--wpdefcs-gap));
+	--wpdefcs-fade: max(0px, calc(var(--wpdefcs-room) - 4px));
+
+	padding-block: 1.25rem 2.75rem;
+	padding-inline: var(--wpdefcs-room);
+	margin-block: -1.25rem -2.75rem;
+	margin-inline: calc(var(--wpdefcs-room) * -1);
+	scroll-padding-inline: var(--wpdefcs-room);
+	mask-image: linear-gradient(to right, transparent, #000 var(--wpdefcs-fade), #000 calc(100% - var(--wpdefcs-fade)), transparent);
+}
+
+// The room of a row with shadows reaches over what comes after the block, and
+// the row, being positioned, paints above it and takes its clicks. The row lets
+// the pointer through and only the cards take it. Dragging and the wheel keep
+// working from a card (the pointer events bubble up to the row, and a scroll
+// goes to the nearest scrolling ancestor); in the space between the cards they
+// go to the page. Only where scripts run: without them the native scrollbar is
+// the only control, and a box that lets the pointer through cannot be grabbed
+// by its scrollbar.
+@media (scripting: enabled) {
+
+	.wpdefcs-product-scrolling--card-shadow .wpdefcs-product-scrolling__track {
+		pointer-events: none;
+	}
+
+	.wpdefcs-product-scrolling--card-shadow .wpdefcs-product-scrolling__item {
+		pointer-events: auto;
+	}
+}
+
+// A card never gets narrower than the minimum, so a block in a narrow area
+// shows fewer cards and scrolls, instead of squeezing them.
+.wpdefcs-product-scrolling__item {
+	flex: 0 0 max(var(--wpdefcs-min-card-width), var(--wpdefcs-card-width));
+	min-width: 0;
+	margin: 0;
+	scroll-snap-align: start;
+}
+
+.wpdefcs-product-scrolling__notice {
+	margin: 0;
+	padding: 1rem;
+	border: 1px dashed currentcolor;
+	border-radius: 2px;
+}
+
+.wpdefcs-product-scrolling__card {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-width: 0;
+	background: var(--wpdefcs-card-bg, transparent);
+	border: var(--wpdefcs-card-border-width, 0) var(--wpdefcs-card-border-style, solid) var(--wpdefcs-card-border-color, color-mix(in srgb, currentcolor 18%, transparent));
+	box-shadow: var(--wpdefcs-card-shadow, none);
+}
+
+.wpdefcs-product-scrolling__media {
+	position: relative;
+	aspect-ratio: var(--wpdefcs-image-ratio);
+	overflow: hidden;
+	background: var(--wpdefcs-image-bg, color-mix(in srgb, currentcolor 6%, transparent));
+}
+
+.wpdefcs-product-scrolling__image-link {
+	display: block;
+	height: 100%;
+}
+
+// Two classes, so that the image fills its area on every page: WooCommerce's
+// `.woocommerce img, .woocommerce-page img { height: auto; max-width: 100% }`
+// is more specific than one class, and on a product page it shortened the image
+// and left a band of the area's background under it.
+.wpdefcs-product-scrolling .wpdefcs-product-scrolling__image {
+	display: block;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	object-fit: cover;
+}
+
+.wpdefcs-product-scrolling--fit-contain .wpdefcs-product-scrolling__image {
+	object-fit: contain;
+}
+
+// The original size: the image keeps its own proportions and is never cut, so
+// the area has no ratio of its own and takes the image's height. The image's
+// width and height attributes give the browser the room before it loads.
+.wpdefcs-product-scrolling--fit-original .wpdefcs-product-scrolling__media {
+	aspect-ratio: auto;
+}
+
+.wpdefcs-product-scrolling--fit-original .wpdefcs-product-scrolling__image-link {
+	height: auto;
+}
+
+.wpdefcs-product-scrolling--fit-original .wpdefcs-product-scrolling__image {
+	height: auto;
+	object-fit: contain;
+}
+
+// Badges sit in a corner of the image, stacked when two share one.
+.wpdefcs-product-scrolling__badges {
+	position: absolute;
+	z-index: 1;
+	inset-block-start: 0.5rem;
+	inset-inline-start: 0.5rem;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.25rem;
+	pointer-events: none;
+}
+
+.wpdefcs-product-scrolling__badges--end {
+	inset-inline-start: auto;
+	inset-inline-end: 0.5rem;
+	align-items: flex-end;
+}
+
+.wpdefcs-product-scrolling__badge {
+	padding: 0.2em 0.6em;
+	color: var(--wpdefcs-badge-color, #fff);
+	font-size: var(--wpdefcs-badge-size, 0.75em);
+	font-weight: 600;
+	line-height: 1.3;
+	background: var(--wpdefcs-badge-bg, #1e1e1e);
+	border-radius: var(--wpdefcs-badge-radius, 999px);
+}
+
+// Out of stock: a light chip, so it reads apart from the sale badge.
+.wpdefcs-product-scrolling__badge--stock {
+	color: var(--wpdefcs-stock-badge-color, #1e1e1e);
+	font-size: var(--wpdefcs-stock-badge-size, 0.75em);
+	background: var(--wpdefcs-stock-badge-bg, #fff);
+	border-radius: var(--wpdefcs-stock-badge-radius, 999px);
+	box-shadow: 0 0 0 1px #0000001f;
+}
+
+// Products out of stock can fade their image.
+.wpdefcs-product-scrolling--dim-out-of-stock .wpdefcs-product-scrolling__item--out-of-stock .wpdefcs-product-scrolling__image {
+	opacity: 0.6;
+	filter: grayscale(1);
+}
+
+.wpdefcs-product-scrolling__content {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.5rem;
+	min-width: 0;
+	padding: 0.75rem var(--wpdefcs-card-padding) var(--wpdefcs-card-padding);
+	// The room of the title: its size follows this width (see __title).
+	container-type: inline-size;
+	container-name: wpdefcs-card-text;
+}
+
+.wpdefcs-product-scrolling--align-center .wpdefcs-product-scrolling__content {
+	align-items: center;
+	text-align: center;
+}
+
+// The typography of the texts is further down, with the rest of what the
+// block sets for the card.
+@include card-elements("wpdefcs-product-scrolling", false);
+
+// The button is the last part of the card and takes the free space above it, so
+// the buttons of cards of the same height stay on one line. A card without a
+// button keeps its content at the top.
+.wpdefcs-product-scrolling__action {
+	margin-block-start: auto;
+}
+
+// Cards with a surface round their corners; plain cards round only the image.
+.wpdefcs-product-scrolling--card-surface .wpdefcs-product-scrolling__card {
+	overflow: hidden;
+	border-radius: var(--wpdefcs-radius);
+}
+
+.wpdefcs-product-scrolling:not(.wpdefcs-product-scrolling--card-surface) .wpdefcs-product-scrolling__media {
+	border-radius: var(--wpdefcs-radius);
+}
+
+// The title, description, rating and price follow one another with the card's
+// gap; only the button is pushed to the end of the card (see __action), so the
+// buttons line up between cards and a one-line title leaves no gap before the
+// price.
+.wpdefcs-product-scrolling .wpdefcs-product-scrolling__title {
+	margin: 0;
+	// A word is never broken in the middle (PLG-004). A common word (13 letters,
+	// about 6.5 times the size of the type) fits the line: in a card too narrow
+	// for it the title of every card is smaller, 14px at least, and a size chosen
+	// below that stays. A word that fits no line (a code) breaks at the edge of
+	// the card, which it never widens.
+	min-width: 0;
+	max-width: 100%;
+	font-size: min(var(--wpdefcs-title-size, 1em), max(0.875rem, calc(100cqi / 6.5)));
+	line-height: 1.35;
+	overflow-wrap: break-word;
+}
+
+.wpdefcs-product-scrolling__title a {
+	text-decoration: none;
+}
+
+.wpdefcs-product-scrolling__title a:hover,
+.wpdefcs-product-scrolling__title a:focus-visible {
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+}
+
+// Product names follow the text color unless a link color is set on the block.
+.wpdefcs-product-scrolling__title a:not(.has-link-color *) {
+	color: inherit;
+}
+
+// A product name color chosen in the design panel wins over both.
+.wpdefcs-product-scrolling--has-title-color .wpdefcs-product-scrolling__title a {
+	color: var(--wpdefcs-title-color);
+}
+
+// Short description, cut to a number of lines.
+.wpdefcs-product-scrolling__description {
+	/* stylelint-disable-next-line value-no-vendor-prefix -- for line-clamp */
+	display: -webkit-box;
+	margin: 0;
+	overflow: hidden;
+	color: var(--wpdefcs-description-color, color-mix(in srgb, currentcolor 75%, transparent));
+	font-size: var(--wpdefcs-description-size, 0.875em);
+	line-height: 1.5;
+	/* stylelint-disable-next-line property-no-vendor-prefix -- for line-clamp */
+	-webkit-box-orient: vertical;
+	/* stylelint-disable-next-line property-no-vendor-prefix -- for line-clamp */
+	-webkit-line-clamp: var(--wpdefcs-description-lines, 2);
+	line-clamp: var(--wpdefcs-description-lines, 2);
+}
+
+@include rating("wpdefcs-product-scrolling");
+
+.wpdefcs-product-scrolling .wpdefcs-product-scrolling__rating {
+	font-size: var(--wpdefcs-rating-size, 0.875em);
+}
+
+// A shadow color is mixed with transparency here, because inline styles cannot
+// carry color functions; the shape comes from the block's shadow choice.
+.wpdefcs-product-scrolling--has-shadow-color .wpdefcs-product-scrolling__card {
+	box-shadow: var(--wpdefcs-card-shadow-shape) color-mix(in srgb, var(--wpdefcs-card-shadow-color) 30%, transparent);
+}
+
+// Cards keep the height of the tallest by default; this lets each be its own.
+.wpdefcs-product-scrolling--auto-height .wpdefcs-product-scrolling__track {
+	align-items: flex-start;
+}
+
+.wpdefcs-product-scrolling--auto-height .wpdefcs-product-scrolling__card {
+	height: auto;
+}
+
+
+.wpdefcs-product-scrolling__price {
+	font-size: var(--wpdefcs-price-size, 1em);
+}
+
+.wpdefcs-product-scrolling--has-price-color .wpdefcs-product-scrolling__price,
+.wpdefcs-product-scrolling--has-price-color .wpdefcs-product-scrolling__price .amount {
+	color: var(--wpdefcs-price-color);
+}
+
+// Colors for when the pointer or the keyboard is on a card: the product name's
+// link, and the rest of the card's text.
+.wpdefcs-product-scrolling--has-title-hover-color .wpdefcs-product-scrolling__title a:hover,
+.wpdefcs-product-scrolling--has-title-hover-color .wpdefcs-product-scrolling__title a:focus-visible {
+	color: var(--wpdefcs-title-hover-color);
+}
+
+.wpdefcs-product-scrolling--has-description-hover-color .wpdefcs-product-scrolling__card:hover .wpdefcs-product-scrolling__description {
+	color: var(--wpdefcs-description-hover-color);
+}
+
+.wpdefcs-product-scrolling--has-price-hover-color .wpdefcs-product-scrolling__card:hover .wpdefcs-product-scrolling__price,
+.wpdefcs-product-scrolling--has-price-hover-color .wpdefcs-product-scrolling__card:hover .wpdefcs-product-scrolling__price .amount {
+	color: var(--wpdefcs-price-hover-color);
+}
+
+.wpdefcs-product-scrolling--has-rating-hover-color .wpdefcs-product-scrolling__card:hover .wpdefcs-product-scrolling__stars {
+	color: var(--wpdefcs-rating-hover-color);
+}
+
+.wpdefcs-product-scrolling__price del {
+	font-weight: 400;
+	opacity: 0.6;
+}
+
+.wpdefcs-product-scrolling__price ins {
+	text-decoration: none;
+}
+
+// "Overlay" card layout: the text sits on a scrim over the image, so it stays
+// readable on light and dark photos alike. The large card of the featured
+// layout is an overlay card too.
+.wpdefcs-product-scrolling--layout-overlay .wpdefcs-product-scrolling__card,
+.wpdefcs-product-scrolling__featured .wpdefcs-product-scrolling__card {
+	display: grid;
+	overflow: hidden;
+	color: var(--wpdefcs-overlay-text-color, #fff);
+	border-radius: var(--wpdefcs-radius);
+}
+
+.wpdefcs-product-scrolling--layout-overlay .wpdefcs-product-scrolling__media,
+.wpdefcs-product-scrolling--layout-overlay .wpdefcs-product-scrolling__content,
+.wpdefcs-product-scrolling__featured .wpdefcs-product-scrolling__media,
+.wpdefcs-product-scrolling__featured .wpdefcs-product-scrolling__content {
+	grid-area: 1 / 1;
+}
+
+.wpdefcs-product-scrolling--layout-overlay .wpdefcs-product-scrolling__content,
+.wpdefcs-product-scrolling__featured .wpdefcs-product-scrolling__content {
+	z-index: 1;
+	align-self: end;
+	padding: 3rem max(1rem, var(--wpdefcs-card-padding)) max(1rem, var(--wpdefcs-card-padding));
+	--wpdefcs-scrim: var(--wpdefcs-overlay-color, #000);
+
+	text-shadow: 0 1px 2px color-mix(in srgb, var(--wpdefcs-scrim) 50%, transparent);
+	background: linear-gradient(to top, color-mix(in srgb, var(--wpdefcs-scrim) var(--wpdefcs-overlay-strong, 85%), transparent), color-mix(in srgb, var(--wpdefcs-scrim) var(--wpdefcs-overlay-mid, 55%), transparent) 55%, transparent);
+}
+
+// Product names are headings, which themes color on their own.
+.wpdefcs-product-scrolling--layout-overlay .wpdefcs-product-scrolling__title,
+.wpdefcs-product-scrolling__featured .wpdefcs-product-scrolling__title {
+	color: inherit;
+}
+
+// "Horizontal" card layout: image beside the details, like a list.
+.wpdefcs-product-scrolling--layout-horizontal {
+	--wpdefcs-min-card-width: 16rem;
+}
+
+.wpdefcs-product-scrolling--layout-horizontal .wpdefcs-product-scrolling__card {
+	display: grid;
+	grid-template-columns: minmax(0, var(--wpdefcs-image-width, 40%)) minmax(0, 1fr);
+	column-gap: max(0px, calc(1rem - var(--wpdefcs-card-padding)));
+	align-items: center;
+}
+
+.wpdefcs-product-scrolling--layout-horizontal .wpdefcs-product-scrolling__content {
+	justify-content: center;
+	padding: var(--wpdefcs-card-padding);
+}
+
+// Cards with a surface show no gap around the image: it keeps its aspect
+// ratio as a minimum and grows with taller text.
+.wpdefcs-product-scrolling--layout-horizontal.wpdefcs-product-scrolling--card-surface .wpdefcs-product-scrolling__media {
+	align-self: stretch;
+	width: 100%;
+}
+
+.wpdefcs-product-scrolling--layout-horizontal .wpdefcs-product-scrolling__action {
+	margin-block-start: 0;
+}
+
+// "Horizontal" cards need more room, and the "split" card of the Spotlight
+// layout fills the row: one product, large image and details beside it,
+// stacked when the block is narrow.
+.wpdefcs-product-scrolling--layout-split {
+	--wpdefcs-min-card-width: 0px;
+}
+
+.wpdefcs-product-scrolling--layout-split .wpdefcs-product-scrolling__card {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-items: center;
+}
+
+.wpdefcs-product-scrolling--layout-split .wpdefcs-product-scrolling__content {
+	justify-content: center;
+	padding: max(1rem, var(--wpdefcs-card-padding));
+}
+
+.wpdefcs-product-scrolling--layout-split .wpdefcs-product-scrolling__action {
+	margin-block-start: 0;
+}
+
+@container wpdefcs-scrolling (min-width: 36rem) {
+
+	.wpdefcs-product-scrolling--layout-split .wpdefcs-product-scrolling__card {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	}
+}
+
+// Buttons use the core Button block markup and take the theme's design.
+@include theme-button("wpdefcs-product-scrolling");
+
+:where(.wpdefcs-product-scrolling__price) {
+	font-weight: 600;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+	.wpdefcs-product-scrolling__image {
+		transition: transform 200ms ease;
+	}
+
+	.wpdefcs-product-scrolling__card {
+		transition:
+			transform 200ms ease,
+			box-shadow 200ms ease;
+	}
+
+	.wpdefcs-product-scrolling--hover-zoom .wpdefcs-product-scrolling__card:hover .wpdefcs-product-scrolling__image {
+		transform: scale(1.03);
+	}
+
+	.wpdefcs-product-scrolling--hover-lift .wpdefcs-product-scrolling__card:hover {
+		transform: translateY(-4px);
+		box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 12%);
+	}
+
+	// The image can follow its own choice, apart from the card's hover effect.
+	.wpdefcs-product-scrolling--image-hover-zoom .wpdefcs-product-scrolling__card:hover .wpdefcs-product-scrolling__image {
+		transform: scale(1.03);
+	}
+
+	.wpdefcs-product-scrolling--image-hover-none .wpdefcs-product-scrolling__card:hover .wpdefcs-product-scrolling__image {
+		transform: none;
+	}
+}
+
+// Navigation controls: arrows, indicators and the live region.
+
+// Their room is reserved from the first paint: every control starts hidden
+// with `visibility`, which keeps its space, and only that changes later. A
+// control shows where the row scrolls and the script runs: the server's
+// estimate (is-static-*) decides before the script starts, and the browser's
+// check (is-scrollable) decides after. Without JavaScript nothing shows.
+.wpdefcs-product-scrolling {
+	--wpdefcs-arrow-size: 2.25rem;
+}
+
+// Touch targets of 44 px, where the pointer is a finger. The room of the
+// controls follows this size, so nothing moves.
+@media (pointer: coarse) {
+
+	.wpdefcs-product-scrolling {
+		--wpdefcs-arrow-size: 2.75rem;
+	}
+
+	// A size chosen below 44 px keeps its look: the target grows around it.
+	.wpdefcs-product-scrolling__arrow,
+	.wpdefcs-product-scrolling__rotation-toggle {
+		position: relative;
+	}
+
+	.wpdefcs-product-scrolling__arrow::after,
+	.wpdefcs-product-scrolling__rotation-toggle::after {
+		position: absolute;
+		inset: min(0px, calc((var(--wpdefcs-arrow-size) - 2.75rem) / 2));
+		content: "";
+	}
+
+	// The mask on the row's ends cut a swipe short on a touch screen (a swipe
+	// moved one card where it moves two without the mask), so the shadow keeps
+	// its plain edge there.
+	.wpdefcs-product-scrolling--card-shadow .wpdefcs-product-scrolling__track {
+		mask-image: none;
+	}
+}
+
+@mixin -tier($tier) {
+
+	@if "desktop" == $tier {
+
+		@media (min-width: 782px) {
+
+			@content;
+		}
+	} @else if "tablet" == $tier {
+
+		@media (min-width: 600px) and (max-width: 781px) {
+
+			@content;
+		}
+	} @else {
+
+		@media (max-width: 599px) {
+
+			@content;
+		}
+	}
+}
+
+.wpdefcs-product-scrolling__stage {
+	position: relative;
+
+	// Space above and below the row, between it and the heading or the controls.
+	margin-block: var(--wpdefcs-track-margin, 0);
+}
+
+.wpdefcs-product-scrolling__controls,
+.wpdefcs-product-scrolling__side-arrows,
+.wpdefcs-product-scrolling__footer-arrows,
+.wpdefcs-product-scrolling__indicator {
+	visibility: hidden;
+}
+
+.wpdefcs-product-scrolling__controls {
+	display: flex;
+	gap: 0.5rem;
+	justify-content: flex-end;
+	min-height: var(--wpdefcs-arrow-size);
+	margin-block-end: 0.75rem;
+}
+
+.wpdefcs-product-scrolling__footer {
+	display: flex;
+	gap: 0.75rem;
+	align-items: center;
+	justify-content: center;
+	min-height: var(--wpdefcs-arrow-size);
+	margin-block-start: 0.75rem;
+}
+
+.wpdefcs-product-scrolling__footer-arrows {
+	display: flex;
+	gap: 0.5rem;
+}
+
+// Arrows over the edges of the row, or beside it.
+.wpdefcs-product-scrolling__side-arrows {
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline: 0.5rem;
+	z-index: 2;
+	display: flex;
+	justify-content: space-between;
+	transform: translateY(-50%);
+	pointer-events: none;
+}
+
+.wpdefcs-product-scrolling__side-arrows .wpdefcs-product-scrolling__arrow {
+	pointer-events: auto;
+}
+
+.wpdefcs-product-scrolling--arrows-outside .wpdefcs-product-scrolling__stage {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: center;
+}
+
+.wpdefcs-product-scrolling--arrows-outside .wpdefcs-product-scrolling__viewport {
+	grid-area: 1 / 2;
+}
+
+.wpdefcs-product-scrolling--arrows-outside .wpdefcs-product-scrolling__side-arrows {
+	display: contents;
+}
+
+.wpdefcs-product-scrolling--arrows-outside .wpdefcs-product-scrolling__arrow--prev {
+	grid-area: 1 / 1;
+}
+
+.wpdefcs-product-scrolling--arrows-outside .wpdefcs-product-scrolling__arrow--next {
+	grid-area: 1 / 3;
+}
+
+// The default pair is Canvas on CanvasText, which the browser keeps apart on a
+// light or a dark page alike: the text color of the page (currentcolor) on a
+// canvas that does not follow it gave about 1.4:1 on dark pages. Colors chosen
+// in the panel replace the pair. Width and height are the same length, pinned
+// on every side, so a theme's button padding, minimum height or flex shrinking
+// cannot turn the circle into an oval.
+.wpdefcs-product-scrolling__arrow,
+.wpdefcs-product-scrolling__rotation-toggle {
+	display: inline-grid;
+	flex: 0 0 auto;
+	place-content: center;
+	place-items: center;
+	box-sizing: border-box;
+	width: var(--wpdefcs-arrow-size);
+	min-width: var(--wpdefcs-arrow-size);
+	max-width: var(--wpdefcs-arrow-size);
+	height: var(--wpdefcs-arrow-size);
+	min-height: var(--wpdefcs-arrow-size);
+	max-height: var(--wpdefcs-arrow-size);
+	margin: 0;
+	padding: 0;
+	line-height: 1;
+	color: var(--wpdefcs-arrow-color, CanvasText);
+	background: var(--wpdefcs-arrow-bg, color-mix(in srgb, Canvas 85%, transparent));
+	border: 1px solid color-mix(in srgb, currentcolor 25%, transparent);
+	border-radius: 50%;
+	cursor: pointer;
+}
+
+// The icon is 24 px, or less when the button leaves less room inside its border
+// (1 px on each side): an icon larger than the room widens the grid track past
+// the button, and the grid then centers it in the track, not in the button.
+.wpdefcs-product-scrolling__arrow svg,
+.wpdefcs-product-scrolling__rotation-toggle svg {
+	display: block;
+	flex: none;
+	width: min(1.5rem, max(0px, calc(var(--wpdefcs-arrow-size) - 2px)));
+	max-width: none;
+	height: min(1.5rem, max(0px, calc(var(--wpdefcs-arrow-size) - 2px)));
+	fill: currentcolor;
+}
+
+// The pause and play icons sit in a span, which centers its icon the same way.
+.wpdefcs-product-scrolling__icon-pause,
+.wpdefcs-product-scrolling__icon-play {
+	display: grid;
+	place-items: center;
+}
+
+// Shapes of the arrows and of the pause button.
+.wpdefcs-product-scrolling--arrow-shape-rounded .wpdefcs-product-scrolling__arrow,
+.wpdefcs-product-scrolling--arrow-shape-rounded .wpdefcs-product-scrolling__rotation-toggle {
+	border-radius: 0.5rem;
+}
+
+.wpdefcs-product-scrolling--arrow-shape-square .wpdefcs-product-scrolling__arrow,
+.wpdefcs-product-scrolling--arrow-shape-square .wpdefcs-product-scrolling__rotation-toggle {
+	border-radius: 0;
+}
+
+// Normal, hover and disabled colors; each falls back to the one before.
+.wpdefcs-product-scrolling__arrow:hover:not([aria-disabled="true"]),
+.wpdefcs-product-scrolling__rotation-toggle:hover {
+	color: var(--wpdefcs-arrow-hover-color, var(--wpdefcs-arrow-color, CanvasText));
+	background: var(--wpdefcs-arrow-hover-bg, var(--wpdefcs-arrow-bg, color-mix(in srgb, Canvas 85%, transparent)));
+}
+
+.wpdefcs-product-scrolling__arrow[aria-disabled="true"] {
+	color: var(--wpdefcs-arrow-disabled-color, var(--wpdefcs-arrow-color, CanvasText));
+	background: var(--wpdefcs-arrow-disabled-bg, var(--wpdefcs-arrow-bg, color-mix(in srgb, Canvas 85%, transparent)));
+}
+
+// A color chosen for the disabled arrow shows as chosen, not dimmed.
+.wpdefcs-product-scrolling--has-arrow-disabled-color .wpdefcs-product-scrolling__arrow[aria-disabled="true"],
+.wpdefcs-product-scrolling--has-arrow-disabled-bg .wpdefcs-product-scrolling__arrow[aria-disabled="true"] {
+	opacity: 1;
+}
+
+// Keyboard focus is always visible on the row's own controls.
+.wpdefcs-product-scrolling__arrow:focus-visible,
+.wpdefcs-product-scrolling__rotation-toggle:focus-visible,
+.wpdefcs-product-scrolling__view-all:focus-visible,
+.wpdefcs-product-scrolling__all-card:focus-visible {
+	outline: 2px solid currentcolor;
+	outline-offset: 2px;
+}
+
+.wpdefcs-product-scrolling__arrow:dir(rtl) svg {
+	transform: scaleX(-1);
+}
+
+.wpdefcs-product-scrolling__arrow[aria-disabled="true"] {
+	cursor: default;
+	opacity: 0.35;
+}
+
+// Indicators.
+// The bar shrinks with a narrow block, instead of widening the footer.
+.wpdefcs-product-scrolling__indicator--bar {
+	min-width: 0;
+}
+
+.wpdefcs-product-scrolling__bar {
+	position: relative;
+	display: block;
+	width: min(12rem, 60vw);
+	max-width: 100%;
+	height: var(--wpdefcs-bar-height, 4px);
+	overflow: hidden;
+	background: var(--wpdefcs-indicator-color, color-mix(in srgb, currentcolor 35%, transparent));
+	border-radius: var(--wpdefcs-bar-radius, 2px);
+}
+
+.wpdefcs-product-scrolling__bar-fill {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 0;
+	width: 25%;
+	background: var(--wpdefcs-indicator-active-color, var(--wpdefcs-accent, currentcolor));
+	border-radius: var(--wpdefcs-bar-radius, 2px);
+	transform: translateX(calc(var(--wpdefcs-progress, 0) * 300%));
+}
+
+.wpdefcs-product-scrolling__bar-fill:dir(rtl) {
+	transform: translateX(calc(var(--wpdefcs-progress, 0) * -300%));
+}
+
+.wpdefcs-product-scrolling__dots {
+	display: flex;
+	gap: 0.5rem;
+}
+
+.wpdefcs-product-scrolling__dot {
+	width: var(--wpdefcs-indicator-size, 0.5rem);
+	height: var(--wpdefcs-indicator-size, 0.5rem);
+	background: var(--wpdefcs-indicator-color, color-mix(in srgb, currentcolor 45%, transparent));
+	border-radius: 50%;
+	cursor: pointer;
+}
+
+.wpdefcs-product-scrolling__dot.is-current {
+	background: var(--wpdefcs-indicator-active-color, var(--wpdefcs-accent, currentcolor));
+}
+
+// Square indicators; a bar radius chosen in the panel wins.
+.wpdefcs-product-scrolling--indicator-shape-square .wpdefcs-product-scrolling__dot {
+	border-radius: 0;
+}
+
+.wpdefcs-product-scrolling--indicator-shape-square .wpdefcs-product-scrolling__bar,
+.wpdefcs-product-scrolling--indicator-shape-square .wpdefcs-product-scrolling__bar-fill {
+	border-radius: var(--wpdefcs-bar-radius, 0);
+}
+
+// Where the indicator sits in the row below the track. With the arrows below,
+// they share that row and stay centered.
+.wpdefcs-product-scrolling--indicator-at-start:not(.wpdefcs-product-scrolling--arrows-below) .wpdefcs-product-scrolling__footer {
+	justify-content: flex-start;
+}
+
+.wpdefcs-product-scrolling--indicator-at-end:not(.wpdefcs-product-scrolling--arrows-below) .wpdefcs-product-scrolling__footer {
+	justify-content: flex-end;
+}
+
+// Read by screen readers only.
+.wpdefcs-product-scrolling__live {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	white-space: nowrap;
+	clip-path: inset(50%);
+}
+
+// Heading above the row: the text on one side, and on the other the arrows
+// (when they sit in the header) and the "View all" link. The text is static
+// server markup and the arrows keep their room, so nothing moves when the
+// script runs; on a narrow block the end group wraps under the text.
+.wpdefcs-product-scrolling__header {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+	align-items: flex-end;
+	justify-content: space-between;
+	margin-block-end: clamp(1rem, 2.5vw, 1.75rem);
+}
+
+// With cards that cast a shadow the row's room reaches into the heading and
+// the footer, and the row, being positioned, paints above what is not: their
+// own controls stay above it.
+.wpdefcs-product-scrolling--card-shadow .wpdefcs-product-scrolling__header,
+.wpdefcs-product-scrolling--card-shadow .wpdefcs-product-scrolling__footer {
+	position: relative;
+	z-index: 1;
+}
+
+.wpdefcs-product-scrolling__header-text {
+	flex: 1 1 12rem;
+	min-width: 0;
+}
+
+.wpdefcs-product-scrolling .wpdefcs-product-scrolling__header-title {
+	margin: 0;
+}
+
+.wpdefcs-product-scrolling__header-subtitle {
+	margin: 0.25rem 0 0;
+	opacity: 0.75;
+}
+
+// Title and subtitle: alignment, and the sizes and colors chosen in the panel.
+.wpdefcs-product-scrolling--header-center .wpdefcs-product-scrolling__header-text {
+	grid-column: 2;
+	text-align: center;
+}
+
+// The header holds the row's bottom margin now.
+.wpdefcs-product-scrolling__header-end .wpdefcs-product-scrolling__controls {
+	margin-block-end: 0;
+}
+
+
+.wpdefcs-product-scrolling--has-header-title-size .wpdefcs-product-scrolling__header-title {
+	font-size: var(--wpdefcs-header-title-size);
+}
+
+.wpdefcs-product-scrolling--has-header-subtitle-size .wpdefcs-product-scrolling__header-subtitle {
+	font-size: var(--wpdefcs-header-subtitle-size);
+}
+
+.wpdefcs-product-scrolling--has-header-title-color .wpdefcs-product-scrolling__header-title {
+	color: var(--wpdefcs-header-title-color);
+}
+
+.wpdefcs-product-scrolling--has-header-subtitle-color .wpdefcs-product-scrolling__header-subtitle {
+	color: var(--wpdefcs-header-subtitle-color);
+	opacity: 1;
+}
+
+.wpdefcs-product-scrolling__header-end {
+	display: flex;
+	flex: none;
+	gap: 0.75rem;
+	align-items: center;
+	margin-inline-start: auto;
+}
+
+// A centered title sits in the middle of the block, not of what is left beside
+// the arrows: the same weight on both sides, and the end group never narrower
+// than its content, so it cannot overlap the title. The editor's heading
+// carries the class itself.
+.wpdefcs-product-scrolling--header-center .wpdefcs-product-scrolling__header,
+.wpdefcs-product-scrolling__header.wpdefcs-product-scrolling--header-center {
+	display: grid;
+	grid-template-columns: 1fr auto minmax(min-content, 1fr);
+	column-gap: 1rem;
+	container-name: wpdefcs-header;
+	container-type: inline-size;
+}
+
+.wpdefcs-product-scrolling--header-center .wpdefcs-product-scrolling__header-end {
+	grid-column: 3;
+	justify-self: end;
+}
+
+// On a narrow block the end group goes under the text, as it does without the
+// centering.
+@container wpdefcs-header (max-width: 40rem) {
+
+	.wpdefcs-product-scrolling--header-center .wpdefcs-product-scrolling__header-text {
+		grid-column: 1 / -1;
+	}
+
+	.wpdefcs-product-scrolling--header-center .wpdefcs-product-scrolling__header-end {
+		grid-column: 1 / -1;
+		justify-self: end;
+	}
+}
+
+.wpdefcs-product-scrolling__view-all,
+.wpdefcs-product-scrolling__all-card {
+	display: inline-flex;
+	gap: 0.25rem;
+	align-items: center;
+	color: inherit;
+}
+
+.wpdefcs-product-scrolling__view-all {
+	color: var(--wpdefcs-accent-text);
+	font-weight: 600;
+	white-space: nowrap;
+	text-decoration: none;
+	text-underline-offset: 0.2em;
+}
+
+.wpdefcs-product-scrolling__view-all:hover {
+	text-decoration: underline;
+}
+
+.wpdefcs-product-scrolling__view-all svg,
+.wpdefcs-product-scrolling__all-card svg {
+	flex: none;
+	fill: currentcolor;
+}
+
+.wpdefcs-product-scrolling__view-all:dir(rtl) svg,
+.wpdefcs-product-scrolling__all-card:dir(rtl) svg {
+	transform: scaleX(-1);
+}
+
+// The card at the end of the row: a slide with the same link.
+.wpdefcs-product-scrolling__item--all {
+	display: flex;
+}
+
+.wpdefcs-product-scrolling__all-card {
+	flex: 1;
+	justify-content: center;
+	min-height: 8rem;
+	padding: 1rem;
+	font-weight: 600;
+	text-align: center;
+	text-decoration: none;
+	border: 1px dashed color-mix(in srgb, currentcolor 35%, transparent);
+	border-radius: var(--wpdefcs-radius, 0.5rem);
+}
+
+.wpdefcs-product-scrolling__all-card:hover span,
+.wpdefcs-product-scrolling__all-card:focus-visible span {
+	text-decoration: underline;
+}
+
+// What the "Add to cart" button says after it adds a product, or fails to: read
+// out by screen readers as it appears. It sits over the image of the card, out
+// of the flow, so saying something moves nothing and covers neither the name,
+// the price nor the button. An overlay card has its details over the image, so
+// there the message goes to the top.
+.wpdefcs-product-scrolling__cart-status {
+	position: absolute;
+	z-index: 3;
+	inset-block-end: 0.5rem;
+	inset-inline: 0.5rem;
+	box-sizing: border-box;
+	max-block-size: calc(100% - 1rem);
+	padding: 0.375rem 0.5rem;
+	overflow: auto;
+	color: CanvasText;
+	font-size: 0.8125rem;
+	line-height: 1.35;
+	text-align: center;
+	background: Canvas;
+	border: 1px solid color-mix(in srgb, currentcolor 30%, transparent);
+	border-radius: 0.5rem;
+	box-shadow: 0 2px 8px #00000026;
+}
+
+.wpdefcs-product-scrolling--layout-overlay .wpdefcs-product-scrolling__cart-status,
+.wpdefcs-product-scrolling__featured .wpdefcs-product-scrolling__cart-status {
+	inset-block-start: 0.5rem;
+	inset-block-end: auto;
+}
+
+.wpdefcs-product-scrolling__cart-status:empty {
+	display: none;
+}
+
+.wpdefcs-product-scrolling__cart-status a {
+	color: inherit;
+	font-weight: 600;
+}
+
+.wpdefcs-product-scrolling__button[aria-busy="true"] {
+	cursor: progress;
+	opacity: 0.6;
+}
+
+// Dragging with the mouse and free scrolling: no snapping while the row follows
+// the pointer.
+.wpdefcs-product-scrolling[data-drag="1"].is-scrollable .wpdefcs-product-scrolling__track {
+	cursor: grab;
+}
+
+.wpdefcs-product-scrolling__track.is-dragging {
+	scroll-snap-type: none;
+	cursor: grabbing;
+	user-select: none;
+}
+
+.wpdefcs-product-scrolling__track.is-dragging a {
+	pointer-events: none;
+}
+
+.wpdefcs-product-scrolling[data-free="1"] .wpdefcs-product-scrolling__track {
+	scroll-snap-type: none;
+}
+
+// What shows at each screen size. The tablet follows the desktop indicator.
+@each $tier in desktop, tablet, mobile {
+
+	@include -tier($tier) {
+
+		// Room is kept only where there is something to hold.
+		.wpdefcs-product-scrolling:not(.has-arrows-#{$tier}, .has-rotation-#{$tier}) .wpdefcs-product-scrolling__controls,
+		.wpdefcs-product-scrolling:not(.has-arrows-#{$tier}) .wpdefcs-product-scrolling__controls .wpdefcs-product-scrolling__arrow,
+		.wpdefcs-product-scrolling:not(.has-arrows-#{$tier}) .wpdefcs-product-scrolling__side-arrows,
+		.wpdefcs-product-scrolling:not(.has-arrows-#{$tier}) .wpdefcs-product-scrolling__footer-arrows,
+		.wpdefcs-product-scrolling:not(.has-footer-#{$tier}) .wpdefcs-product-scrolling__footer {
+			display: none;
+		}
+
+		.wpdefcs-product-scrolling--arrows-outside.has-arrows-#{$tier} .wpdefcs-product-scrolling__stage {
+			column-gap: 0.5rem;
+		}
+
+		// Arrows below the row: the dots are drawn by the script, so they have
+		// no width until it runs. They sit beside the arrows, out of the flow,
+		// and the arrows stay centered before and after: nothing moves.
+		.wpdefcs-product-scrolling--arrows-below.has-arrows-#{$tier} .wpdefcs-product-scrolling__footer {
+			position: relative;
+			gap: 0;
+		}
+
+		.wpdefcs-product-scrolling--arrows-below.has-arrows-#{$tier} .wpdefcs-product-scrolling__dots {
+			position: absolute;
+			inset-block-start: 50%;
+			inset-inline-start: calc(50% + var(--wpdefcs-arrow-size) + 1rem);
+			flex-wrap: wrap;
+			max-width: calc(50% - var(--wpdefcs-arrow-size) - 1rem);
+			transform: translateY(-50%);
+		}
+
+		// The markup holds the bar of the desktop and the bar of the mobile one,
+		// one after the other, after the arrows, and one of them is hidden at each
+		// size: the visible one is not always next to the arrows, so the rule
+		// reaches every bar that follows them.
+		// The bar has a width from the first paint, so it stays in the flow, after
+		// the arrows. The footer has no gap here (the dots are out of the flow and
+		// the arrows stay centered), so the bar keeps its own 0.75rem from them:
+		// the same space the dots keep (1rem less half of the arrows' gap).
+		.wpdefcs-product-scrolling--arrows-below.has-arrows-#{$tier} .wpdefcs-product-scrolling__footer-arrows ~ .wpdefcs-product-scrolling__indicator--bar {
+			margin-inline-start: 0.75rem;
+		}
+
+		// Visible: where the row scrolls, by the browser's check…
+		.wpdefcs-product-scrolling.is-js.is-scrollable.has-arrows-#{$tier} :is(.wpdefcs-product-scrolling__controls, .wpdefcs-product-scrolling__side-arrows, .wpdefcs-product-scrolling__footer-arrows),
+		.wpdefcs-product-scrolling.is-js.is-scrollable.has-indicator-#{$tier} .wpdefcs-product-scrolling__indicator {
+			visibility: visible;
+		}
+
+		// …or, until the script has checked, by the server's estimate.
+		@media (scripting: enabled) {
+
+			.wpdefcs-product-scrolling:not(.is-js, .is-static-#{$tier}).has-arrows-#{$tier} :is(.wpdefcs-product-scrolling__controls, .wpdefcs-product-scrolling__side-arrows, .wpdefcs-product-scrolling__footer-arrows),
+			.wpdefcs-product-scrolling:not(.is-js, .is-static-#{$tier}).has-indicator-#{$tier} .wpdefcs-product-scrolling__indicator {
+				visibility: visible;
+			}
+		}
+	}
+}
+
+@include -tier(mobile) {
+
+	.wpdefcs-product-scrolling__indicator--desktop {
+		display: none;
+	}
+}
+
+@include -tier(desktop) {
+
+	.wpdefcs-product-scrolling__indicator--mobile {
+		display: none;
+	}
+}
+
+@include -tier(tablet) {
+
+	.wpdefcs-product-scrolling__indicator--mobile {
+		display: none;
+	}
+}
+
+// A card is the container its button answers to: the card has a width of its
+// own (a flex basis), so the containment changes nothing else. In a narrow
+// card, the theme's padding would leave no room for a word of the button, and
+// WordPress's own button style breaks words anywhere. The padding is smaller
+// there, unless it was chosen in the Button panel, and words stay whole.
+.wpdefcs-product-scrolling__item {
+	container-type: inline-size;
+	container-name: wpdefcs-card;
+}
+
+.wpdefcs-product-scrolling__button.wp-block-button__link {
+	overflow-wrap: normal;
+	word-break: normal;
+}
+
+@container wpdefcs-card (max-width: 11rem) {
+
+	.wpdefcs-product-scrolling:not(.wpdefcs-product-scrolling--has-button-padding-x) .wpdefcs-product-scrolling__button.wp-block-button__link {
+		padding-inline: 0.5rem;
+	}
+}
+
+// Automatic rotation: the pause button is the first control of the row. Its
+// room is reserved where the block rotates, and it shows only once the
+// script has checked that the row can rotate here (is-rotatable).
+.wpdefcs-product-scrolling__rotation {
+	display: flex;
+	justify-content: flex-end;
+	min-height: var(--wpdefcs-arrow-size);
+	margin-block-end: 0.75rem;
+	visibility: hidden;
+}
+
+.wpdefcs-product-scrolling.is-rotatable .wpdefcs-product-scrolling__rotation {
+	visibility: visible;
+}
+
+// With the arrows elsewhere, the pause button alone in the heading's end group
+// takes no row of its own.
+.wpdefcs-product-scrolling__header-end > .wpdefcs-product-scrolling__rotation {
+	min-height: 0;
+	margin-block-end: 0;
+}
+
+// With the arrows in the header, the pause button is the first of their row:
+// it takes no row of its own, and the arrows do not move when it shows.
+.wpdefcs-product-scrolling__controls > .wpdefcs-product-scrolling__rotation {
+	min-height: 0;
+	margin-block-end: 0;
+}
+
+.wpdefcs-product-scrolling__icon-play {
+	display: none;
+}
+
+.wpdefcs-product-scrolling.is-rotation-paused .wpdefcs-product-scrolling__icon-pause {
+	display: none;
+}
+
+.wpdefcs-product-scrolling.is-rotation-paused .wpdefcs-product-scrolling__icon-play {
+	display: inline-grid;
+}
+
+// One step of the rotation is moved by the script, with no snapping in the way.
+.wpdefcs-product-scrolling__track.is-animating {
+	scroll-snap-type: none;
+}
+
+// A card that took the keyboard focus in a faded edge was moved clear of it,
+// to a place between two stops: no snapping takes the row back until the
+// visitor moves it.
+.wpdefcs-product-scrolling__track.is-nudged {
+	scroll-snap-type: none;
+}
+
+// The marquee (is-marquee: its copies of the cards are in the row) moves the
+// row by itself, a few pixels each frame, so nothing may snap it to a stop. The
+// row can still be scrolled by hand while it is paused.
+.wpdefcs-product-scrolling.is-marquee .wpdefcs-product-scrolling__track {
+	scroll-snap-type: none;
+}
+
+// Stopped by the visitor (the button or an interaction), the marquee leaves the
+// row as an ordinary one: it snaps to a card again, unless the block scrolls
+// freely. Held only by the pointer or the focus, it is still the marquee's.
+.wpdefcs-product-scrolling.is-marquee-stopped:not([data-free="1"]) .wpdefcs-product-scrolling__track:not(.is-dragging, .is-nudged) {
+	scroll-snap-type: x proximity;
+}
+
+@each $tier in desktop, tablet, mobile {
+
+	@include -tier($tier) {
+
+		.wpdefcs-product-scrolling:not(.has-rotation-#{$tier}) .wpdefcs-product-scrolling__rotation {
+			display: none;
+		}
+	}
+}
+
+// "Centered" arrangement: the card in the middle is the current one, bigger
+// than the cards on its sides. Desktop and tablet show it with a neighbor on
+// each side; the phone shows it with the neighbors cut off.
+// The card width follows the viewport (the container), so the padding at the
+// ends can let the first and the last card reach the middle. A row that fits
+// has no padding and stays in the middle (is-static-*).
+.wpdefcs-product-scrolling--arrangement-centered {
+	--wpdefcs-center-peek: 0px;
+	--wpdefcs-center-scale: 0.88;
+}
+
+@include -tier(mobile) {
+
+	// The neighbors show 2.5rem of themselves past the gap.
+	.wpdefcs-product-scrolling--arrangement-centered {
+		--wpdefcs-center-peek: calc(var(--wpdefcs-gap) + 2.5rem);
+	}
+}
+
+.wpdefcs-product-scrolling--arrangement-centered .wpdefcs-product-scrolling__track {
+	--wpdefcs-center-width: max(var(--wpdefcs-min-card-width), calc((100cqw - (var(--wpdefcs-visible) - 1) * var(--wpdefcs-gap) - 2 * var(--wpdefcs-center-peek)) / var(--wpdefcs-visible)));
+	--wpdefcs-card-width: var(--wpdefcs-center-width);
+
+	padding-inline: calc(var(--wpdefcs-room, 0px) + (100cqw - var(--wpdefcs-center-width)) / 2);
+}
+
+.wpdefcs-product-scrolling--arrangement-centered .wpdefcs-product-scrolling__track:not(.is-animating) {
+	scroll-snap-type: x mandatory;
+}
+
+.wpdefcs-product-scrolling--arrangement-centered .wpdefcs-product-scrolling__item {
+	scroll-snap-align: center;
+	scroll-snap-stop: always;
+}
+
+@each $tier in desktop, tablet, mobile {
+
+	@include -tier($tier) {
+
+		// Everything in view: no room at the ends, and the row stays in the middle.
+		.wpdefcs-product-scrolling--arrangement-centered.is-static-#{$tier} .wpdefcs-product-scrolling__track {
+			justify-content: center;
+			padding-inline: var(--wpdefcs-room, 0px);
+		}
+	}
+}
+
+// The script marks the current card. Without it, or when nothing scrolls,
+// every card looks the same. Only the image of the others fades: the text
+// keeps its contrast.
+.wpdefcs-product-scrolling--arrangement-centered.is-js.is-scrollable .wpdefcs-product-scrolling__item:not(.is-current) {
+	transform: scale(var(--wpdefcs-center-scale));
+}
+
+.wpdefcs-product-scrolling--arrangement-centered.is-js.is-scrollable .wpdefcs-product-scrolling__item:not(.is-current) .wpdefcs-product-scrolling__image {
+	opacity: 0.55;
+}
+
+// The style of the current card, only for what the visitor of the editor chose.
+.wpdefcs-product-scrolling--arrangement-centered.is-js.is-scrollable.wpdefcs-product-scrolling--has-active-bg .wpdefcs-product-scrolling__item.is-current .wpdefcs-product-scrolling__card {
+	background: var(--wpdefcs-active-card-bg);
+}
+
+.wpdefcs-product-scrolling--arrangement-centered.is-js.is-scrollable.wpdefcs-product-scrolling--has-active-shadow .wpdefcs-product-scrolling__item.is-current .wpdefcs-product-scrolling__card {
+	box-shadow: var(--wpdefcs-active-card-shadow);
+}
+
+// The border is an outline drawn inside the card, so it adds no size: the
+// content does not move when the card becomes the current one.
+.wpdefcs-product-scrolling--arrangement-centered.is-js.is-scrollable.wpdefcs-product-scrolling--has-active-border .wpdefcs-product-scrolling__item.is-current .wpdefcs-product-scrolling__card {
+	outline: 2px solid var(--wpdefcs-active-card-border);
+	outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+	.wpdefcs-product-scrolling--arrangement-centered .wpdefcs-product-scrolling__item {
+		transition: transform 250ms ease;
+	}
+
+	.wpdefcs-product-scrolling--arrangement-centered .wpdefcs-product-scrolling__image {
+		transition:
+			transform 200ms ease,
+			opacity 250ms ease;
+	}
+
+	.wpdefcs-product-scrolling--arrangement-centered .wpdefcs-product-scrolling__card {
+		transition:
+			transform 200ms ease,
+			box-shadow 250ms ease,
+			background-color 250ms ease;
+	}
+}
+
+// "Two rows" arrangement: the cards fill two lines, column by column, and the
+// row moves from column to column. Only where there are more cards than
+// columns in view (the server says so with has-rows-*): fewer cards stay in a
+// single line, with no empty space under it. The columns have the width of a
+// card of the plain row, and the two lines are the same height (fr tracks).
+@each $tier in desktop, tablet, mobile {
+
+	@include -tier($tier) {
+
+		.wpdefcs-product-scrolling--arrangement-two-rows.has-rows-#{$tier} .wpdefcs-product-scrolling__track {
+			display: grid;
+			grid-auto-flow: column;
+			grid-auto-columns: max(var(--wpdefcs-min-card-width), var(--wpdefcs-card-width));
+			grid-template-rows: repeat(2, 1fr);
+		}
+	}
+}
+
+// "Featured first" arrangement: one large card, outside the row and fixed, and
+// the row of the other products beside it (desktop and tablet) or under it
+// (phone). The large card is an overlay card whose image is never wider than
+// 4:5; the row is centered beside it. The row has its own box, so the arrows
+// and the room for shadows act on it alone.
+.wpdefcs-product-scrolling--arrangement-featured .wpdefcs-product-scrolling__stage {
+	display: grid;
+	grid-template-columns: minmax(0, 1.5fr) minmax(0, 3fr);
+	gap: var(--wpdefcs-gap);
+	align-items: center;
+}
+
+.wpdefcs-product-scrolling__trail {
+	position: relative;
+	min-width: 0;
+}
+
+.wpdefcs-product-scrolling__featured {
+	min-width: 0;
+}
+
+.wpdefcs-product-scrolling__featured .wpdefcs-product-scrolling__media {
+	aspect-ratio: 4 / 5;
+}
+
+// A taller image is the block's own choice and stays.
+.wpdefcs-product-scrolling--ratio-3-4 .wpdefcs-product-scrolling__featured .wpdefcs-product-scrolling__media {
+	aspect-ratio: 3 / 4;
+}
+
+// With the original size the image takes its own height.
+.wpdefcs-product-scrolling--fit-original .wpdefcs-product-scrolling__featured .wpdefcs-product-scrolling__media {
+	aspect-ratio: 4 / 5;
+}
+
+.wpdefcs-product-scrolling__featured .wpdefcs-product-scrolling__action {
+	margin-block-start: 0;
+}
+
+.wpdefcs-product-scrolling--featured-alone .wpdefcs-product-scrolling__stage {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.wpdefcs-product-scrolling--featured-alone .wpdefcs-product-scrolling__featured {
+	width: 100%;
+	max-width: 32rem;
+	margin-inline: auto;
+}
+
+@include -tier(mobile) {
+
+	.wpdefcs-product-scrolling--arrangement-featured .wpdefcs-product-scrolling__stage {
+		grid-template-columns: minmax(0, 1fr);
+		align-items: start;
+	}
+}
+
+// Typography of the card's texts. Only what the block sets reaches the text
+// (each rule needs its class), so a text with nothing set keeps the look of
+// the layout and the theme. The values come validated from the server.
+$typography: (
+	"title": ".wpdefcs-product-scrolling__title",
+	"description": ".wpdefcs-product-scrolling__description",
+	"price": ".wpdefcs-product-scrolling__price",
+);
+
+@each $element, $selector in $typography {
+
+	.wpdefcs-product-scrolling--has-#{$element}-weight #{$selector} {
+		font-weight: var(--wpdefcs-#{$element}-weight);
+	}
+
+	.wpdefcs-product-scrolling--has-#{$element}-line-height #{$selector} {
+		line-height: var(--wpdefcs-#{$element}-line-height);
+	}
+
+	.wpdefcs-product-scrolling--has-#{$element}-transform #{$selector} {
+		text-transform: var(--wpdefcs-#{$element}-transform);
+	}
+
+	.wpdefcs-product-scrolling--has-#{$element}-letter-spacing #{$selector} {
+		letter-spacing: var(--wpdefcs-#{$element}-letter-spacing);
+	}
+}
+
+// A gradient for the background of the card: two colors and an angle, all
+// from the block. In right-to-left text the angle is mirrored, so a gradient
+// that goes toward the end goes toward the end there too.
+.wpdefcs-product-scrolling--card-gradient {
+	--wpdefcs-card-bg: linear-gradient(var(--wpdefcs-card-gradient-angle), var(--wpdefcs-card-gradient-start), var(--wpdefcs-card-gradient-end));
+}
+
+.wpdefcs-product-scrolling--card-gradient:dir(rtl) {
+	--wpdefcs-card-bg: linear-gradient(calc(360deg - var(--wpdefcs-card-gradient-angle)), var(--wpdefcs-card-gradient-start), var(--wpdefcs-card-gradient-end));
+}
+
+// In the overlay card the card itself is covered by the image: the gradient is
+// the background of the details over it, in the place of the shade.
+.wpdefcs-product-scrolling--card-gradient.wpdefcs-product-scrolling--layout-overlay .wpdefcs-product-scrolling__content,
+.wpdefcs-product-scrolling--card-gradient .wpdefcs-product-scrolling__featured .wpdefcs-product-scrolling__content {
+	background: var(--wpdefcs-card-bg);
+}
+
+// Arrows only with the pointer: for the arrows at the sides of the row, and
+// only where there is a mouse (it hovers and points precisely). On a touch
+// screen they stay as the screen sizes say. They are hidden by opacity, not by
+// display, so they stay in the Tab order and for screen readers, and their
+// 44 px area stays where it was. The pointer on the row, or the focus in it
+// or on the arrows, shows them, and the keyboard focus on an arrow always does.
+@media (hover: hover) and (pointer: fine) {
+
+	.wpdefcs-product-scrolling--arrows-on-hover .wpdefcs-product-scrolling__side-arrows .wpdefcs-product-scrolling__arrow {
+		opacity: 0;
+	}
+
+	// The area to click is 44 px, shown or not.
+	.wpdefcs-product-scrolling--arrows-on-hover .wpdefcs-product-scrolling__side-arrows .wpdefcs-product-scrolling__arrow {
+		position: relative;
+	}
+
+	.wpdefcs-product-scrolling--arrows-on-hover .wpdefcs-product-scrolling__side-arrows .wpdefcs-product-scrolling__arrow::after {
+		position: absolute;
+		inset: min(0px, calc((var(--wpdefcs-arrow-size) - 2.75rem) / 2));
+		content: "";
+	}
+
+	.wpdefcs-product-scrolling--arrows-on-hover .wpdefcs-product-scrolling__stage:hover .wpdefcs-product-scrolling__arrow:not([aria-disabled="true"]),
+	.wpdefcs-product-scrolling--arrows-on-hover .wpdefcs-product-scrolling__stage:focus-within .wpdefcs-product-scrolling__arrow:not([aria-disabled="true"]),
+	.wpdefcs-product-scrolling--arrows-on-hover .wpdefcs-product-scrolling__side-arrows .wpdefcs-product-scrolling__arrow:focus-visible {
+		opacity: 1;
+	}
+
+	.wpdefcs-product-scrolling--arrows-on-hover .wpdefcs-product-scrolling__stage:hover .wpdefcs-product-scrolling__arrow[aria-disabled="true"],
+	.wpdefcs-product-scrolling--arrows-on-hover .wpdefcs-product-scrolling__stage:focus-within .wpdefcs-product-scrolling__arrow[aria-disabled="true"] {
+		opacity: 0.35;
+	}
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+
+	.wpdefcs-product-scrolling--arrows-on-hover .wpdefcs-product-scrolling__side-arrows .wpdefcs-product-scrolling__arrow {
+		transition: opacity 150ms ease;
+	}
+}
+
+// The row to the edges of the window. Only in a full-width block (the server
+// checks), whose box is the window. The width chosen in the Layout panel then
+// is the width of the content: the heading, the controls and where the first
+// card starts are held back by --wpdefcs-inset, the distance from the window
+// edge to the content: in a layout the theme constrains, the theme's root
+// padding or half of what is left of the window beside the content width; in
+// any other (a flow layout, which gives no full-width block the window), only
+// the half that is left, since the root padding is not around the block there.
+// The cards cut off at the sides show in the margins. The block is a
+// container, so `cqw` is its width; the inset is registered as a length,
+// computed on the block's children, so everything below it gets the same
+// number of pixels (the `cqw` of a deeper element would be another
+// container's).
+@property --wpdefcs-inset {
+	syntax: "<length>";
+	inherits: true;
+	/* stylelint-disable-next-line length-zero-no-unit -- needs its unit */
+	initial-value: 0px;
+}
+
+.wpdefcs-product-scrolling--extend-track {
+	container-type: inline-size;
+}
+
+// The row that goes to the edges of the block measures the room at the sides
+// in its parts, where "100%" is not the width of the block: the block is their
+// container, and its width is 100cqw.
+.wpdefcs-product-scrolling--extend-track > * {
+	--wpdefcs-gutter: clamp(0px, calc((100cqw - 100vw + 20px) * 999), clamp(1rem, 4vw, 2rem));
+}
+
+.wpdefcs-product-scrolling--extend-track > * {
+	--wpdefcs-inset: max(var(--wpdefcs-gutter, 0px), calc((100cqw - var(--wpdefcs-content-width, 100cqw)) / 2));
+}
+
+.wpdefcs-product-scrolling--extend-track:is(.wpdefcs-product-scrolling--scheme-dark, .wpdefcs-product-scrolling--has-backdrop, .has-background) > * {
+	--wpdefcs-gutter: clamp(1rem, 4vw, 2rem);
+}
+
+:where(.is-layout-constrained) > .wpdefcs-product-scrolling--extend-track > * {
+	--wpdefcs-inset: max(var(--wp--style--root--padding-left, 0px), calc((100cqw - var(--wpdefcs-content-width, var(--wp--style--global--content-size, 100cqw))) / 2));
+}
+
+.wpdefcs-product-scrolling--extend-track .wpdefcs-product-scrolling__header,
+.wpdefcs-product-scrolling--extend-track > .wpdefcs-product-scrolling__controls {
+	padding-inline: var(--wpdefcs-inset);
+}
+
+// The row has no room of its own at the sides: it is as wide as the window, and
+// a negative margin would take the page past it. The inset is its room.
+.wpdefcs-product-scrolling--extend-track .wpdefcs-product-scrolling__track,
+.wpdefcs-product-scrolling--extend-track.wpdefcs-product-scrolling--card-shadow .wpdefcs-product-scrolling__track {
+	--wpdefcs-room: 0px;
+
+	margin-inline: 0;
+}
+
+.wpdefcs-product-scrolling--extend-track:not(.wpdefcs-product-scrolling--arrangement-centered) .wpdefcs-product-scrolling__track {
+	padding-inline: var(--wpdefcs-inset);
+	scroll-padding-inline: var(--wpdefcs-inset);
+}
+
+// The featured card keeps the content margin; only the row reaches the window's
+// end edge.
+.wpdefcs-product-scrolling--extend-track.wpdefcs-product-scrolling--arrangement-featured .wpdefcs-product-scrolling__stage {
+	padding-inline: var(--wpdefcs-inset);
+}
+
+.wpdefcs-product-scrolling--extend-track.wpdefcs-product-scrolling--arrangement-featured .wpdefcs-product-scrolling__trail {
+	margin-inline-end: calc(var(--wpdefcs-inset) * -1);
+}
+
+.wpdefcs-product-scrolling--extend-track.wpdefcs-product-scrolling--arrangement-featured .wpdefcs-product-scrolling__track {
+	padding-inline-start: 0;
+	scroll-padding-inline-start: 0;
+}
+
+@include -tier(mobile) {
+
+	// Over the row on the phone, the large card takes the whole width again.
+	.wpdefcs-product-scrolling--extend-track.wpdefcs-product-scrolling--arrangement-featured .wpdefcs-product-scrolling__trail {
+		margin-inline: calc(var(--wpdefcs-inset) * -1);
+	}
+
+	.wpdefcs-product-scrolling--extend-track.wpdefcs-product-scrolling--arrangement-featured .wpdefcs-product-scrolling__track {
+		padding-inline-start: var(--wpdefcs-inset);
+		scroll-padding-inline-start: var(--wpdefcs-inset);
+	}
+}
+
+// Faded edges: a mask of transparency on the viewport (the row's parent, not
+// the row: a mask on the scrolling box cut a swipe short on a touch screen),
+// so it paints no color and works on any background, gradients included. It
+// leaves a side alone when the row is at that end, and both when everything
+// fits; without the script it stays on both sides. The end of the row is its
+// logical end, so in right-to-left text the sides swap.
+.wpdefcs-product-scrolling--fade-edges {
+	--wpdefcs-fade-start: var(--wpdefcs-fade-width, 48px);
+	--wpdefcs-fade-end: var(--wpdefcs-fade-width, 48px);
+}
+
+.wpdefcs-product-scrolling--fade-edges.is-at-start {
+	--wpdefcs-fade-start: 0px;
+}
+
+.wpdefcs-product-scrolling--fade-edges.is-at-end {
+	--wpdefcs-fade-end: 0px;
+}
+
+.wpdefcs-product-scrolling--fade-edges.is-fitted {
+	--wpdefcs-fade-start: 0px;
+	--wpdefcs-fade-end: 0px;
+}
+
+@each $tier in desktop, tablet, mobile {
+
+	@include -tier($tier) {
+
+		.wpdefcs-product-scrolling--fade-edges.is-static-#{$tier} {
+			--wpdefcs-fade-start: 0px;
+			--wpdefcs-fade-end: 0px;
+		}
+	}
+}
+
+.wpdefcs-product-scrolling--fade-edges .wpdefcs-product-scrolling__viewport {
+	mask-image: linear-gradient(to right, transparent, #000 var(--wpdefcs-fade-start), #000 calc(100% - var(--wpdefcs-fade-end)), transparent);
+}
+
+.wpdefcs-product-scrolling--fade-edges .wpdefcs-product-scrolling__viewport:dir(rtl) {
+	mask-image: linear-gradient(to left, transparent, #000 var(--wpdefcs-fade-start), #000 calc(100% - var(--wpdefcs-fade-end)), transparent);
+}
+
+// With shadows the row has room above and below it. The mask paints only
+// inside the viewport's box, so the viewport gets the same room and the row
+// fits exactly in it.
+.wpdefcs-product-scrolling--fade-edges.wpdefcs-product-scrolling--card-shadow .wpdefcs-product-scrolling__viewport {
+	padding-block: 1.25rem 2.75rem;
+	margin-block: -1.25rem -2.75rem;
+}
+
+@media (scripting: enabled) {
+
+	.wpdefcs-product-scrolling--fade-edges.wpdefcs-product-scrolling--card-shadow .wpdefcs-product-scrolling__viewport {
+		pointer-events: none;
+	}
+}
+
+// The second image of a card: over the main one, with the same box, fit and
+// proportion, so the card does not change its height. Invisible until the
+// pointer or the keyboard is on the card, and only where there is a mouse (the
+// script puts it in the card only there too). It fades in for 150 ms, and not
+// at all with "less motion".
+.wpdefcs-product-scrolling__image-link {
+	position: relative;
+}
+
+.wpdefcs-product-scrolling__image-link .wpdefcs-product-scrolling__image--second {
+	position: absolute;
+	inset: 0;
+	height: 100%;
+	opacity: 0;
+	pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+	.wpdefcs-product-scrolling__card:hover .wpdefcs-product-scrolling__image--second,
+	.wpdefcs-product-scrolling__card:focus-within .wpdefcs-product-scrolling__image--second {
+		opacity: 1;
+	}
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+
+	.wpdefcs-product-scrolling__image-link .wpdefcs-product-scrolling__image--second {
+		transition:
+			transform 200ms ease,
+			opacity 150ms ease;
+	}
+}
+
+@include quick-buy("wpdefcs-product-scrolling");
+
+// A row that loops gets copies put in front of its first card: the browser must
+// not move the row by itself to keep what was in view, the script does it.
+[data-end-action="loop"] .wpdefcs-product-scrolling__track {
+	overflow-anchor: none;
+}
+
+// The background image the block may have.
+@include backdrop("wpdefcs-product-scrolling", "wpdefcs-product-scrolling", var(--wp--preset--color--base, var(--wp--preset--color--background, #fff)));
+@include product-list("wpdefcs-product-scrolling");
+@include scheme-dark("wpdefcs-product-scrolling");
+
+// A classic theme underlines every link of the content, with a selector
+// stronger than the ones above (Storefront: ".hentry .entry-content a"). The
+// links of the block keep their own look: the root is repeated to win.
+.wpdefcs-product-scrolling.wpdefcs-product-scrolling :is(.wpdefcs-product-scrolling__image-link, .wpdefcs-product-scrolling__title a) {
+	text-decoration: none;
+}
+
+.wpdefcs-product-scrolling.wpdefcs-product-scrolling .wpdefcs-product-scrolling__title a:is(:hover, :focus-visible) {
+	text-decoration: underline;
+}
+
+// A classic theme gives every button of the content a margin under it
+// (Storefront: ".hentry .entry-content .wp-block-button"). The buttons of the
+// block are placed by the block.
+.wpdefcs-product-scrolling.wpdefcs-product-scrolling.wpdefcs-product-scrolling .wp-block-button {
+	margin-block-end: 0;
+}

@@ -1,0 +1,422 @@
+@use "../../styles/backdrop" as *;
+
+// The Page Header block: the bar at the top of a landing page, with the
+// brand, the links to the sections of the page and a button.
+
+// Three boxes, one inside the other, as in the other blocks:
+// - the root is the room the block has (full by its alignment);
+// - the panel is the bar as it is seen: the full width, or as wide as the
+//   owner says, centered. The background fills it;
+// - the shell is how wide the content is, centered in the panel.
+
+// The colors run on CSS variables the server sets on the root: the accent and
+// the text over it, the theme's background (paper) and text (ink), and the
+// background of the bar (surface) when the owner chose one. Without one the
+// bar is the paper.
+.wpdefcs-header {
+	--wpdefcs-header-paper: #fff;
+	--wpdefcs-header-ink: currentcolor;
+	--wpdefcs-header-accent: currentcolor;
+	--wpdefcs-header-on-accent: #fff;
+	--wpdefcs-header-surface: var(--wpdefcs-header-paper);
+	// The accent as a text over the bar: a step toward the text, so a light
+	// accent is still read.
+	--wpdefcs-header-accent-text: color-mix(in srgb, var(--wpdefcs-header-accent) 82%, var(--wpdefcs-header-ink));
+	--wpdefcs-header-line: color-mix(in srgb, var(--wpdefcs-header-ink) 10%, transparent);
+
+	box-sizing: border-box;
+	container-type: inline-size;
+	color: var(--wpdefcs-header-ink);
+}
+
+// The block never grows past its parent, except when it is full or wide.
+.wpdefcs-header:where(:not(.alignfull, .alignwide)) {
+	max-width: 100%;
+}
+
+// The bar that stays at the top while the page scrolls, under the bar of
+// WordPress when there is one. A link to a section then stops below the bar.
+.wpdefcs-header--sticky {
+	position: sticky;
+	inset-block-start: var(--wp-admin--admin-bar--height, 0px);
+	z-index: 50;
+}
+
+html:has(.wpdefcs-header--sticky) {
+	scroll-padding-block-start: 6rem;
+}
+
+// What is said to a screen reader and not shown.
+.wpdefcs-header__reader {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+// The panel: the background of the bar.
+.wpdefcs-header__panel {
+	box-sizing: border-box;
+	background: var(--wpdefcs-header-surface);
+}
+
+.wpdefcs-header--has-line .wpdefcs-header__panel {
+	border-block-end: 1px solid var(--wpdefcs-header-line);
+}
+
+@include backdrop("wpdefcs-header", "wpdefcs-header__panel", var(--wpdefcs-header-surface));
+
+// A block with a width of its own: as wide as that at most, centered, with
+// corners where it does not touch the edge of its room.
+.wpdefcs-header--block-capped > .wpdefcs-header__panel {
+	max-inline-size: min(100%, var(--wpdefcs-header-block-width));
+	margin-inline: auto;
+	border-radius: max(clamp(0px, calc((100cqi - var(--wpdefcs-header-block-width)) * 999), var(--wpdefcs-header-block-radius, 1.5rem)), min(var(--wpdefcs-header-block-radius, 1.5rem), max(0px, calc((100vw - 100cqi - 1.5rem) * 4))));
+}
+
+// The full width with the corners its owner chose, for a block with room at
+// its sides.
+.wpdefcs-header--block-rounded,
+.wpdefcs-header--block-rounded > .wpdefcs-header__panel {
+	border-radius: var(--wpdefcs-header-block-radius);
+}
+
+// The content, as wide as the owner says, centered in the panel: the brand,
+// the links, the button and, on a narrow bar, the button of the menu.
+.wpdefcs-header__shell {
+	// The room at the sides of the content, which is outside its width: the
+	// content starts where the content of the other blocks of the page does.
+	--wpdefcs-header-side: clamp(1.25rem, 4cqi, 2.5rem);
+
+	position: relative;
+	display: flex;
+	gap: 1rem clamp(0.75rem, 2cqi, 2rem);
+	align-items: center;
+	box-sizing: border-box;
+	container-type: inline-size;
+	container-name: wpdefcs-header-shell;
+	width: 100%;
+	min-height: 4.5rem;
+	margin-inline: auto;
+	padding: 0.75rem var(--wpdefcs-header-side);
+}
+
+.wpdefcs-header--content-capped .wpdefcs-header__shell {
+	max-inline-size: calc(var(--wpdefcs-header-content-width) + 2 * var(--wpdefcs-header-side));
+}
+
+// The brand: a logo, or an icon and a name.
+// A bar too narrow for the name, the button and the menu in one line breaks
+// the name between its words, and never grows wider than its place.
+.wpdefcs-header .wpdefcs-header__brand {
+	display: inline-flex;
+	flex: 0 1 auto;
+	min-width: 0;
+	gap: 0.6em;
+	align-items: center;
+	max-width: 60%;
+	color: var(--wpdefcs-header-brand-color, var(--wpdefcs-header-ink));
+	font-size: var(--wpdefcs-header-brand-size, 1.35rem);
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: -0.01em;
+	text-decoration: none;
+}
+
+.wpdefcs-header .wpdefcs-header__logo {
+	display: block;
+	width: auto;
+	max-width: 100%;
+	height: var(--wpdefcs-header-logo-height, 2.25rem);
+	object-fit: contain;
+	border-radius: 0;
+}
+
+.wpdefcs-header__brand-icon {
+	flex: none;
+	color: var(--wpdefcs-header-brand-icon-color, var(--wpdefcs-header-accent-text));
+	font-size: 1.5em;
+}
+
+.wpdefcs-header__brand-text {
+	min-width: 0;
+	overflow-wrap: break-word;
+}
+
+// The links. In the bar they are a row, in the place the block says; on a
+// narrow bar they are in the menu, and the row is not shown.
+.wpdefcs-header__nav {
+	display: none;
+	flex: 1;
+	min-width: 0;
+}
+
+.wpdefcs-header .wpdefcs-header__links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem clamp(0.5rem, 2.4cqi, 2.25rem);
+	align-items: center;
+	justify-content: center;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wpdefcs-header--menu-start .wpdefcs-header__nav .wpdefcs-header__links {
+	justify-content: flex-start;
+}
+
+.wpdefcs-header--menu-end .wpdefcs-header__nav .wpdefcs-header__links {
+	justify-content: flex-end;
+}
+
+.wpdefcs-header .wpdefcs-header__item {
+	margin: 0;
+	padding: 0;
+}
+
+.wpdefcs-header .wpdefcs-header__link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	padding-inline: 0.35rem;
+	color: var(--wpdefcs-header-link-color, var(--wpdefcs-header-ink));
+	font-size: var(--wpdefcs-header-link-size, 1rem);
+	font-weight: 500;
+	line-height: 1.3;
+	text-decoration: none;
+}
+
+.wpdefcs-header .wpdefcs-header__link:is(:hover, :focus-visible) {
+	color: var(--wpdefcs-header-link-hover-color, var(--wpdefcs-header-accent-text));
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 0.35em;
+}
+
+// The button has the markup of the core Button block, so the theme gives it
+// its shape and type; the colors are the block's: filled with the accent. It
+// is at the end of the bar.
+.wpdefcs-header__action {
+	flex: none;
+	max-width: 100%;
+	margin: 0;
+	margin-inline-start: auto;
+}
+
+.wpdefcs-header .wpdefcs-header__action > .wpdefcs-header__button {
+	--wpdefcs-header-fill: var(--wpdefcs-header-button-bg, var(--wpdefcs-header-accent));
+	--wpdefcs-header-on-fill: var(--wpdefcs-header-button-color, var(--wpdefcs-header-on-accent));
+
+	display: inline-flex;
+	gap: 0.55rem;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	max-width: 100%;
+	color: var(--wpdefcs-header-on-fill);
+	font-weight: 600;
+	text-decoration: none;
+	white-space: nowrap;
+	background: var(--wpdefcs-header-fill);
+	border: 1px solid var(--wpdefcs-header-fill);
+}
+
+.wpdefcs-header .wpdefcs-header__action > .wpdefcs-header__button:is(:hover, :focus-visible) {
+	color: var(--wpdefcs-header-on-fill);
+	background: color-mix(in srgb, var(--wpdefcs-header-fill) 86%, var(--wpdefcs-header-ink));
+}
+
+.wpdefcs-header__button-icon {
+	flex: none;
+	font-size: 1.2em;
+}
+
+// The size and the corners of the button are the theme's until chosen.
+.wpdefcs-header--has-button-size .wpdefcs-header__action > .wpdefcs-header__button {
+	font-size: var(--wpdefcs-header-button-size);
+}
+
+.wpdefcs-header--has-button-radius .wpdefcs-header__action > .wpdefcs-header__button {
+	border-radius: var(--wpdefcs-header-button-radius);
+}
+
+// The menu of a narrow bar: a button with three lines, which opens the links
+// under the bar. It is a disclosure of the browser.
+.wpdefcs-header__menu {
+	flex: none;
+}
+
+// With no button in the bar, the button of the menu is the one at the end.
+.wpdefcs-header__brand + .wpdefcs-header__nav + .wpdefcs-header__menu,
+.wpdefcs-header__shell > .wpdefcs-header__nav:first-child + .wpdefcs-header__menu {
+	margin-inline-start: auto;
+}
+
+.wpdefcs-header .wpdefcs-header__menu-toggle {
+	display: grid;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	color: var(--wpdefcs-header-link-color, var(--wpdefcs-header-ink));
+	list-style: none;
+	cursor: pointer;
+	border: 1px solid var(--wpdefcs-header-line);
+	border-radius: 0.6rem;
+}
+
+.wpdefcs-header__menu-toggle::-webkit-details-marker {
+	display: none;
+}
+
+.wpdefcs-header__menu-toggle::marker {
+	content: "";
+}
+
+.wpdefcs-header__menu-toggle:focus-visible {
+	outline: 2px solid var(--wpdefcs-header-accent-text);
+	outline-offset: 2px;
+}
+
+// Three lines, which are a cross while the menu is open.
+.wpdefcs-header__menu-icon,
+.wpdefcs-header__menu-icon::before,
+.wpdefcs-header__menu-icon::after {
+	display: block;
+	width: 1.25rem;
+	height: 2px;
+	background: currentcolor;
+	border-radius: 1px;
+}
+
+.wpdefcs-header__menu-icon {
+	position: relative;
+}
+
+.wpdefcs-header__menu-icon::before,
+.wpdefcs-header__menu-icon::after {
+	position: absolute;
+	inset-inline-start: 0;
+	content: "";
+	transition: transform 0.2s ease;
+}
+
+.wpdefcs-header__menu-icon::before {
+	inset-block-start: -0.4rem;
+}
+
+.wpdefcs-header__menu-icon::after {
+	inset-block-start: 0.4rem;
+}
+
+.wpdefcs-header__menu[open] .wpdefcs-header__menu-icon {
+	background: transparent;
+}
+
+.wpdefcs-header__menu[open] .wpdefcs-header__menu-icon::before {
+	transform: translateY(0.4rem) rotate(45deg);
+}
+
+.wpdefcs-header__menu[open] .wpdefcs-header__menu-icon::after {
+	transform: translateY(-0.4rem) rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.wpdefcs-header__menu-icon::before,
+	.wpdefcs-header__menu-icon::after {
+		transition: none;
+	}
+}
+
+// The links of the menu: a column under the bar, as wide as it.
+.wpdefcs-header__menu-nav {
+	position: absolute;
+	inset-block-start: 100%;
+	inset-inline: 0;
+	z-index: 1;
+	padding: 0.5rem var(--wpdefcs-header-side) 1rem;
+	background: var(--wpdefcs-header-surface);
+	border-block-end: 1px solid var(--wpdefcs-header-line);
+	box-shadow: 0 1rem 1.5rem color-mix(in srgb, var(--wpdefcs-header-ink) 10%, transparent);
+}
+
+.wpdefcs-header .wpdefcs-header__menu-nav .wpdefcs-header__links {
+	flex-direction: column;
+	gap: 0;
+	align-items: stretch;
+}
+
+.wpdefcs-header .wpdefcs-header__menu-nav .wpdefcs-header__link {
+	display: flex;
+	min-height: 3rem;
+	padding-inline: 0;
+	font-size: var(--wpdefcs-header-link-size, 1.05rem);
+}
+
+.wpdefcs-header .wpdefcs-header__menu-nav .wpdefcs-header__item + .wpdefcs-header__item {
+	border-block-start: 1px solid var(--wpdefcs-header-line);
+}
+
+// A wide bar: the links in the bar, and no menu.
+@container wpdefcs-header-shell (min-width: 860px) {
+
+	.wpdefcs-header__nav {
+		display: block;
+	}
+
+	.wpdefcs-header__menu {
+		display: none;
+	}
+}
+
+// A very narrow bar: the button keeps its icon and its text in one line by
+// giving up some of its room.
+@container wpdefcs-header-shell (max-width: 420px) {
+
+	.wpdefcs-header .wpdefcs-header__action > .wpdefcs-header__button {
+		padding-inline: 0.9em;
+	}
+
+	.wpdefcs-header__button-icon {
+		display: none;
+	}
+}
+
+// With forced colors the bar keeps its edge.
+@media (forced-colors: active) {
+
+	.wpdefcs-header__panel,
+	.wpdefcs-header .wpdefcs-header__menu-toggle {
+		border-color: CanvasText;
+	}
+}
+
+// A classic theme underlines every link of the content, with a selector
+// stronger than the ones above (Storefront: ".hentry .entry-content a"). The
+// links of the block keep their own look: the root is repeated to win.
+.wpdefcs-header.wpdefcs-header :is(.wpdefcs-header__brand, .wpdefcs-header__link, .wpdefcs-header__button) {
+	text-decoration: none;
+}
+
+.wpdefcs-header.wpdefcs-header .wpdefcs-header__link:is(:hover, :focus-visible) {
+	text-decoration: underline;
+}
+
+// The button of the bar keeps its icon beside its text where the theme makes
+// every button a block of text (Storefront:
+// ".hentry .entry-content .wp-block-button .wp-block-button__link").
+.wpdefcs-header.wpdefcs-header.wpdefcs-header .wpdefcs-header__action > .wpdefcs-header__button {
+	display: inline-flex;
+}
+
+// A classic theme gives every button of the content a margin under it
+// (Storefront: ".hentry .entry-content .wp-block-button"). The buttons of the
+// block are placed by the block.
+.wpdefcs-header.wpdefcs-header.wpdefcs-header .wp-block-button {
+	margin-block-end: 0;
+}

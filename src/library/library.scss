@@ -1,0 +1,637 @@
+// The library of landing pages: the button in the top bar of the editor and
+// the window it opens.
+
+.wpdefcs-library-slot {
+	display: flex;
+	align-items: center;
+}
+
+// The library has the colors of the plugin, in the window of the editor and in
+// the screen of the dashboard: the blue of the icons of the blocks and of the
+// button that opens it, over a dark blue ink. The components take their accent
+// from these properties, the ring of the focus included.
+.wpdefcs-library {
+	--wpdefcs-lib-accent: #3c4fd7;
+	--wpdefcs-lib-accent-soft: #eef0fd;
+	--wpdefcs-lib-ink: #0c1530;
+	--wpdefcs-lib-text: #4a5270;
+	--wpdefcs-lib-line: #e2e5f0;
+	--wpdefcs-lib-paper: #f5f6fb;
+	--wp-admin-theme-color: #3c4fd7;
+	--wp-admin-theme-color--rgb: 60, 79, 215;
+	--wp-admin-theme-color-darker-10: #2f40bd;
+	--wp-admin-theme-color-darker-10--rgb: 47, 64, 189;
+	--wp-admin-theme-color-darker-20: #25349e;
+	--wp-admin-theme-color-darker-20--rgb: 37, 52, 158;
+	--wp-components-color-accent: #3c4fd7;
+	--wp-components-color-accent-darker-10: #2f40bd;
+	--wp-components-color-accent-darker-20: #25349e;
+	--wp-components-color-accent-inverted: #fff;
+}
+
+// Every button of the library has soft corners, and the ones that choose
+// (the kinds of page, the widths of the preview) are pills.
+.wpdefcs-library .components-button {
+	border-radius: 8px;
+}
+
+.wpdefcs-library .components-button.is-primary {
+	font-weight: 600;
+}
+
+.wpdefcs-library :is(.wpdefcs-library__topics, .wpdefcs-library__devices) .components-button {
+	padding-inline: 0.9rem;
+	font-weight: 500;
+	border-radius: 999px;
+}
+
+.wpdefcs-library :is(.wpdefcs-library__topics, .wpdefcs-library__devices) .components-button.is-secondary {
+	color: var(--wpdefcs-lib-text);
+	background: #fff;
+	box-shadow: inset 0 0 0 1px var(--wpdefcs-lib-line);
+}
+
+.wpdefcs-library :is(.wpdefcs-library__topics, .wpdefcs-library__devices) .components-button.is-secondary:hover:not(:disabled) {
+	color: var(--wpdefcs-lib-accent);
+	background: var(--wpdefcs-lib-accent-soft);
+	box-shadow: inset 0 0 0 1px var(--wpdefcs-lib-accent);
+}
+
+// The one that is chosen is filled with the color of the plugin (the
+// component draws a pressed button in black).
+.wpdefcs-library :is(.wpdefcs-library__topics, .wpdefcs-library__devices) .components-button.is-primary,
+.wpdefcs-library :is(.wpdefcs-library__topics, .wpdefcs-library__devices) .components-button.is-primary:hover:not(:disabled) {
+	color: #fff;
+	background: var(--wpdefcs-lib-accent);
+}
+
+// The window fills the screen: the list scrolls inside it, and the preview of
+// a page has all the room it can.
+.wpdefcs-library .components-modal__content {
+	display: flex;
+	flex-direction: column;
+	padding: 0;
+}
+
+.wpdefcs-library .components-modal__content > :not(.components-modal__header) {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+}
+
+// What the library draws (the list, a page or the wait) takes all the height
+// of its place, in the window and in the screen of the dashboard.
+.wpdefcs-library__list,
+.wpdefcs-library__details,
+.wpdefcs-library__loading {
+	flex: 1;
+	min-height: 0;
+}
+
+.wpdefcs-library .components-modal__header {
+	flex: none;
+}
+
+.wpdefcs-library__loading {
+	display: grid;
+	place-items: center;
+	padding: 4rem;
+}
+
+// The list.
+.wpdefcs-library__list {
+	box-sizing: border-box;
+	padding: 1.75rem 2rem 2.5rem;
+	overflow-y: auto;
+	background: var(--wpdefcs-lib-paper);
+}
+
+.wpdefcs-library__bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.wpdefcs-library__topics {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.wpdefcs-library__search {
+	flex: 0 1 20rem;
+	margin-inline-start: auto;
+}
+
+.wpdefcs-library .wpdefcs-library__search :is(.components-input-control__container, .components-input-control__backdrop, input) {
+	border-radius: 10px;
+}
+
+.wpdefcs-library__count {
+	margin: 1.25rem 0 1rem;
+	color: var(--wpdefcs-lib-text);
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.wpdefcs-library__none {
+	margin: 3rem 0;
+	color: #1e1e1e;
+	font-size: 14px;
+	text-align: center;
+}
+
+// A card is 320 px wide: the preview is the page drawn at 1280 px and shown at
+// a quarter of its size.
+.wpdefcs-library__grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, 320px);
+	gap: 1.75rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wpdefcs-library__item {
+	margin: 0;
+}
+
+// A card: the page and its name in one white box, which rises under the
+// pointer.
+.wpdefcs-library__card {
+	display: block;
+	width: 100%;
+	padding: 0;
+	overflow: hidden;
+	color: var(--wpdefcs-lib-ink);
+	text-align: start;
+	background: #fff;
+	border: 0;
+	border-radius: 14px;
+	box-shadow: 0 0 0 1px var(--wpdefcs-lib-line), 0 2px 6px rgb(12 21 48 / 5%);
+	cursor: pointer;
+	transition: box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.wpdefcs-library__thumb {
+	position: relative;
+	display: block;
+	width: 320px;
+	height: 420px;
+	overflow: hidden;
+	background: var(--wpdefcs-lib-paper);
+}
+
+.wpdefcs-library__thumb .wpdefcs-library__frame {
+	display: block;
+	width: 1280px;
+	height: 1680px;
+	border: 0;
+	transform: scale(0.25);
+	transform-origin: 0 0;
+	pointer-events: none;
+}
+
+[dir="rtl"] .wpdefcs-library__thumb .wpdefcs-library__frame {
+	transform-origin: 100% 0;
+}
+
+.wpdefcs-library__card:hover,
+.wpdefcs-library__card:focus-visible {
+	box-shadow: 0 0 0 2px var(--wpdefcs-lib-accent), 0 18px 36px -12px rgb(12 21 48 / 28%);
+	transform: translateY(-3px);
+}
+
+.wpdefcs-library__card:focus-visible {
+	outline: none;
+}
+
+.wpdefcs-library__name {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	padding: 0.9rem 1.1rem;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.4;
+	border-block-start: 1px solid var(--wpdefcs-lib-line);
+}
+
+.wpdefcs-library__badge {
+	padding: 0.1em 0.6em;
+	color: #fff;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.6;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	background: var(--wpdefcs-lib-ink);
+	border-radius: 999px;
+}
+
+// One landing page: what it is and the buttons at the side, the preview in
+// the rest of the window.
+.wpdefcs-library__details {
+	display: grid;
+	grid-template-rows: minmax(0, 1fr);
+	grid-template-columns: 22rem minmax(0, 1fr);
+}
+
+.wpdefcs-library__side {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	align-items: flex-start;
+	box-sizing: border-box;
+	padding: 1.75rem;
+	overflow-y: auto;
+	background: #fff;
+	border-inline-end: 1px solid var(--wpdefcs-lib-line);
+}
+
+.wpdefcs-library__back.components-button {
+	padding-inline: 0;
+}
+
+.wpdefcs-library__title {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	align-items: center;
+	margin: 0;
+	color: var(--wpdefcs-lib-ink);
+	font-size: 24px;
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: -0.01em;
+}
+
+.wpdefcs-library__description,
+.wpdefcs-library__note {
+	margin: 0;
+	color: var(--wpdefcs-lib-text);
+	font-size: 14px;
+	line-height: 1.6;
+}
+
+// What comes under the buttons is said lower, with a line over it.
+.wpdefcs-library__note {
+	padding-block-start: 1rem;
+	font-size: 13px;
+	border-block-start: 1px solid var(--wpdefcs-lib-line);
+}
+
+.wpdefcs-library__eyebrow {
+	margin: 0;
+	color: var(--wpdefcs-lib-accent);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.wpdefcs-library__devices {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.wpdefcs-library__actions {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	align-self: stretch;
+}
+
+.wpdefcs-library__actions .components-button {
+	justify-content: center;
+}
+
+// The button that uses the page is the largest thing of its column.
+.wpdefcs-library__actions .components-button.is-primary {
+	height: 48px;
+	font-size: 14px;
+	box-shadow: 0 10px 22px -10px rgb(60 79 215 / 70%);
+}
+
+// The preview, in the window of a browser, over a field of dots.
+.wpdefcs-library__stage {
+	display: flex;
+	justify-content: center;
+	min-height: 0;
+	padding: 1.75rem;
+	overflow: auto;
+	background-color: var(--wpdefcs-lib-paper);
+	background-image: radial-gradient(rgb(12 21 48 / 9%) 1px, transparent 1px);
+	background-size: 18px 18px;
+}
+
+.wpdefcs-library__window {
+	display: flex;
+	flex: none;
+	flex-direction: column;
+	max-width: 100%;
+	height: 100%;
+	overflow: hidden;
+	background: #fff;
+	border-radius: 12px;
+	box-shadow: 0 0 0 1px var(--wpdefcs-lib-line), 0 24px 48px -18px rgb(12 21 48 / 30%);
+	transition: width 0.2s ease;
+}
+
+.wpdefcs-library__chrome {
+	display: flex;
+	flex: none;
+	gap: 6px;
+	align-items: center;
+	height: 34px;
+	padding-inline: 14px;
+	background: #fff;
+	border-block-end: 1px solid var(--wpdefcs-lib-line);
+}
+
+.wpdefcs-library__chrome span {
+	width: 10px;
+	height: 10px;
+	background: #d5d9e6;
+	border-radius: 50%;
+}
+
+.wpdefcs-library__screen {
+	flex: 1;
+	min-height: 0;
+	overflow: hidden;
+	background: #fff;
+}
+
+.wpdefcs-library__screen .wpdefcs-library__frame {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border: 0;
+}
+
+// The page of a computer in less room than a computer has: drawn at its
+// width and shown smaller.
+.wpdefcs-library__screen--scaled .wpdefcs-library__frame {
+	width: var(--wpdefcs-lib-frame-width);
+	height: var(--wpdefcs-lib-frame-height);
+	transform: scale(var(--wpdefcs-lib-scale));
+	transform-origin: 0 0;
+}
+
+[dir="rtl"] .wpdefcs-library__screen--scaled .wpdefcs-library__frame {
+	transform-origin: 100% 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.wpdefcs-library__window,
+	.wpdefcs-library__card {
+		transition: none;
+	}
+
+	.wpdefcs-library__card:hover,
+	.wpdefcs-library__card:focus-visible {
+		transform: none;
+	}
+}
+
+// A narrow window: the preview under the buttons.
+@media (max-width: 781px) {
+
+	.wpdefcs-library__details {
+		grid-template-rows: auto minmax(0, 1fr);
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.wpdefcs-library__side {
+		border-inline-end: 0;
+		border-block-end: 1px solid var(--wpdefcs-lib-line);
+	}
+}
+
+// In the dashboard the library is a screen of its own, as tall as the window
+// leaves, so that the preview of a page has room and scrolls inside it.
+.wpdefcs-library--screen {
+	display: flex;
+	flex-direction: column;
+	height: calc(100vh - 15rem);
+	min-height: 34rem;
+	margin-block-start: 1.25rem;
+	overflow: hidden;
+	background: #fff;
+	border-radius: 16px;
+	box-shadow: 0 0 0 1px var(--wpdefcs-lib-line), 0 12px 32px -16px rgb(12 21 48 / 18%);
+}
+
+// The header of the screen: the mark and the name of the plugin, the title of
+// the screen and what it is for, over the dark blue of the plugin.
+.wpdefcs-library-wrap {
+	margin-block-start: 1.25rem;
+}
+
+.wpdefcs-library-hero {
+	position: relative;
+	display: flex;
+	gap: 1.25rem;
+	align-items: center;
+	padding: 1.75rem 2rem;
+	overflow: hidden;
+	color: #fff;
+	background: radial-gradient(120% 160% at 100% 0%, #24348f 0%, #0c1530 58%);
+	border-radius: 16px;
+}
+
+.wpdefcs-library-hero__mark {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 72px;
+	height: 72px;
+	background: rgb(255 255 255 / 8%);
+	border-radius: 18px;
+	box-shadow: inset 0 0 0 1px rgb(255 255 255 / 14%);
+}
+
+.wpdefcs-library-hero__brand {
+	margin: 0 0 0.35rem;
+	color: #a9b6ff;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+}
+
+.wpdefcs-library-hero .wpdefcs-library-hero__title {
+	margin: 0;
+	padding: 0;
+	color: #fff;
+	font-size: 28px;
+	font-weight: 700;
+	line-height: 1.15;
+	letter-spacing: -0.015em;
+}
+
+.wpdefcs-library-hero__text {
+	max-width: 46rem;
+	margin: 0.5rem 0 0;
+	color: #c9d0ea;
+	font-size: 14px;
+	line-height: 1.55;
+}
+
+.wpdefcs-library--screen > * {
+	flex: 1;
+	min-height: 0;
+}
+
+// A landing page of the paid tier this site does not have: a picture of it in
+// the place of the live preview. The small one shows the top of the page, and
+// the large one scrolls.
+.wpdefcs-library__thumb .wpdefcs-library__picture {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: top;
+}
+
+.wpdefcs-library__screen--picture {
+	overflow-y: auto;
+}
+
+.wpdefcs-library__screen .wpdefcs-library__picture {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.wpdefcs-library__free {
+	flex: none;
+	margin-inline-start: auto;
+}
+
+.wpdefcs-library__free + .wpdefcs-library__search {
+	margin-inline-start: 0;
+}
+
+.wpdefcs-library__locked {
+	margin: 0;
+	color: #1e1e1e;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.5;
+}
+
+// The question of the product, before a page is used: a card in the middle of
+// the window, with the page that was chosen at one side and the question at
+// the other.
+.wpdefcs-library__step {
+	display: flex;
+	flex: 1;
+	align-items: flex-start;
+	justify-content: center;
+	min-height: 0;
+	padding: 2.5rem 1.5rem;
+	overflow-y: auto;
+	background-color: var(--wpdefcs-lib-paper);
+	background-image: radial-gradient(rgb(12 21 48 / 9%) 1px, transparent 1px);
+	background-size: 18px 18px;
+}
+
+.wpdefcs-library__step-card {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	width: min(100%, 58rem);
+	overflow: hidden;
+	background: #fff;
+	border-radius: 18px;
+	box-shadow: 0 0 0 1px var(--wpdefcs-lib-line), 0 28px 56px -24px rgb(12 21 48 / 32%);
+}
+
+.wpdefcs-library__step-page {
+	display: flex;
+	flex-direction: column;
+	gap: 0.9rem;
+	align-items: center;
+	padding: 2rem;
+	background: radial-gradient(120% 120% at 0% 0%, #24348f 0%, #0c1530 62%);
+}
+
+.wpdefcs-library__step-page .wpdefcs-library__thumb {
+	border-radius: 10px;
+	box-shadow: 0 18px 36px -14px rgb(0 0 0 / 60%);
+}
+
+.wpdefcs-library__step-name {
+	color: #fff;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.wpdefcs-library__step-box {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	align-items: flex-start;
+	justify-content: center;
+	box-sizing: border-box;
+	min-width: 0;
+	padding: 2.5rem;
+}
+
+// The product that was chosen: a box with its name.
+.wpdefcs-library__step-box .wpdefcs-product-picker__item {
+	padding: 0.6rem 0.75rem 0.6rem 1rem;
+	font-weight: 600;
+	background: var(--wpdefcs-lib-accent-soft);
+	border: 1px solid #c9cff6;
+	border-radius: 10px;
+}
+
+// A narrow window: the page that was chosen is not shown again.
+@media (max-width: 900px) {
+
+	.wpdefcs-library__step-card {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.wpdefcs-library__step-page {
+		display: none;
+	}
+}
+
+.wpdefcs-library__step-box > .wpdefcs-product-picker,
+.wpdefcs-library__step-box > .components-base-control {
+	align-self: stretch;
+}
+
+// The button of the library in the top bar of the editor: filled, in the
+// color of the plugin, the blue of the icons of the blocks, so that the two
+// are read as one thing. The white of its text is read over it (a contrast of
+// 6 to 1). The component takes its colors from these properties, the ring of
+// the focus included.
+.wpdefcs-library-button.components-button.is-primary {
+	--wp-components-color-accent: #3c4fd7;
+	--wp-components-color-accent-darker-10: #2f40bd;
+	--wp-components-color-accent-darker-20: #25349e;
+	--wp-components-color-accent-inverted: #fff;
+
+	gap: 0.35rem;
+	padding-inline: 0.6rem 0.9rem;
+	font-weight: 600;
+}
+
+.wpdefcs-library-button.components-button.is-primary svg {
+	margin: 0;
+}
+
+.wpdefcs-library__step-box .wpdefcs-product-picker__list {
+	border: 0;
+}

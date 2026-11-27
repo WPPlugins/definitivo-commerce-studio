@@ -1,0 +1,80 @@
+// Star rating (ProductMarkup::rating()): five dimmed stars, with the filled
+// ones drawn over them up to --wpdefcs-rating.
+// $root: the block's root class, without the dot.
+// $shape: "glyph" draws the stars as the character ★, which takes the shape and
+// the weight of the theme's font (the Product Grid and the Product Scrolling);
+// "mask" draws a star of the plugin's own, the same in every theme (the Product
+// Hero, HERO-003).
+@mixin rating($root, $shape: "glyph") {
+	.#{$root}__rating {
+		font-size: 0.875em;
+		line-height: 1;
+	}
+
+	@if $shape == "mask" {
+		// A star is 1.08em wide, with its space; the mask repeats it and the width
+		// of each layer says how much of the row it shows.
+		.#{$root}__stars {
+			position: relative;
+			display: inline-block;
+			flex: none;
+			width: 5.4em;
+			height: 1em;
+			color: var(--wpdefcs-rating-color, currentcolor);
+			vertical-align: -0.125em;
+
+			&::before,
+			&::after {
+				content: "";
+				position: absolute;
+				inset: 0 auto 0 0;
+				background: currentcolor;
+				mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2025.92%2024'%3E%3Cpath%20transform='translate(0.96%200)'%20fill='black'%20stroke='black'%20stroke-width='1.5'%20stroke-linejoin='round'%20d='M11.525%202.295a.53.53%200%200%201%20.95%200l2.31%204.679a2.123%202.123%200%200%200%201.595%201.16l5.166.756a.53.53%200%200%201%20.294.904l-3.736%203.638a2.123%202.123%200%200%200-.611%201.878l.882%205.14a.53.53%200%200%201-.771.56l-4.618-2.428a2.122%202.122%200%200%200-1.973%200L6.396%2021.01a.53.53%200%200%201-.77-.56l.881-5.139a2.122%202.122%200%200%200-.611-1.879L2.16%209.795a.53.53%200%200%201%20.294-.906l5.165-.755a2.122%202.122%200%200%200%201.597-1.16z'/%3E%3C/svg%3E") 0 0 / 1.08em 1em repeat-x;
+			}
+
+			&::before {
+				width: 100%;
+				opacity: 0.25;
+			}
+
+			&::after {
+				width: var(--wpdefcs-rating, 0%);
+			}
+
+			// With forced colors the system's own colors draw the stars.
+			@media (forced-colors: active) {
+
+				&::before,
+				&::after {
+					background: CanvasText;
+					forced-color-adjust: none;
+				}
+
+				&::before {
+					opacity: 0.4;
+				}
+			}
+		}
+	} @else {
+		.#{$root}__stars {
+			position: relative;
+			display: inline-block;
+			color: var(--wpdefcs-rating-color, currentcolor);
+			letter-spacing: 0.1em;
+			white-space: nowrap;
+
+			&::before {
+				content: "★★★★★";
+				opacity: 0.25;
+			}
+
+			&::after {
+				content: "★★★★★";
+				position: absolute;
+				inset: 0 auto 0 0;
+				width: var(--wpdefcs-rating, 0%);
+				overflow: hidden;
+			}
+		}
+	}
+}

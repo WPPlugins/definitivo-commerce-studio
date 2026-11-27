@@ -1,0 +1,32 @@
+// The dark scheme (Scheme on the server) of a block whose colors are the ones
+// of the page around it: the product lists. Their cards, lines and soft
+// backgrounds are made from the color of the text, so a light text over a
+// dark background turns them all. The other blocks get their dark colors from
+// the server, as custom properties.
+// $root: the block's root class, without the dot.
+@mixin scheme-dark($root) {
+
+	// One class, so a text or a background color chosen for the block in the
+	// editor (an inline style, or a palette class) wins.
+	:where(.#{$root}--scheme-dark) {
+		--wpdefcs-backdrop-overlay: #0f1319;
+
+		padding-block: clamp(2rem, 5vw, 4rem);
+		color: #f4f6f8;
+		background-color: #0f1319;
+	}
+
+	@include scheme-dark-text($root);
+}
+
+// What the theme gives a color of its own (the headings, the prices) follows
+// the light text of a dark block, until the owner chooses a color for it. It
+// is for every block: one class, so the color of an element, which the blocks
+// write with two, wins.
+// $root: the block's root class, without the dot.
+@mixin scheme-dark-text($root) {
+
+	.#{$root}--scheme-dark :where(h1, h2, h3, h4, h5, h6, .price, .amount, ins, del) {
+		color: inherit;
+	}
+}

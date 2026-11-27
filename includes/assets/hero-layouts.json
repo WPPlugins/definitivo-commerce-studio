@@ -1,0 +1,66 @@
+{
+	"note": "What the layouts of the Product Hero say about their elements, read by the PHP (includes/Blocks/ProductHero/LayoutRules.php) and by the editor (src/blocks/product-hero/layout-rules.js). grid: the layouts whose areas are no boxes (none since the Strip left) (display: contents) and whose lists go to the last row by the stylesheet. elements: the elements each layout shows, in the order of its drawing, by area (content and zone); the server draws them in that order and the sidebar shows only their groups (decision 0017). itemLimits: the most buttons, photos of the social proof and items of a list a layout shows, when it is fewer than the general limit (hero-elements.json); the limit of a list may be one per place. placements: where the lists of a layout may go, the first being where they go when the Hero says nothing (an empty placement); a layout with no entry takes the placement the Hero saved. titleSteps: the lengths of the title, in characters, past which the layout uses its smaller sizes. textLimits: the most characters each text should have in the layout; the sidebar warns, and nothing is cut.",
+	"grid": [],
+	"elements": {
+		"split": {
+			"content": [
+				"topLabel",
+				"heading",
+				"subtitle",
+				"summary",
+				"rating",
+				"price",
+				"countdown",
+				"buttons",
+				"socialProof",
+				"trust"
+			],
+			"zone": [
+				"benefits",
+				"guarantees"
+			]
+		}
+	},
+	"itemLimits": {
+		"split": {
+			"buttons": 2,
+			"photos": 3,
+			"guarantees": 2,
+			"benefits": {
+				"end-row": 4,
+				"stage": 3
+			}
+		}
+	},
+	"placements": {
+		"split": {
+			"benefits": [
+				"end-row",
+				"stage"
+			],
+			"guarantees": [
+				"stage"
+			]
+		}
+	},
+	"titleSteps": {
+		"split": [
+			30,
+			60
+		]
+	},
+	"textLimits": {
+		"split": {
+			"topLabel": 30,
+			"heading": 60,
+			"subtitle": 60,
+			"summary": 160,
+			"priceBadge": 12,
+			"priceNote": 40,
+			"countdownLabel": 20,
+			"button": 22,
+			"socialProof": 50,
+			"trust": 30
+		}
+	}
+}

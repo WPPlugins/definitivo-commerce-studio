@@ -1,0 +1,175 @@
+// Preview: links are not followed inside the editor.
+.wpdefcs-gallery-editor a {
+	pointer-events: none;
+}
+
+// The script of the visitor does not run in the preview: the arrows are shown
+// as they will be, without changing the photo.
+.wpdefcs-gallery-editor .wpdefcs-gallery__arrow[hidden] {
+	display: grid;
+	pointer-events: none;
+}
+
+// What the server says in the place of a block with nothing to show.
+.wpdefcs-gallery__notice {
+	padding: 1rem 1.25rem;
+	color: #1e1e1e;
+	font-size: 13px;
+	line-height: 1.5;
+	background: #f6f7f7;
+	border-left: 4px solid #757575;
+}
+
+.wpdefcs-gallery__notice p {
+	margin: 0;
+}
+
+// The sidebar: the fields of an element, one under the other.
+.wpdefcs-gallery-fields {
+	display: grid;
+	gap: 1rem;
+}
+
+.wpdefcs-gallery-fields > * {
+	margin: 0;
+}
+
+.wpdefcs-gallery-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	justify-content: flex-end;
+	padding-block-start: 0.5rem;
+	border-block-start: 1px solid #e0e0e0;
+}
+
+.wpdefcs-gallery-fields + .wpdefcs-gallery-actions {
+	margin-block-start: 1rem;
+}
+
+// One photo of the list of the sidebar.
+.wpdefcs-gallery-item {
+	display: grid;
+	gap: 0.5rem;
+	padding: 0.75rem;
+	border: 1px solid #e0e0e0;
+	border-radius: 4px;
+}
+
+.wpdefcs-gallery-item__head {
+	display: grid;
+	grid-template-columns: 3.5rem minmax(0, 1fr);
+	gap: 0.75rem;
+	align-items: start;
+}
+
+.wpdefcs-gallery-item__picture {
+	display: block;
+	width: 3.5rem;
+	height: 3.5rem;
+	object-fit: cover;
+	background: #f0f0f0;
+	border-radius: 4px;
+}
+
+// The block with nothing written and no photo: a drawing of the layout, in
+// soft shapes, and one line that says where the content is chosen.
+.wpdefcs-gallery-empty {
+	--wpdefcs-gallery-empty-shape: #cfd8e6;
+	--wpdefcs-gallery-empty-strong: #9fb0c9;
+
+	position: relative;
+	display: grid;
+	gap: 1.25rem;
+	box-sizing: border-box;
+	container-type: inline-size;
+	padding: clamp(1.5rem, 4cqi, 3rem);
+	padding-block-end: 5.5rem;
+	color: #1e1e1e;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	background: linear-gradient(180deg, #f4f6fb 0%, #e9eef7 100%);
+	border: 1px dashed #b8c4d8;
+	border-radius: 1.5rem;
+}
+
+.wpdefcs-gallery-empty span {
+	display: block;
+}
+
+.wpdefcs-gallery-empty__header {
+	display: grid;
+	gap: 0.8rem;
+	justify-items: center;
+}
+
+.wpdefcs-gallery-empty__label {
+	width: 9rem;
+	height: 1.6rem;
+	background: #dfe6f2;
+	border: 1px solid var(--wpdefcs-gallery-empty-shape);
+	border-radius: 999px;
+}
+
+.wpdefcs-gallery-empty__title {
+	width: min(70%, 26rem);
+	height: 2rem;
+	background: var(--wpdefcs-gallery-empty-strong);
+	border-radius: 0.5rem;
+}
+
+.wpdefcs-gallery-empty__text {
+	width: min(86%, 34rem);
+	height: 0.6rem;
+	background: var(--wpdefcs-gallery-empty-shape);
+	border-radius: 999px;
+}
+
+.wpdefcs-gallery-empty__viewer {
+	display: grid;
+	grid-template-rows: repeat(2, minmax(5.5rem, 1fr));
+	grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+	gap: 0.75rem;
+}
+
+.wpdefcs-gallery-empty__large {
+	grid-row: 1 / span 2;
+	background: #b9c8e1;
+	border-radius: 1rem;
+}
+
+.wpdefcs-gallery-empty__small {
+	background: var(--wpdefcs-gallery-empty-shape);
+	border-radius: 1rem;
+}
+
+.wpdefcs-gallery-empty__thumbs {
+	display: flex;
+	gap: 0.5rem;
+	justify-content: center;
+}
+
+.wpdefcs-gallery-empty__thumb {
+	width: 3.5rem;
+	height: 2.75rem;
+	background: var(--wpdefcs-gallery-empty-shape);
+	border-radius: 0.5rem;
+}
+
+.wpdefcs-gallery-empty .wpdefcs-gallery-empty__hint {
+	position: absolute;
+	inset-block-end: 1rem;
+	inset-inline: 1rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.6rem;
+	align-items: baseline;
+	margin: 0;
+	padding: 0.7rem 1rem;
+	color: #1e1e1e;
+	font-size: 13px;
+	line-height: 1.5;
+	background: rgb(255 255 255 / 92%);
+	border: 1px solid #dbe2ee;
+	border-radius: 0.75rem;
+	box-shadow: 0 0.25rem 1rem rgb(30 50 90 / 8%);
+}

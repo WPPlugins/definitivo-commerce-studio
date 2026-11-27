@@ -1,0 +1,201 @@
+// Preview: links are not followed inside the editor.
+.wpdefcs-product-grid-editor a {
+	pointer-events: none;
+}
+
+.wpdefcs-product-grid__notice {
+	margin: 0;
+	padding: 1rem;
+	border: 1px dashed currentcolor;
+	border-radius: 2px;
+}
+
+.wpdefcs-skeleton {
+
+	.wpdefcs-product-grid__media,
+	.wpdefcs-skeleton__line {
+		background: color-mix(in srgb, currentcolor 10%, transparent);
+		animation: wpdefcs-skeleton-pulse 1.4s ease-in-out infinite;
+	}
+}
+
+.wpdefcs-skeleton__line {
+	display: block;
+	width: 80%;
+	height: 0.75em;
+	border-radius: 2px;
+}
+
+.wpdefcs-skeleton__line--short {
+	width: 45%;
+}
+
+@keyframes wpdefcs-skeleton-pulse {
+
+	50% {
+		opacity: 0.5;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.wpdefcs-skeleton .wpdefcs-product-grid__media,
+	.wpdefcs-skeleton .wpdefcs-skeleton__line {
+		animation: none;
+	}
+}
+
+// Layout thumbnails.
+.wpdefcs-layout-thumb {
+	display: grid;
+	grid-template-columns: repeat(var(--wpdefcs-thumb-columns), minmax(0, 1fr));
+	gap: var(--wpdefcs-thumb-gap);
+	align-items: start;
+}
+
+.wpdefcs-layout-thumb__card {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.wpdefcs-layout-thumb--card-outlined .wpdefcs-layout-thumb__card {
+	padding-block-end: 3px;
+	border: 1px solid #b4b4b4;
+}
+
+.wpdefcs-layout-thumb--card-soft .wpdefcs-layout-thumb__card {
+	padding-block-end: 3px;
+	background: #fff;
+	box-shadow: 0 1px 3px rgb(0 0 0 / 15%);
+}
+
+.wpdefcs-layout-thumb--align-center .wpdefcs-layout-thumb__card {
+	align-items: center;
+}
+
+.wpdefcs-layout-thumb__image {
+	display: block;
+	align-self: stretch;
+	aspect-ratio: var(--wpdefcs-thumb-ratio);
+	background: #a7aaad;
+}
+
+.wpdefcs-layout-thumb__title,
+.wpdefcs-layout-thumb__rating,
+.wpdefcs-layout-thumb__price,
+.wpdefcs-layout-thumb__button {
+	display: block;
+	height: 3px;
+	margin-inline: 2px;
+	border-radius: 2px;
+}
+
+.wpdefcs-layout-thumb__title {
+	width: 75%;
+	background: #50575e;
+}
+
+.wpdefcs-layout-thumb--title-large .wpdefcs-layout-thumb__title {
+	height: 4px;
+}
+
+.wpdefcs-layout-thumb__rating {
+	width: 40%;
+	background: #c3c4c7;
+}
+
+.wpdefcs-layout-thumb__price {
+	width: 35%;
+	background: #1e1e1e;
+}
+
+.wpdefcs-layout-thumb__button {
+	width: 55%;
+	height: 5px;
+	background: var(--wp-admin-theme-color, #3858e9);
+}
+
+.wpdefcs-layout-thumb__body {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.wpdefcs-layout-thumb--align-center .wpdefcs-layout-thumb__body {
+	align-items: center;
+}
+
+// Horizontal cards, and the highlighted first product: image beside the text.
+.wpdefcs-layout-thumb--layout-horizontal .wpdefcs-layout-thumb__card,
+.wpdefcs-layout-thumb--featured-first .wpdefcs-layout-thumb__card:first-child {
+	flex-direction: row;
+	align-items: center;
+	gap: 3px;
+}
+
+.wpdefcs-layout-thumb--layout-horizontal .wpdefcs-layout-thumb__image {
+	flex: none;
+	width: 40%;
+}
+
+.wpdefcs-layout-thumb--layout-horizontal .wpdefcs-layout-thumb__body,
+.wpdefcs-layout-thumb--featured-first .wpdefcs-layout-thumb__card:first-child .wpdefcs-layout-thumb__body {
+	flex: 1;
+}
+
+.wpdefcs-layout-thumb--featured-first .wpdefcs-layout-thumb__card:first-child {
+	grid-column: 1 / -1;
+}
+
+.wpdefcs-layout-thumb--featured-first .wpdefcs-layout-thumb__card:first-child .wpdefcs-layout-thumb__image {
+	flex: none;
+	width: 50%;
+}
+
+// Overlay cards: the text sits on a dark shade over the image.
+.wpdefcs-layout-thumb--layout-overlay .wpdefcs-layout-thumb__card {
+	position: relative;
+}
+
+.wpdefcs-layout-thumb--layout-overlay .wpdefcs-layout-thumb__body {
+	position: absolute;
+	inset: auto 0 0;
+	padding: 10px 0 3px;
+	background: linear-gradient(to top, rgb(0 0 0 / 70%), transparent);
+}
+
+.wpdefcs-layout-thumb--layout-overlay .wpdefcs-layout-thumb__title,
+.wpdefcs-layout-thumb--layout-overlay .wpdefcs-layout-thumb__price,
+.wpdefcs-layout-thumb--layout-overlay .wpdefcs-layout-thumb__button {
+	background: #fff;
+}
+
+.wpdefcs-active-layout {
+	margin-block: 0 0.5rem;
+}
+
+.wpdefcs-active-layout__status {
+	margin-inline-start: 0.5rem;
+	padding: 0 0.4rem;
+	color: #8a4d00;
+	font-size: 11px;
+	border: 1px solid currentcolor;
+	border-radius: 2px;
+}
+
+.wpdefcs-active-layout__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-block-end: 0.5rem;
+}
+
+.wpdefcs-layout-thumb--card-elevated .wpdefcs-layout-thumb__card {
+	padding: 2px 2px 3px;
+	background: #f3f4f6;
+	border: 1px solid #dcdcde;
+	border-radius: 5px;
+}

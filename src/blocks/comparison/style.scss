@@ -1,0 +1,552 @@
+@use "../../styles/backdrop" as *;
+
+// The Comparison Table block: a heading over a table that compares what is
+// sold with the alternatives, feature by feature, and a button under it.
+
+// Three boxes, one inside the other, as in the other blocks:
+// - the root is the room the block has (full by its alignment);
+// - the panel is the block as it is seen: the full width, or as wide as the
+//   owner says, centered. The background fills it;
+// - the shell is how wide the content is, centered in the panel.
+
+// The colors run on CSS variables the server sets on the root: the accent and
+// the text over it, the theme's background (paper) and text (ink), and the
+// background of the block (surface) when the owner chose one. Without one the
+// surface is the paper with a touch of the accent.
+.wpdefcs-comparison {
+	--wpdefcs-comparison-paper: #fff;
+	--wpdefcs-comparison-ink: currentcolor;
+	--wpdefcs-comparison-accent: currentcolor;
+	--wpdefcs-comparison-on-accent: #fff;
+	--wpdefcs-comparison-surface: color-mix(in srgb, var(--wpdefcs-comparison-accent) 7%, var(--wpdefcs-comparison-paper));
+	--wpdefcs-comparison-muted: color-mix(in srgb, var(--wpdefcs-comparison-ink) 68%, var(--wpdefcs-comparison-surface));
+	// The accent as a text over the background of the block: a step toward the
+	// text, so a light accent is still read.
+	--wpdefcs-comparison-accent-text: color-mix(in srgb, var(--wpdefcs-comparison-accent) 82%, var(--wpdefcs-comparison-ink));
+
+	// The table: its background, its lines, and the colors of the featured
+	// column, which are solid so that the column can rise over the table.
+	--wpdefcs-comparison-card: var(--wpdefcs-comparison-table-bg, var(--wpdefcs-comparison-paper));
+	--wpdefcs-comparison-line: var(--wpdefcs-comparison-table-line, color-mix(in srgb, var(--wpdefcs-comparison-ink) 10%, var(--wpdefcs-comparison-card)));
+	--wpdefcs-comparison-head-fill: var(--wpdefcs-comparison-head-bg, color-mix(in srgb, var(--wpdefcs-comparison-ink) 4%, var(--wpdefcs-comparison-card)));
+	--wpdefcs-comparison-featured-fill: var(--wpdefcs-comparison-featured-bg, color-mix(in srgb, var(--wpdefcs-comparison-accent) 11%, var(--wpdefcs-comparison-card)));
+	--wpdefcs-comparison-featured-head-fill: var(--wpdefcs-comparison-featured-head-bg, var(--wpdefcs-comparison-accent));
+	--wpdefcs-comparison-radius: var(--wpdefcs-comparison-table-radius, 1.25rem);
+	// How far the featured column rises over the table, and falls under it.
+	--wpdefcs-comparison-rise: 0.75rem;
+
+	box-sizing: border-box;
+	container-type: inline-size;
+	color: var(--wpdefcs-comparison-ink);
+}
+
+// The block never grows past its parent, except when it is full or wide.
+.wpdefcs-comparison:where(:not(.alignfull, .alignwide)) {
+	max-width: 100%;
+}
+
+// What is said to a screen reader and not shown.
+.wpdefcs-comparison__reader {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+// The panel: the background of the block, with a soft light of the accent
+// from the top.
+.wpdefcs-comparison__panel {
+	box-sizing: border-box;
+	overflow: clip;
+	background:
+		radial-gradient(ellipse 70% 55% at 50% 0%, color-mix(in srgb, var(--wpdefcs-comparison-accent) 14%, transparent), transparent 100%),
+		var(--wpdefcs-comparison-surface);
+}
+
+@include backdrop("wpdefcs-comparison", "wpdefcs-comparison__panel", var(--wpdefcs-comparison-surface));
+
+// A block with a width of its own: as wide as that at most, centered, with
+// corners where it does not touch the edge of its room.
+.wpdefcs-comparison--block-capped > .wpdefcs-comparison__panel {
+	max-inline-size: min(100%, var(--wpdefcs-comparison-block-width));
+	margin-inline: auto;
+	border-radius: max(clamp(0px, calc((100cqi - var(--wpdefcs-comparison-block-width)) * 999), var(--wpdefcs-comparison-block-radius, 1.5rem)), min(var(--wpdefcs-comparison-block-radius, 1.5rem), max(0px, calc((100vw - 100cqi - 1.5rem) * 4))));
+}
+
+// The full width with the corners its owner chose, for a block with room at
+// its sides.
+.wpdefcs-comparison--block-rounded,
+.wpdefcs-comparison--block-rounded > .wpdefcs-comparison__panel {
+	border-radius: var(--wpdefcs-comparison-block-radius);
+}
+
+// The content, as wide as the owner says, centered in the panel. It is a
+// container: what is inside, and what changes on a narrow screen, follow it.
+.wpdefcs-comparison__shell {
+	// The room at the sides of the content, which is outside its width: the
+	// content is as wide as the owner says, and starts where the content of the
+	// other blocks of the page does.
+	--wpdefcs-comparison-side: clamp(1.25rem, 4cqi, 2.5rem);
+
+	box-sizing: border-box;
+	container-type: inline-size;
+	container-name: wpdefcs-comparison-shell;
+	width: 100%;
+	margin-inline: auto;
+	padding: clamp(2.5rem, 6cqi, 4.5rem) var(--wpdefcs-comparison-side);
+}
+
+.wpdefcs-comparison--content-capped .wpdefcs-comparison__shell {
+	max-inline-size: calc(var(--wpdefcs-comparison-content-width) + 2 * var(--wpdefcs-comparison-side));
+}
+
+// The heading: a column, each element where its alignment says.
+.wpdefcs-comparison__header {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	margin-block-end: clamp(1.5rem, 3.2cqi, 2.5rem);
+}
+
+.wpdefcs-comparison__header > * {
+	margin-block: 0;
+}
+
+.wpdefcs-comparison .wpdefcs-comparison__label {
+	display: inline-flex;
+	gap: 0.5rem;
+	align-items: center;
+	max-width: 100%;
+	padding: 0.45em 1.1em;
+	color: var(--wpdefcs-comparison-label-color, color-mix(in srgb, var(--wpdefcs-comparison-accent) 70%, var(--wpdefcs-comparison-ink)));
+	font-size: var(--wpdefcs-comparison-label-size, 0.85rem);
+	font-weight: 600;
+	line-height: 1.3;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	background: var(--wpdefcs-comparison-label-bg, color-mix(in srgb, var(--wpdefcs-comparison-accent) 14%, var(--wpdefcs-comparison-surface)));
+	border-radius: var(--wpdefcs-comparison-label-radius, 999px);
+}
+
+.wpdefcs-comparison__label-icon {
+	flex: none;
+	font-size: 1.25em;
+}
+
+.wpdefcs-comparison .wpdefcs-comparison__title {
+	align-self: stretch;
+	margin-block-start: 1rem;
+	color: var(--wpdefcs-comparison-title-color, var(--wpdefcs-comparison-ink));
+	font-size: var(--wpdefcs-comparison-title-size, clamp(1.9rem, 4.2cqi, 3.25rem));
+	font-weight: 700;
+	line-height: 1.12;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+	overflow-wrap: break-word;
+}
+
+// The words of the title that take the accent.
+.wpdefcs-comparison__highlight {
+	color: var(--wpdefcs-comparison-highlight-color, var(--wpdefcs-comparison-accent-text));
+}
+
+.wpdefcs-comparison .wpdefcs-comparison__description {
+	max-width: min(100%, 46rem);
+	margin-block-start: 0.85rem;
+	color: var(--wpdefcs-comparison-description-color, var(--wpdefcs-comparison-muted));
+	font-size: var(--wpdefcs-comparison-description-size, clamp(1rem, 1.6cqi, 1.2rem));
+	line-height: 1.6;
+}
+
+// The alignment of each element of the heading.
+.wpdefcs-comparison--label-center .wpdefcs-comparison__label {
+	align-self: center;
+}
+
+.wpdefcs-comparison--label-end .wpdefcs-comparison__label {
+	align-self: flex-end;
+}
+
+.wpdefcs-comparison--title-center .wpdefcs-comparison__title {
+	text-align: center;
+}
+
+.wpdefcs-comparison--title-end .wpdefcs-comparison__title {
+	text-align: end;
+}
+
+.wpdefcs-comparison--description-center .wpdefcs-comparison__description {
+	align-self: center;
+	text-align: center;
+}
+
+.wpdefcs-comparison--description-end .wpdefcs-comparison__description {
+	align-self: flex-end;
+	text-align: end;
+}
+
+// The table. The frame keeps the room the featured column rises into.
+.wpdefcs-comparison__frame {
+	padding-block: var(--wpdefcs-comparison-rise);
+}
+
+// The cells carry the background, the lines and the corners, so that nothing
+// has to be clipped and the featured column can go past the edge.
+.wpdefcs-comparison .wpdefcs-comparison__table {
+	width: 100%;
+	margin: 0;
+	color: var(--wpdefcs-comparison-ink);
+	font-size: var(--wpdefcs-comparison-cell-size, clamp(0.95rem, 1.5cqi, 1.1rem));
+	line-height: 1.4;
+	// A word is never cut in two, nor hyphenated by the theme.
+	hyphens: manual;
+	table-layout: fixed;
+	border: 0;
+	border-collapse: separate;
+	border-spacing: 0;
+	filter: drop-shadow(0 0.75rem 1.75rem color-mix(in srgb, var(--wpdefcs-comparison-ink) 10%, transparent));
+}
+
+.wpdefcs-comparison .wpdefcs-comparison__table :is(th, td) {
+	box-sizing: border-box;
+	padding: 1em 1.4em;
+	color: inherit;
+	font-size: inherit;
+	text-align: start;
+	vertical-align: middle;
+	overflow-wrap: break-word;
+	background: var(--wpdefcs-comparison-card);
+	border: 0;
+}
+
+// The names of the columns.
+.wpdefcs-comparison .wpdefcs-comparison__table :is(.wpdefcs-comparison__corner, .wpdefcs-comparison__head) {
+	padding-block: 1.25em;
+	color: var(--wpdefcs-comparison-head-color, var(--wpdefcs-comparison-ink));
+	font-size: var(--wpdefcs-comparison-head-size, 1.1em);
+	font-weight: 700;
+	line-height: 1.25;
+	background: var(--wpdefcs-comparison-head-fill);
+}
+
+.wpdefcs-comparison__corner {
+	width: 32%;
+}
+
+.wpdefcs-comparison--columns-3 .wpdefcs-comparison__corner {
+	width: 26%;
+}
+
+.wpdefcs-comparison--columns-4 .wpdefcs-comparison__corner {
+	width: 22%;
+}
+
+.wpdefcs-comparison__head-inner,
+.wpdefcs-comparison__feature-inner,
+.wpdefcs-comparison__cell-inner {
+	display: flex;
+	gap: 0.75em;
+	align-items: center;
+	min-width: 0;
+}
+
+.wpdefcs-comparison__head-inner {
+	flex-wrap: wrap;
+	row-gap: 0.5em;
+}
+
+.wpdefcs-comparison__head-icon {
+	flex: none;
+	font-size: 1.5em;
+}
+
+.wpdefcs-comparison__head-name,
+.wpdefcs-comparison__feature-name,
+.wpdefcs-comparison__cell-text {
+	min-width: 0;
+}
+
+// The corners of the table are the ones of its four corner cells.
+.wpdefcs-comparison__heads > :first-child {
+	border-start-start-radius: var(--wpdefcs-comparison-radius);
+}
+
+.wpdefcs-comparison__heads > :last-child {
+	border-start-end-radius: var(--wpdefcs-comparison-radius);
+}
+
+.wpdefcs-comparison__row--last > :first-child {
+	border-end-start-radius: var(--wpdefcs-comparison-radius);
+}
+
+.wpdefcs-comparison__row--last > :last-child {
+	border-end-end-radius: var(--wpdefcs-comparison-radius);
+}
+
+// A line between the features.
+.wpdefcs-comparison--has-lines .wpdefcs-comparison__row:not(.wpdefcs-comparison__row--last) > * {
+	border-block-end: 1px solid var(--wpdefcs-comparison-line);
+}
+
+// The name of a feature, with its icon.
+.wpdefcs-comparison .wpdefcs-comparison__table .wpdefcs-comparison__feature {
+	color: var(--wpdefcs-comparison-feature-color, var(--wpdefcs-comparison-ink));
+	font-size: var(--wpdefcs-comparison-feature-size, 1em);
+	font-weight: 600;
+}
+
+.wpdefcs-comparison__feature-icon {
+	flex: none;
+	color: var(--wpdefcs-comparison-feature-icon-color, var(--wpdefcs-comparison-accent-text));
+	font-size: 1.5em;
+}
+
+// A cell: its mark and its text.
+.wpdefcs-comparison .wpdefcs-comparison__table .wpdefcs-comparison__cell {
+	--wpdefcs-comparison-mark-ink: var(--wpdefcs-comparison-card);
+
+	color: var(--wpdefcs-comparison-cell-color, var(--wpdefcs-comparison-muted));
+}
+
+.wpdefcs-comparison__mark {
+	flex: none;
+	font-size: 1.45em;
+}
+
+.wpdefcs-comparison__mark--yes {
+	color: var(--wpdefcs-comparison-yes-color, var(--wpdefcs-comparison-accent-text));
+}
+
+.wpdefcs-comparison__mark--no {
+	color: var(--wpdefcs-comparison-no-color, color-mix(in srgb, var(--wpdefcs-comparison-ink) 38%, var(--wpdefcs-comparison-card)));
+}
+
+.wpdefcs-comparison--cells-center .wpdefcs-comparison__cell-inner,
+.wpdefcs-comparison--cells-center .wpdefcs-comparison__head-inner {
+	justify-content: center;
+	text-align: center;
+}
+
+.wpdefcs-comparison--cells-end .wpdefcs-comparison__cell-inner,
+.wpdefcs-comparison--cells-end .wpdefcs-comparison__head-inner {
+	justify-content: flex-end;
+	text-align: end;
+}
+
+// The featured column: its name on the accent, its cells on a tint of it, and
+// the whole column a little taller than the table, over and under it.
+.wpdefcs-comparison .wpdefcs-comparison__table .wpdefcs-comparison__head--featured {
+	position: relative;
+	color: var(--wpdefcs-comparison-featured-head-color, var(--wpdefcs-comparison-on-featured, var(--wpdefcs-comparison-on-accent)));
+	background: var(--wpdefcs-comparison-featured-head-fill);
+	border-radius: 0;
+}
+
+.wpdefcs-comparison__head--featured::before {
+	position: absolute;
+	inset-block-end: 100%;
+	inset-inline: 0;
+	height: var(--wpdefcs-comparison-rise);
+	content: "";
+	background: var(--wpdefcs-comparison-featured-head-fill);
+	border-radius: var(--wpdefcs-comparison-radius) var(--wpdefcs-comparison-radius) 0 0;
+}
+
+.wpdefcs-comparison .wpdefcs-comparison__table .wpdefcs-comparison__cell--featured {
+	--wpdefcs-comparison-mark-ink: var(--wpdefcs-comparison-featured-fill);
+
+	position: relative;
+	color: var(--wpdefcs-comparison-featured-cell-color, var(--wpdefcs-comparison-cell-color, var(--wpdefcs-comparison-ink)));
+	font-weight: 600;
+	background: var(--wpdefcs-comparison-featured-fill);
+	border-radius: 0;
+}
+
+.wpdefcs-comparison__row--last > .wpdefcs-comparison__cell--featured::after {
+	position: absolute;
+	inset-block-start: 100%;
+	inset-inline: 0;
+	height: var(--wpdefcs-comparison-rise);
+	content: "";
+	background: var(--wpdefcs-comparison-featured-fill);
+	border-radius: 0 0 var(--wpdefcs-comparison-radius) var(--wpdefcs-comparison-radius);
+}
+
+// The badge beside the name of the featured column.
+.wpdefcs-comparison__badge {
+	display: inline-flex;
+	gap: 0.4em;
+	align-items: center;
+	padding: 0.4em 0.9em;
+	color: var(--wpdefcs-comparison-badge-color, var(--wpdefcs-comparison-featured-head-fill));
+	font-size: var(--wpdefcs-comparison-badge-size, 0.72em);
+	font-weight: 700;
+	line-height: 1.2;
+	background: var(--wpdefcs-comparison-badge-bg, var(--wpdefcs-comparison-on-featured, var(--wpdefcs-comparison-on-accent)));
+	border-radius: var(--wpdefcs-comparison-badge-radius, 999px);
+}
+
+.wpdefcs-comparison__badge-icon {
+	flex: none;
+	font-size: 1.2em;
+}
+
+// The button has the markup of the core Button block, so the theme gives it
+// its shape and type; the colors are the block's: filled with the accent.
+.wpdefcs-comparison__actions {
+	display: flex;
+	justify-content: flex-start;
+	margin-block-start: clamp(1.25rem, 3cqi, 2.25rem);
+}
+
+.wpdefcs-comparison--button-center .wpdefcs-comparison__actions {
+	justify-content: center;
+}
+
+.wpdefcs-comparison--button-end .wpdefcs-comparison__actions {
+	justify-content: flex-end;
+}
+
+.wpdefcs-comparison__action {
+	max-width: 100%;
+	margin: 0;
+}
+
+.wpdefcs-comparison .wpdefcs-comparison__action > .wpdefcs-comparison__button {
+	--wpdefcs-comparison-fill: var(--wpdefcs-comparison-button-bg, var(--wpdefcs-comparison-accent));
+	--wpdefcs-comparison-on-fill: var(--wpdefcs-comparison-button-color, var(--wpdefcs-comparison-on-button, var(--wpdefcs-comparison-on-accent)));
+
+	display: inline-flex;
+	gap: 0.65rem;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	max-width: 100%;
+	color: var(--wpdefcs-comparison-on-fill);
+	font-weight: 600;
+	text-decoration: none;
+	overflow-wrap: break-word;
+	background: var(--wpdefcs-comparison-fill);
+	border: 1px solid var(--wpdefcs-comparison-fill);
+	box-shadow: 0 0.4rem 1.1rem color-mix(in srgb, var(--wpdefcs-comparison-fill) 28%, transparent);
+}
+
+.wpdefcs-comparison .wpdefcs-comparison__action > .wpdefcs-comparison__button:is(:hover, :focus-visible) {
+	color: var(--wpdefcs-comparison-on-fill);
+	background: color-mix(in srgb, var(--wpdefcs-comparison-fill) 86%, var(--wpdefcs-comparison-ink));
+}
+
+.wpdefcs-comparison__button-icon {
+	flex: none;
+	font-size: 1.2em;
+}
+
+// The size and the corners of the button are the theme's until chosen.
+.wpdefcs-comparison--has-button-size .wpdefcs-comparison__action > .wpdefcs-comparison__button {
+	font-size: var(--wpdefcs-comparison-button-size);
+}
+
+.wpdefcs-comparison--has-button-radius .wpdefcs-comparison__action > .wpdefcs-comparison__button {
+	border-radius: var(--wpdefcs-comparison-button-radius);
+}
+
+// A narrow block: each feature is a line of its own, with its name over what
+// each column has for it, and the names of the columns stay at the top. The
+// elements still say they are a table, a row and a cell (their roles).
+@container wpdefcs-comparison-shell (max-width: 640px) {
+
+	.wpdefcs-comparison__frame {
+		padding-block: 0;
+	}
+
+	.wpdefcs-comparison .wpdefcs-comparison__table {
+		display: block;
+		overflow: hidden;
+		font-size: var(--wpdefcs-comparison-cell-size, 0.95rem);
+		border-radius: var(--wpdefcs-comparison-radius);
+	}
+
+	.wpdefcs-comparison__table :is(thead, tbody) {
+		display: block;
+	}
+
+	.wpdefcs-comparison__table tr {
+		display: grid;
+		grid-template-columns: repeat(var(--wpdefcs-comparison-columns), minmax(0, 1fr));
+	}
+
+	// A cell is as tall as its line, with what it says in the middle.
+	.wpdefcs-comparison .wpdefcs-comparison__table :is(th, td) {
+		display: flex;
+		align-items: center;
+		padding: 0.85em 0.9em;
+		border-radius: 0;
+	}
+
+	.wpdefcs-comparison .wpdefcs-comparison__table .wpdefcs-comparison__corner {
+		display: none;
+	}
+
+	.wpdefcs-comparison .wpdefcs-comparison__table .wpdefcs-comparison__feature {
+		grid-column: 1 / -1;
+		padding-block: 0.7em;
+		background: var(--wpdefcs-comparison-head-fill);
+	}
+
+	.wpdefcs-comparison--has-lines .wpdefcs-comparison__row:not(.wpdefcs-comparison__row--last) > .wpdefcs-comparison__feature {
+		border-block-end: 0;
+	}
+
+	.wpdefcs-comparison__head-inner,
+	.wpdefcs-comparison__cell-inner {
+		gap: 0.5em;
+	}
+
+	.wpdefcs-comparison__head--featured::before,
+	.wpdefcs-comparison__row--last > .wpdefcs-comparison__cell--featured::after {
+		content: none;
+	}
+
+	// Three or four columns do not fit side by side: the values of a feature
+	// go one under the other, each with the name of its column before it. The
+	// row of the names of the columns is then only for a screen reader.
+	:is(.wpdefcs-comparison--columns-3, .wpdefcs-comparison--columns-4) .wpdefcs-comparison__table thead {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	:is(.wpdefcs-comparison--columns-3, .wpdefcs-comparison--columns-4) .wpdefcs-comparison__table tr {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	:is(.wpdefcs-comparison--columns-3, .wpdefcs-comparison--columns-4) .wpdefcs-comparison__table .wpdefcs-comparison__cell {
+		display: grid;
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+		gap: 0.75em;
+	}
+
+	:is(.wpdefcs-comparison--columns-3, .wpdefcs-comparison--columns-4) .wpdefcs-comparison__cell::before {
+		color: var(--wpdefcs-comparison-head-color, var(--wpdefcs-comparison-ink));
+		font-weight: 600;
+		content: attr(data-column);
+	}
+
+	:is(.wpdefcs-comparison--columns-3, .wpdefcs-comparison--columns-4).wpdefcs-comparison--has-lines .wpdefcs-comparison__cell:not(:last-child) {
+		border-block-end: 1px solid var(--wpdefcs-comparison-line);
+	}
+}
+
+// A classic theme gives every button of the content a margin under it
+// (Storefront: ".hentry .entry-content .wp-block-button"). The buttons of the
+// block are placed by the block.
+.wpdefcs-comparison.wpdefcs-comparison.wpdefcs-comparison .wp-block-button {
+	margin-block-end: 0;
+}

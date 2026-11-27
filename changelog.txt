@@ -1,0 +1,9 @@
+*** Definitivo Commerce Studio Changelog ***
+
+2026-11-20 - version 1.0.1
+* Tweak - The stylesheet of the preview of a landing page and the structured data of the FAQ are printed by the functions of WordPress.
+* Tweak - Translations come from translate.wordpress.org: the plugin no longer carries translation files.
+* Tweak - The PHP files of the build cannot be opened directly.
+
+2026-11-15 - version 1.0.0
+* Initial release

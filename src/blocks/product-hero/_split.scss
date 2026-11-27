@@ -1,0 +1,574 @@
+// Split, "Launch": its own sheet, layout-split.css, which loads when the
+// content has a Split. The drawing is
+// docs/design/product-hero-lancamento-v2.md: the composition of 1280 in a box
+// of the width of the content, centered, with the background from one edge of
+// the block to the other.
+@use "vars" as *;
+
+$s: "#{$b}.wpdefcs-product-hero--split";
+
+// With a photo there is a stage; with none the Launch is a column.
+$p: "#{$s}:not(.wpdefcs-product-hero--no-photo)";
+
+// The benefits beside the product: the list is in the zone (the ones of the row
+// at the end are not).
+$beside: "#{$p}:has(> .wpdefcs-product-hero__zone > .wpdefcs-hero-features--benefit)";
+
+$zone: ".wpdefcs-product-hero__zone";
+$benefits: ".wpdefcs-hero-features--benefit";
+$guarantees: ".wpdefcs-hero-features--guarantee";
+$image: ".wpdefcs-product-hero__image";
+
+// ---------------------------------------------------------------------------
+// The box. The room at the sides is what is left of the block, and never less
+// than the padding of the band; the product is as wide as the box at most. The
+// grid cuts what leaves it (the arc is a plane of light that crosses the block
+// and ends at its edges).
+#{$s} {
+	--wpdefcs-hero-side: max(var(--wpdefcs-hero-pad-inline), calc((100cqw - var(--wpdefcs-hero-content-width, 100cqw)) / 2));
+	// The size of the product is the one of the layout times what the block
+	// says (--wpdefcs-hero-image-scale, from the server), and never more than
+	// its room.
+	--wpdefcs-hero-scale: var(--wpdefcs-hero-image-scale, 1);
+	--wpdefcs-hero-product: min(calc(27rem * var(--wpdefcs-hero-scale)), calc(100cqw - var(--wpdefcs-hero-side) * 2));
+	--wpdefcs-hero-stage-end: 0px;
+	--wpdefcs-hero-zone-gap: 0px;
+	--wpdefcs-hero-podium-end: 1.25rem;
+	--wpdefcs-hero-podium-width: min(calc(var(--wpdefcs-hero-product) * 0.95), 26rem);
+
+	position: relative;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-areas: "media" "content" "zone";
+	align-items: center;
+	row-gap: calc(2rem * var(--wpdefcs-hero-space, 1));
+	padding-inline: var(--wpdefcs-hero-side);
+	overflow: clip;
+}
+
+#{$s} > .wpdefcs-product-hero__media {
+	grid-area: media;
+	min-height: 0;
+	padding-inline-end: 0;
+}
+
+#{$s} > .wpdefcs-product-hero__content {
+	grid-area: content;
+	column-gap: 1rem;
+}
+
+#{$s} > #{$zone} {
+	grid-area: zone;
+}
+
+#{$s}.wpdefcs-product-hero--height-large {
+	min-height: 70svh;
+}
+
+#{$s}.wpdefcs-product-hero--height-full {
+	min-height: 100svh;
+}
+
+// ---------------------------------------------------------------------------
+// The text. The title has three sizes, by its length (64, 48 and 40 on a wide
+// block); the description that comes from the product shows its first three
+// lines; the proof and the line of trust may break, 16 apart, with no divider.
+// The two smaller sizes of the title have a little more room between lines.
+.wpdefcs-product-hero--blocks.wpdefcs-product-hero--long-title .wpdefcs-product-hero__inner.wpdefcs-product-hero--split .wpdefcs-product-hero__title {
+	font-size: clamp(2.25rem, 1.4rem + 2cqi, 3rem);
+	line-height: 1.08;
+}
+
+.wpdefcs-product-hero--blocks.wpdefcs-product-hero--longer-title .wpdefcs-product-hero__inner.wpdefcs-product-hero--split .wpdefcs-product-hero__title {
+	font-size: clamp(2rem, 1.3rem + 1.5cqi, 2.5rem);
+	line-height: 1.08;
+}
+
+// The subtitle is a paragraph: a classic theme gives it its own text color,
+// which was not worked out for the tints of the block (4.35:1 on a strong
+// violet). It takes the text color of the block, as the score does, unless
+// the block or the subtitle has colors of its own.
+.wpdefcs-product-hero--blocks:not(.has-text-color, .has-background) .wpdefcs-product-hero__inner.wpdefcs-product-hero--split .wpdefcs-hero-subtitle:not(.has-text-color) {
+	color: var(--wpdefcs-hero-ink);
+}
+
+#{$s} .wpdefcs-product-hero__description--product {
+	/* stylelint-disable-next-line value-no-vendor-prefix -- for line-clamp */
+	display: -webkit-box;
+	overflow: hidden;
+	/* stylelint-disable-next-line property-no-vendor-prefix -- for line-clamp */
+	-webkit-box-orient: vertical;
+	/* stylelint-disable-next-line property-no-vendor-prefix -- for line-clamp */
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+}
+
+#{$s} > .wpdefcs-product-hero__content > .wp-block-wpdefcs-hero-social-proof + .wpdefcs-hero-badge--trust {
+	margin-inline-start: 0;
+	padding-inline-start: 0;
+	border-inline-start: 0;
+}
+
+// ---------------------------------------------------------------------------
+// The product. Cut out, it stands in a box of the width of the product, on the
+// podium: the foot of its box is 10 under the center of the face of the podium.
+#{$s} #{$image} {
+	max-width: min(100%, var(--wpdefcs-hero-product));
+	max-height: var(--wpdefcs-hero-product);
+}
+
+// It has the width of its box, not the one of the file the browser picked
+// (the preview of the editor picks a smaller file than the site does).
+#{$s}.wpdefcs-product-hero--presentation-cutout #{$image} {
+	width: 100%;
+}
+
+#{$s}.wpdefcs-product-hero--presentation-cutout.wpdefcs-product-hero--decor-podium > .wpdefcs-product-hero__media {
+	padding-block-end: calc(var(--wpdefcs-hero-podium-end) + var(--wpdefcs-hero-podium-width) / 11 - 0.625rem);
+}
+
+// The drawings behind a cut-out product are not cut at the cell of the media:
+// the block cuts them.
+#{$s} .wpdefcs-product-hero__decor {
+	overflow: visible;
+}
+
+#{$s}.wpdefcs-product-hero--decor-podium.wpdefcs-product-hero--presentation-cutout .wpdefcs-product-hero__decor-podium {
+	width: var(--wpdefcs-hero-podium-width);
+	height: auto;
+	aspect-ratio: 5.5;
+}
+
+// The arc: narrow and medium, in the corner of the block on the end side.
+#{$s}.wpdefcs-product-hero--decor-shapes .wpdefcs-product-hero__decor-shape {
+	inset-block-start: calc(-16.25rem - var(--wpdefcs-hero-pad-block));
+	inset-inline-end: calc(-16.25rem - var(--wpdefcs-hero-side));
+}
+
+// A photo with a background (a JPEG, a square: the usual photo of a store) is
+// an object on the stage: a frame of the width of the product, 24 at the
+// corners, with its shadow below it and nothing behind it, no glow, no arc and
+// no podium. A square is 1:1; a portrait is cut at 4:5 and a landscape at 4:3.
+// The shadow is neutral, never a halo, and a ring of 1px keeps a pale photo
+// from melting into a pale field. The room under the frame is its shadow's.
+#{$s}.wpdefcs-product-hero--presentation-frame .wpdefcs-product-hero__decor {
+	display: none;
+}
+
+#{$s}.wpdefcs-product-hero--presentation-frame > .wpdefcs-product-hero__media {
+	margin-block-end: 2rem;
+}
+
+#{$s}.wpdefcs-product-hero--presentation-frame #{$image} {
+	width: var(--wpdefcs-hero-product);
+	max-width: 100%;
+	height: auto;
+	min-height: calc(var(--wpdefcs-hero-product) * 0.75);
+	max-height: min(calc(26.25rem * var(--wpdefcs-hero-scale)), calc(var(--wpdefcs-hero-product) * 1.25));
+	border-radius: 1.5rem;
+	box-shadow: 0 28px 48px -20px color-mix(in srgb, var(--wpdefcs-hero-ink) 22%, transparent), 0 2px 6px color-mix(in srgb, var(--wpdefcs-hero-ink) 6%, transparent);
+	outline: 1px solid color-mix(in srgb, var(--wpdefcs-hero-ink) 6%, transparent);
+	outline-offset: -1px;
+}
+
+// ---------------------------------------------------------------------------
+// The cards of the stage: an icon of 20 beside two lines.
+#{$s} > #{$zone} .wpdefcs-hero-feature {
+	gap: 0.75rem;
+}
+
+#{$s} > #{$zone} .wpdefcs-hero-feature .wpdefcs-hero-feature__icon {
+	width: 1.25rem;
+	height: 1.25rem;
+	stroke-width: 2;
+}
+
+// Narrow: the cut-out product is 240, and the stage comes before the text; the
+// cards come after it, in grids of two columns (the common rules).
+@container (max-width: 599px) {
+
+	#{$s}.wpdefcs-product-hero--presentation-cutout {
+		--wpdefcs-hero-product: min(calc(15rem * var(--wpdefcs-hero-scale)), calc(100cqw - var(--wpdefcs-hero-side) * 2));
+	}
+}
+
+// Under 400 every list of the zone is two columns, 12 apart, and every card
+// has its icon above the text, 8 from it; an odd one at the end takes the row
+// with the same drawing. The row at the end stays a list.
+@container (max-width: 399px) {
+
+	#{$s} > #{$zone} > .wpdefcs-hero-features:not(.wpdefcs-hero-features--end-row) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.75rem;
+	}
+
+	#{$s} > #{$zone} > .wpdefcs-hero-features:not(.wpdefcs-hero-features--end-row) > .wpdefcs-hero-feature {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.5rem;
+	}
+
+	#{$s} > #{$zone} > .wpdefcs-hero-features:not(.wpdefcs-hero-features--end-row) > .wpdefcs-hero-feature:last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+	}
+}
+
+@container (min-width: 600px) {
+
+	#{$s} {
+		--wpdefcs-hero-product: min(calc(22.5rem * var(--wpdefcs-hero-scale)), calc(100cqw - var(--wpdefcs-hero-side) * 2));
+	}
+
+	#{$s}.wpdefcs-product-hero--presentation-frame #{$image} {
+		max-height: calc(var(--wpdefcs-hero-product) * 1.25);
+	}
+
+	#{$s}.wpdefcs-product-hero--decor-shapes .wpdefcs-product-hero__decor-shape {
+		inset-block-start: calc(-20rem - var(--wpdefcs-hero-pad-block));
+		inset-inline-end: calc(-20rem - var(--wpdefcs-hero-side));
+	}
+
+	// The guarantees: a row in the middle, under the product.
+	#{$s} > #{$zone} > #{$guarantees} {
+		display: flex;
+		flex-flow: row wrap;
+		justify-content: center;
+		order: -1;
+		gap: 0.75rem;
+	}
+
+	// On a podium they land in front of it: their top is at 80% of the height
+	// of its face (the width of the podium over 5.5), so they cover its front
+	// and the foot of the face, and stay under the center of the face.
+	#{$p}.wpdefcs-product-hero--presentation-cutout.wpdefcs-product-hero--decor-podium > #{$zone} > #{$guarantees} {
+		position: relative;
+		z-index: 1;
+		margin-block-start: calc(var(--wpdefcs-hero-podium-width) / -27.5 - var(--wpdefcs-hero-podium-end) - var(--wpdefcs-hero-zone-gap));
+	}
+
+	// The buttons are as wide as what they hold while they fit in a row; when
+	// they break, the box is the column and each one takes its line. The margin
+	// keeps what comes next out of their line.
+	#{$s} > .wpdefcs-product-hero__content > .wpdefcs-product-hero__buttons {
+		flex: 0 0 auto;
+		margin-inline-end: 100%;
+	}
+
+	#{$s}.wpdefcs-product-hero--no-photo > .wpdefcs-product-hero__content > .wpdefcs-product-hero__buttons {
+		margin-inline: 50%;
+	}
+
+	#{$s} > .wpdefcs-product-hero__content > .wpdefcs-product-hero__buttons .wpdefcs-product-hero__button {
+		flex: 1 1 auto;
+	}
+}
+
+// Medium: one column, the stage first, then its cards (the benefits in two
+// columns, an odd one across the row), then the text, 600 across at most.
+@container (min-width: 600px) and (max-width: 879px) {
+
+	#{$p} {
+		--wpdefcs-hero-zone-gap: calc(2rem * var(--wpdefcs-hero-space, 1));
+
+		grid-template-areas: "media" "zone" "content";
+	}
+
+	#{$s} > .wpdefcs-product-hero__content {
+		max-width: 37.5rem;
+	}
+
+	#{$p} > #{$zone} > #{$benefits} {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	#{$p} > #{$zone} > #{$benefits} > :last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+	}
+}
+
+// Wide: the text and the stage side by side, each in the middle of the row.
+// The arc has its center at the end of the stage, in the middle of its height.
+@container (min-width: 880px) {
+
+	#{$p} {
+		// The free rows start at nothing: with a minimum of their own, the
+		// height of an item that crosses them would go to them alone, on top
+		// of the stage.
+		grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
+		row-gap: 0;
+	}
+
+	#{$p} > .wpdefcs-product-hero__content {
+		align-content: center;
+	}
+
+	#{$s}.wpdefcs-product-hero--decor-shapes .wpdefcs-product-hero__decor-shape {
+		inset-block-start: calc(50% - 30rem);
+		inset-inline-end: calc(-30rem - var(--wpdefcs-hero-stage-end));
+	}
+
+	#{$s}.wpdefcs-product-hero--side-start.wpdefcs-product-hero--decor-shapes .wpdefcs-product-hero__decor-shape {
+		inset-inline: calc(-30rem - var(--wpdefcs-hero-stage-end)) auto;
+	}
+
+	#{$p} > #{$zone} > #{$guarantees} {
+		margin-block-start: 1.5rem;
+	}
+
+	// The row at the end is 32 from the stage.
+	#{$p} > .wpdefcs-product-hero__end-row {
+		margin-block-start: 2rem;
+	}
+}
+
+// Compact (1024): 440, 32 and 472. The product is 360 and the cards do not fit
+// beside it: they go under the stage, the guarantees first, in rows in the
+// middle.
+@container (min-width: 880px) and (max-width: 1099px) {
+
+	#{$p} {
+		grid-template-columns: minmax(0, 1fr) 50%;
+		grid-template-areas: "content ." "content media" "content zone" "content .";
+		column-gap: 2rem;
+	}
+
+	#{$p}.wpdefcs-product-hero--side-start {
+		grid-template-columns: 50% minmax(0, 1fr);
+		grid-template-areas: ". content" "media content" "zone content" ". content";
+	}
+
+	#{$p} > #{$zone} > #{$benefits} {
+		grid-template-columns: none;
+		grid-auto-columns: minmax(0, 1fr);
+		grid-auto-flow: column;
+		margin-block-start: 0.75rem;
+	}
+
+	#{$p} > #{$zone} > #{$guarantees} + #{$benefits},
+	#{$p} > #{$zone} > #{$benefits}:first-child {
+		margin-block-start: 1.5rem;
+	}
+
+	#{$p} > #{$zone} > #{$benefits} .wpdefcs-hero-feature {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.5rem;
+		padding: 0.75rem;
+		font-size: 0.875rem;
+	}
+
+	#{$s} > #{$zone} > #{$guarantees} .wpdefcs-hero-feature {
+		font-size: 0.875rem;
+	}
+}
+
+// From 1100: the composition of the drawing. In a box of 1200 the text is 520,
+// the stage 632 and they are 48 apart; in a smaller box each one gives back its
+// share (at 1152: 500, 40 and 612). The lists
+// of the zone are items of the grid: the guarantees under the product, in the
+// middle of its axis, and the benefits beside it, 16 from it, the first one at
+// the top of the frame.
+@container (min-width: 1100px) {
+
+	#{$p} {
+		--wpdefcs-hero-short: max(0px, calc(75rem - 100cqw + var(--wpdefcs-hero-side) * 2));
+		--wpdefcs-hero-stage: calc(39.5rem - var(--wpdefcs-hero-short) * 0.4167);
+		--wpdefcs-hero-between: max(2rem, calc(3rem - var(--wpdefcs-hero-short) / 6));
+		--wpdefcs-hero-benefits: max(10.5rem, calc(11.5rem - var(--wpdefcs-hero-short) / 6));
+		--wpdefcs-hero-product: min(calc(27rem * var(--wpdefcs-hero-scale)), var(--wpdefcs-hero-stage));
+
+		grid-template-columns: minmax(0, 1fr) var(--wpdefcs-hero-stage);
+		grid-template-areas: "content ." "content media" "content foot" "content .";
+		column-gap: var(--wpdefcs-hero-between);
+	}
+
+	// The text and the stage are 560 high at least; the row at the end comes
+	// under them.
+	#{$p} > .wpdefcs-product-hero__content {
+		min-height: 35rem;
+	}
+
+	#{$p}.wpdefcs-product-hero--side-start {
+		grid-template-columns: var(--wpdefcs-hero-stage) minmax(0, 1fr);
+		grid-template-areas: ". content" "media content" "foot content" ". content";
+	}
+
+	#{$p} > #{$zone} {
+		display: contents;
+	}
+
+	#{$p} > #{$zone} > #{$guarantees} {
+		grid-area: foot;
+		flex-wrap: nowrap;
+	}
+
+	#{$beside} {
+		--wpdefcs-hero-product: min(calc(27rem * var(--wpdefcs-hero-scale)), calc(var(--wpdefcs-hero-stage) - 1rem - var(--wpdefcs-hero-benefits)));
+		--wpdefcs-hero-stage-end: calc(1rem + var(--wpdefcs-hero-benefits));
+
+		grid-template-columns: minmax(0, 1fr) var(--wpdefcs-hero-product) var(--wpdefcs-hero-benefits);
+		grid-template-areas: "content . ." "content media side" "content foot side" "content . .";
+		column-gap: 1rem;
+	}
+
+	#{$beside}.wpdefcs-product-hero--side-start {
+		grid-template-columns: var(--wpdefcs-hero-benefits) var(--wpdefcs-hero-product) minmax(0, 1fr);
+		grid-template-areas: ". . content" "side media content" "side foot content" ". . content";
+	}
+
+	#{$beside} > .wpdefcs-product-hero__content {
+		margin-inline-end: calc(var(--wpdefcs-hero-between) - 1rem);
+	}
+
+	#{$beside}.wpdefcs-product-hero--side-start > .wpdefcs-product-hero__content {
+		margin-inline: calc(var(--wpdefcs-hero-between) - 1rem) 0;
+	}
+
+	#{$beside} > #{$zone} > #{$benefits} {
+		grid-area: side;
+		align-self: start;
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+// ---------------------------------------------------------------------------
+// The photo that fills its half of the block: no frame, no shadow and no
+// drawing behind it. It goes from the edge of the block to its middle and from
+// its top to its foot, cut where it does not fit (the focal point says what
+// stays in view), and the text has the other half. On a block too narrow for
+// two halves it is a band at the top, from one edge to the other. The class is
+// there three times: the rules of the benefits beside the product weigh more
+// than the ones of the stage, and these come over both.
+$fill: "#{$p}.wpdefcs-product-hero--presentation-fill.wpdefcs-product-hero--presentation-fill.wpdefcs-product-hero--presentation-fill";
+
+#{$fill} > .wpdefcs-product-hero__media {
+	align-self: stretch;
+	min-height: 0;
+	margin: calc(var(--wpdefcs-hero-pad-block) * -1) calc(var(--wpdefcs-hero-side) * -1) 0;
+	padding: 0;
+}
+
+#{$fill} #{$image} {
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	min-height: 0;
+	max-height: none;
+	aspect-ratio: 4 / 3;
+	border-radius: 0;
+	box-shadow: none;
+	outline: 0;
+}
+
+@container (min-width: 600px) and (max-width: 879px) {
+
+	#{$fill} #{$image} {
+		aspect-ratio: 16 / 9;
+	}
+}
+
+@container (min-width: 880px) {
+
+	#{$fill} {
+		grid-template-rows: minmax(0, 1fr) auto;
+		grid-template-columns: minmax(0, 1fr) calc(50cqw - var(--wpdefcs-hero-side));
+		grid-template-areas: "content media" "zone media";
+		column-gap: clamp(2rem, 4cqw, 4rem);
+	}
+
+	#{$fill}.wpdefcs-product-hero--side-start {
+		grid-template-columns: calc(50cqw - var(--wpdefcs-hero-side)) minmax(0, 1fr);
+		grid-template-areas: "media content" "media zone";
+	}
+
+	// The photo takes the height of its half, whatever the text has; with a
+	// row at the end of the block it stops above it.
+	#{$fill} > .wpdefcs-product-hero__media {
+		min-height: 26rem;
+		margin: calc(var(--wpdefcs-hero-pad-block) * -1) calc(var(--wpdefcs-hero-side) * -1) calc(var(--wpdefcs-hero-pad-block) * -1) 0;
+	}
+
+	#{$fill}.wpdefcs-product-hero--side-start > .wpdefcs-product-hero__media {
+		margin-inline: calc(var(--wpdefcs-hero-side) * -1) 0;
+	}
+
+	#{$fill}:has(> .wpdefcs-product-hero__end-row) > .wpdefcs-product-hero__media {
+		margin-block-end: 0;
+	}
+
+	#{$fill} #{$image} {
+		position: absolute;
+		inset: 0;
+		aspect-ratio: auto;
+	}
+
+	// The text keeps its place in the middle of its half, and the lists of the
+	// stage come under it, in its column.
+	#{$fill} > .wpdefcs-product-hero__content,
+	#{$fill}.wpdefcs-product-hero--side-start > .wpdefcs-product-hero__content {
+		min-height: 0;
+		margin-inline: 0;
+	}
+
+	#{$fill} > #{$zone} {
+		display: block;
+		grid-area: zone;
+	}
+
+	#{$fill} > #{$zone} > .wpdefcs-hero-features {
+		grid-area: auto;
+		justify-content: flex-start;
+		margin-block-start: 1.5rem;
+	}
+
+	#{$fill} > #{$zone} > #{$guarantees} {
+		flex-wrap: wrap;
+	}
+
+	#{$fill} > #{$zone} > #{$benefits} {
+		grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+		grid-auto-flow: row;
+	}
+}
+
+// ---------------------------------------------------------------------------
+// No photo: no stage. The text is a column in the middle of the box, at most
+// 640 across, and the cards, if there are any, a row in the middle under the
+// buttons. There is no arc: it frames a stage, and here it would cross the
+// text. The store's gray placeholder is never drawn.
+#{$s}.wpdefcs-product-hero--no-photo {
+	grid-template-areas: "content" "zone";
+	text-align: center;
+}
+
+#{$s}.wpdefcs-product-hero--no-photo > .wpdefcs-product-hero__content {
+	max-width: 40rem;
+	margin-inline: auto;
+	justify-content: center;
+}
+
+#{$s}.wpdefcs-product-hero--no-photo > .wpdefcs-product-hero__content :is(.wpdefcs-product-hero__buttons, .wp-block-wpdefcs-hero-rating, .wp-block-wpdefcs-hero-price, .wp-block-wpdefcs-hero-countdown, .wpdefcs-product-hero__price-top, .wp-block-wpdefcs-hero-social-proof, .wpdefcs-hero-badge--trust) {
+	justify-content: center;
+	align-items: center;
+}
+
+#{$s}.wpdefcs-product-hero--no-photo > #{$zone} {
+	text-align: start;
+}
+
+@container (min-width: 600px) {
+
+	#{$s}.wpdefcs-product-hero--no-photo > #{$zone} {
+		display: flex;
+		flex-flow: row wrap;
+		justify-content: center;
+		gap: 1rem;
+	}
+
+	#{$s}.wpdefcs-product-hero--no-photo > #{$zone} > .wpdefcs-hero-features {
+		display: flex;
+		flex-flow: row wrap;
+		justify-content: center;
+		order: 0;
+		gap: 1rem;
+	}
+}

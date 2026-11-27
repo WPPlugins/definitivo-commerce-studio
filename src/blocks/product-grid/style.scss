@@ -1,0 +1,873 @@
+@use "../../styles/quick-buy" as *;
+@use "../../styles/rating" as *;
+@use "../../styles/theme-button" as *;
+@use "../../styles/card-elements" as *;
+@use "../../styles/backdrop" as *;
+@use "../../styles/scheme" as *;
+@use "../../styles/product-list" as *;
+
+// Card design runs on CSS variables: each card style sets defaults below, and
+// values chosen in the block's design panels (sizes, colors…) are inline on
+// the grid, so they override them. Rows use the space between columns unless
+// --wpdefcs-row-gap is set. Defaults the theme should be able to override,
+// such as the shopper controls and the rating, sit inside :where().
+
+.wpdefcs-product-grid {
+	--wpdefcs-columns: var(--wpdefcs-columns-desktop, 4);
+	--wpdefcs-gap: var(--wp--preset--spacing--50, 1.5rem);
+	--wpdefcs-radius: 0.25rem;
+	--wpdefcs-image-ratio: 1 / 1;
+	--wpdefcs-min-card-width: 8rem;
+	/* stylelint-disable-next-line length-zero-no-unit -- calc() needs the unit */
+	--wpdefcs-card-padding: 0px;
+}
+
+// The widths. The block is the full width of its place, or a card of some
+// pixels (the server writes that width, centered, in the style of the root).
+// The content is a column in the middle of the block, as wide as the owner
+// says; a block that goes from edge to edge keeps a little room at its sides.
+.wpdefcs-product-grid--block-capped {
+	box-sizing: border-box;
+	border-radius: clamp(0px, calc((100vw - var(--wpdefcs-block-width) - 2px) * 999), var(--wpdefcs-block-radius, 1.5rem));
+}
+
+// The full width with the corners its owner chose, for a block with room at
+// its sides.
+.wpdefcs-product-grid--block-rounded {
+	border-radius: var(--wpdefcs-block-radius);
+}
+
+.wpdefcs-product-grid--content-capped {
+	display: grid;
+	grid-template-columns: minmax(0, min(var(--wpdefcs-content-width, 100%), calc(100% - 2 * var(--wpdefcs-gutter, 0px))));
+	justify-content: center;
+}
+
+@include list-gutter("wpdefcs-product-grid");
+
+.wpdefcs-product-grid--ratio-4-5 {
+	--wpdefcs-image-ratio: 4 / 5;
+}
+
+.wpdefcs-product-grid--ratio-3-4 {
+	--wpdefcs-image-ratio: 3 / 4;
+}
+
+.wpdefcs-product-grid--ratio-4-3 {
+	--wpdefcs-image-ratio: 4 / 3;
+}
+
+.wpdefcs-product-grid--ratio-16-9 {
+	--wpdefcs-image-ratio: 16 / 9;
+}
+
+.wpdefcs-product-grid--card-outlined {
+	--wpdefcs-card-border-width: 1px;
+}
+
+.wpdefcs-product-grid--card-soft {
+	--wpdefcs-card-bg: color-mix(in srgb, currentcolor 4%, transparent);
+	--wpdefcs-card-shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 0.5rem 1.5rem rgb(0 0 0 / 8%);
+}
+
+// Cards with a visible outline, background or shadow pad their content.
+.wpdefcs-product-grid--card-surface {
+	--wpdefcs-card-padding: 1rem;
+}
+
+@media (max-width: 781px) {
+
+	.wpdefcs-product-grid {
+		--wpdefcs-columns: var(--wpdefcs-columns-tablet, 3);
+	}
+}
+
+@media (max-width: 599px) {
+
+	.wpdefcs-product-grid {
+		--wpdefcs-columns: var(--wpdefcs-columns-mobile, 2);
+	}
+}
+
+// Each card is at least --wpdefcs-min-card-width wide, so a grid placed in a
+// narrow column drops columns instead of squeezing the cards.
+.wpdefcs-product-grid__items {
+	--wpdefcs-track: calc((100% - (var(--wpdefcs-columns) - 1) * var(--wpdefcs-gap)) / var(--wpdefcs-columns) - 0.1px);
+
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(max(var(--wpdefcs-min-card-width), var(--wpdefcs-track)), 1fr));
+	gap: var(--wpdefcs-row-gap, var(--wpdefcs-gap)) var(--wpdefcs-gap);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+// The heading above the products: a label, the title and a text, at the start
+// of the block or in its middle.
+.wpdefcs-product-grid__header {
+	margin-block-end: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.wpdefcs-product-grid--header-center .wpdefcs-product-grid__header-text {
+	text-align: center;
+}
+
+.wpdefcs-product-grid .wpdefcs-product-grid__header-title {
+	margin: 0;
+}
+
+.wpdefcs-product-grid .wpdefcs-product-grid__header-subtitle {
+	margin-block: 0.75rem 0;
+	color: var(--wpdefcs-header-subtitle-color, color-mix(in srgb, currentcolor 75%, transparent));
+}
+
+.wpdefcs-product-grid--has-header-title-size .wpdefcs-product-grid__header-title {
+	font-size: var(--wpdefcs-header-title-size);
+}
+
+.wpdefcs-product-grid--has-header-subtitle-size .wpdefcs-product-grid__header-subtitle {
+	font-size: var(--wpdefcs-header-subtitle-size);
+}
+
+.wpdefcs-product-grid--has-header-title-color .wpdefcs-product-grid__header-title {
+	color: var(--wpdefcs-header-title-color);
+}
+
+// Shopper controls: category tabs and the sort menu. By default the tabs
+// sit on the left and the menu on the right; they can also line up together.
+.wpdefcs-product-grid__controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem 1.5rem;
+	margin-block-end: var(--wpdefcs-gap);
+	font-size: var(--wpdefcs-controls-font-size, 0.875em);
+}
+
+.wpdefcs-product-grid--controls-start .wpdefcs-product-grid__controls {
+	justify-content: flex-start;
+}
+
+.wpdefcs-product-grid--controls-center .wpdefcs-product-grid__controls,
+.wpdefcs-product-grid--controls-center .wpdefcs-product-grid__tabs ul {
+	justify-content: center;
+}
+
+.wpdefcs-product-grid--controls-end .wpdefcs-product-grid__controls,
+.wpdefcs-product-grid--controls-end .wpdefcs-product-grid__tabs ul {
+	justify-content: flex-end;
+}
+
+.wpdefcs-product-grid__tabs ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wpdefcs-tab-gap, 0.5rem);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wpdefcs-product-grid--tabs-underline .wpdefcs-product-grid__tabs ul {
+	gap: var(--wpdefcs-tab-gap, 1.25rem);
+}
+
+.wpdefcs-product-grid__tabs li {
+	margin: 0;
+}
+
+.wpdefcs-product-grid__tabs a {
+	display: inline-block;
+	text-decoration: none;
+}
+
+.wpdefcs-product-grid__tab:not(.has-link-color *) {
+	color: inherit;
+}
+
+.wpdefcs-product-grid__sort {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0;
+}
+
+.wpdefcs-product-grid--controls-split .wpdefcs-product-grid__sort {
+	margin-inline-start: auto;
+}
+
+// The label stays available to screen readers.
+.wpdefcs-product-grid--sort-label-hidden .wpdefcs-product-grid__sort label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	white-space: nowrap;
+	clip-path: inset(50%);
+}
+
+// Colors chosen in the panel win over the block's link color.
+.wpdefcs-product-grid--has-tab-color .wpdefcs-product-grid__tab {
+	color: var(--wpdefcs-tab-color);
+}
+
+.wpdefcs-product-grid--has-tab-active-color .wpdefcs-product-grid__tab[aria-current="true"] {
+	color: var(--wpdefcs-tab-active-color);
+}
+
+// The same for the sort menu, which themes often style as a form field.
+.wpdefcs-product-grid--has-controls-font-size .wpdefcs-product-grid__sort select {
+	font-size: inherit;
+}
+
+.wpdefcs-product-grid--has-sort-color .wpdefcs-product-grid__sort select {
+	color: var(--wpdefcs-sort-color);
+}
+
+.wpdefcs-product-grid--has-sort-bg .wpdefcs-product-grid__sort select {
+	background-color: var(--wpdefcs-sort-bg);
+}
+
+.wpdefcs-product-grid--has-sort-border .wpdefcs-product-grid__sort select {
+	border-color: var(--wpdefcs-sort-border);
+}
+
+.wpdefcs-product-grid--has-sort-radius .wpdefcs-product-grid__sort select {
+	border-radius: var(--wpdefcs-sort-radius);
+}
+
+// "Solid" tabs: the current one is filled, light text on a dark chip unless
+// colors are chosen.
+.wpdefcs-product-grid--tabs-solid .wpdefcs-product-grid__tab[aria-current="true"] {
+	color: var(--wpdefcs-tab-active-color, var(--wpdefcs-on-accent, #fff));
+}
+
+.wpdefcs-product-grid__empty {
+	margin: 0;
+	padding-block: 1.5rem;
+}
+
+// "Load more": product count and button below the grid.
+.wpdefcs-product-grid__more {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.75rem;
+	margin-block-start: var(--wpdefcs-gap);
+	text-align: center;
+}
+
+.wpdefcs-product-grid__count {
+	margin: 0;
+	font-size: 0.875em;
+}
+
+:where(.wpdefcs-product-grid__count) {
+	opacity: 0.75;
+}
+
+.wpdefcs-product-grid.is-loading .wpdefcs-product-grid__items {
+	opacity: 0.5;
+	transition: opacity 150ms ease;
+}
+
+// Tab styles. Inside :where() so themes can still restyle them; values set
+// in the panel arrive as variables. "Pill" is the default.
+:where(.wpdefcs-product-grid__tab) {
+	padding: 0.4em 0.9em;
+	line-height: 1.3;
+	background: var(--wpdefcs-tab-bg, transparent);
+	border: 1px solid var(--wpdefcs-tab-border, color-mix(in srgb, currentcolor 25%, transparent));
+	border-radius: var(--wpdefcs-tab-radius, 999px);
+}
+
+:where(.wpdefcs-product-grid__tab:hover, .wpdefcs-product-grid__tab:focus-visible) {
+	border-color: var(--wpdefcs-tab-active-bg, currentcolor);
+}
+
+:where(.wpdefcs-product-grid__tab[aria-current="true"]) {
+	font-weight: 600;
+	background: var(--wpdefcs-tab-active-bg, color-mix(in srgb, var(--wpdefcs-accent, currentcolor) 12%, transparent));
+	border-color: var(--wpdefcs-tab-active-bg, var(--wpdefcs-accent, currentcolor));
+}
+
+// "Underline": text tabs; the highlight color draws the line under the
+// current one.
+:where(.wpdefcs-product-grid--tabs-underline .wpdefcs-product-grid__tab) {
+	padding-inline: 0;
+	background: var(--wpdefcs-tab-bg, transparent);
+	border-width: 0 0 2px;
+	border-color: var(--wpdefcs-tab-border, transparent);
+	border-radius: var(--wpdefcs-tab-radius, 0);
+}
+
+:where(.wpdefcs-product-grid--tabs-underline .wpdefcs-product-grid__tab:hover, .wpdefcs-product-grid--tabs-underline .wpdefcs-product-grid__tab:focus-visible) {
+	border-color: color-mix(in srgb, currentcolor 40%, transparent);
+}
+
+:where(.wpdefcs-product-grid--tabs-underline .wpdefcs-product-grid__tab[aria-current="true"]) {
+	background: var(--wpdefcs-tab-bg, transparent);
+	border-color: var(--wpdefcs-tab-active-bg, var(--wpdefcs-accent, currentcolor));
+}
+
+// "Solid": tinted tabs without outline; the current one is filled.
+:where(.wpdefcs-product-grid--tabs-solid .wpdefcs-product-grid__tab) {
+	background: var(--wpdefcs-tab-bg, color-mix(in srgb, currentcolor 8%, transparent));
+	border-color: var(--wpdefcs-tab-border, transparent);
+}
+
+:where(.wpdefcs-product-grid--tabs-solid .wpdefcs-product-grid__tab[aria-current="true"]) {
+	background: var(--wpdefcs-tab-active-bg, var(--wpdefcs-accent, #1e1e1e));
+	border-color: var(--wpdefcs-tab-active-bg, var(--wpdefcs-accent, #1e1e1e));
+}
+
+:where(.wpdefcs-product-grid__sort select) {
+	padding: 0.4em 0.6em;
+	color: var(--wpdefcs-sort-color, inherit);
+	font: inherit;
+	background: var(--wpdefcs-sort-bg, transparent);
+	border: 1px solid var(--wpdefcs-sort-border, color-mix(in srgb, currentcolor 25%, transparent));
+	border-radius: var(--wpdefcs-sort-radius, var(--wpdefcs-radius));
+}
+
+.wpdefcs-product-grid__item {
+	min-width: 0;
+	margin: 0;
+}
+
+.wpdefcs-product-grid__card {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-width: 0;
+	background: var(--wpdefcs-card-bg, transparent);
+	border: var(--wpdefcs-card-border-width, 0) var(--wpdefcs-card-border-style, solid) var(--wpdefcs-card-border-color, color-mix(in srgb, currentcolor 18%, transparent));
+	box-shadow: var(--wpdefcs-card-shadow, none);
+}
+
+.wpdefcs-product-grid__media {
+	position: relative;
+	aspect-ratio: var(--wpdefcs-image-ratio);
+	overflow: hidden;
+	background: var(--wpdefcs-image-bg, color-mix(in srgb, currentcolor 6%, transparent));
+}
+
+.wpdefcs-product-grid__image-link {
+	display: block;
+	height: 100%;
+}
+
+// Two classes, so that the image fills its area on every page: WooCommerce's
+// `.woocommerce img, .woocommerce-page img { height: auto; max-width: 100% }`
+// is more specific than one class, and on a page with the WooCommerce class on
+// the body it shortened the image and left a band of the area's background.
+.wpdefcs-product-grid .wpdefcs-product-grid__image {
+	display: block;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	object-fit: cover;
+}
+
+.wpdefcs-product-grid--fit-contain .wpdefcs-product-grid__image {
+	object-fit: contain;
+}
+
+// Badges sit in a corner of the image, stacked when two share one.
+.wpdefcs-product-grid__badges {
+	position: absolute;
+	z-index: 1;
+	inset-block-start: 0.5rem;
+	inset-inline-start: 0.5rem;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.25rem;
+	pointer-events: none;
+}
+
+.wpdefcs-product-grid__badges--end {
+	inset-inline-start: auto;
+	inset-inline-end: 0.5rem;
+	align-items: flex-end;
+}
+
+.wpdefcs-product-grid__badge {
+	padding: 0.2em 0.6em;
+	color: var(--wpdefcs-badge-color, #fff);
+	font-size: var(--wpdefcs-badge-size, 0.75em);
+	font-weight: 600;
+	line-height: 1.3;
+	background: var(--wpdefcs-badge-bg, #1e1e1e);
+	border-radius: var(--wpdefcs-badge-radius, 999px);
+}
+
+// Out of stock: a light chip, so it reads apart from the sale badge.
+.wpdefcs-product-grid__badge--stock {
+	color: var(--wpdefcs-stock-badge-color, #1e1e1e);
+	font-size: var(--wpdefcs-stock-badge-size, 0.75em);
+	background: var(--wpdefcs-stock-badge-bg, #fff);
+	border-radius: var(--wpdefcs-stock-badge-radius, 999px);
+	box-shadow: 0 0 0 1px #0000001f;
+}
+
+// Products out of stock can fade their image.
+.wpdefcs-product-grid--dim-out-of-stock .wpdefcs-product-grid__item--out-of-stock .wpdefcs-product-grid__image {
+	opacity: 0.6;
+	filter: grayscale(1);
+}
+
+.wpdefcs-product-grid__content {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.5rem;
+	min-width: 0;
+	padding: 0.75rem var(--wpdefcs-card-padding) var(--wpdefcs-card-padding);
+	// The room of the title: its size follows this width (see __title).
+	container-type: inline-size;
+	container-name: wpdefcs-card-text;
+}
+
+.wpdefcs-product-grid--align-center .wpdefcs-product-grid__content {
+	align-items: center;
+	text-align: center;
+}
+
+@include card-elements("wpdefcs-product-grid");
+
+// The size of the stars, until the block gives them another.
+.wpdefcs-product-grid .wpdefcs-product-grid__rating {
+	font-size: var(--wpdefcs-rating-size, 0.875em);
+}
+
+// Cards with a surface round their corners; plain cards round only the image.
+.wpdefcs-product-grid--card-surface .wpdefcs-product-grid__card {
+	overflow: hidden;
+	border-radius: var(--wpdefcs-radius);
+}
+
+.wpdefcs-product-grid:not(.wpdefcs-product-grid--card-surface) .wpdefcs-product-grid__media {
+	border-radius: var(--wpdefcs-radius);
+}
+
+// Pushes rating, price and button to the bottom so rows line up.
+.wpdefcs-product-grid .wpdefcs-product-grid__title {
+	margin: 0 0 auto;
+	// A word is never broken in the middle (PLG-004). A common word (13 letters,
+	// about 6.5 times the size of the type) fits the line: in a card too narrow
+	// for it the title of every card is smaller, 14px at least, and a size chosen
+	// below that stays. A word that fits no line (a code) breaks at the edge of
+	// the card, which it never widens.
+	min-width: 0;
+	max-width: 100%;
+	font-size: min(var(--wpdefcs-title-size, 1em), max(0.875rem, calc(100cqi / 6.5)));
+	line-height: 1.35;
+	overflow-wrap: break-word;
+}
+
+.wpdefcs-product-grid__title a {
+	text-decoration: none;
+}
+
+.wpdefcs-product-grid__title a:hover,
+.wpdefcs-product-grid__title a:focus-visible {
+	text-decoration: underline;
+	text-underline-offset: 0.15em;
+}
+
+// Product names follow the text color unless a link color is set on the block.
+.wpdefcs-product-grid__title a:not(.has-link-color *) {
+	color: inherit;
+}
+
+// A product name color chosen in the design panel wins over both.
+.wpdefcs-product-grid--has-title-color .wpdefcs-product-grid__title a {
+	color: var(--wpdefcs-title-color);
+}
+
+// Short description, cut to a number of lines. It takes over the title's
+// job of pushing rating, price and button to the bottom.
+.wpdefcs-product-grid .wpdefcs-product-grid__title:has(+ .wpdefcs-product-grid__description) {
+	margin-block-end: 0;
+}
+
+.wpdefcs-product-grid__description {
+	/* stylelint-disable-next-line value-no-vendor-prefix -- for line-clamp */
+	display: -webkit-box;
+	margin: 0 0 auto;
+	overflow: hidden;
+	color: var(--wpdefcs-description-color, color-mix(in srgb, currentcolor 75%, transparent));
+	font-size: var(--wpdefcs-description-size, 0.875em);
+	line-height: 1.5;
+	/* stylelint-disable-next-line property-no-vendor-prefix -- for line-clamp */
+	-webkit-box-orient: vertical;
+	/* stylelint-disable-next-line property-no-vendor-prefix -- for line-clamp */
+	-webkit-line-clamp: var(--wpdefcs-description-lines, 2);
+	line-clamp: var(--wpdefcs-description-lines, 2);
+}
+
+@include rating("wpdefcs-product-grid");
+
+.wpdefcs-product-grid__price {
+	font-size: var(--wpdefcs-price-size, 1em);
+}
+
+.wpdefcs-product-grid--has-price-color .wpdefcs-product-grid__price,
+.wpdefcs-product-grid--has-price-color .wpdefcs-product-grid__price .amount {
+	color: var(--wpdefcs-price-color);
+}
+
+.wpdefcs-product-grid__price del {
+	font-weight: 400;
+	opacity: 0.6;
+}
+
+.wpdefcs-product-grid__price ins {
+	text-decoration: none;
+}
+
+// "Overlay" card layout: the text sits on a scrim over the image, so it stays
+// readable on light and dark photos alike.
+.wpdefcs-product-grid--layout-overlay .wpdefcs-product-grid__card {
+	display: grid;
+	overflow: hidden;
+	color: var(--wpdefcs-overlay-text-color, #fff);
+	border-radius: var(--wpdefcs-radius);
+}
+
+.wpdefcs-product-grid--layout-overlay .wpdefcs-product-grid__media,
+.wpdefcs-product-grid--layout-overlay .wpdefcs-product-grid__content {
+	grid-area: 1 / 1;
+}
+
+.wpdefcs-product-grid--layout-overlay .wpdefcs-product-grid__content {
+	z-index: 1;
+	align-self: end;
+	padding: 3rem max(1rem, var(--wpdefcs-card-padding)) max(1rem, var(--wpdefcs-card-padding));
+	--wpdefcs-scrim: var(--wpdefcs-overlay-color, #000);
+
+	text-shadow: 0 1px 2px color-mix(in srgb, var(--wpdefcs-scrim) 50%, transparent);
+	background: linear-gradient(to top, color-mix(in srgb, var(--wpdefcs-scrim) var(--wpdefcs-overlay-strong, 85%), transparent), color-mix(in srgb, var(--wpdefcs-scrim) var(--wpdefcs-overlay-mid, 55%), transparent) 55%, transparent);
+}
+
+// Product names are headings, which themes color on their own.
+.wpdefcs-product-grid--layout-overlay .wpdefcs-product-grid__title {
+	color: inherit;
+}
+
+// "Horizontal" card layout: image beside the details, like a list.
+.wpdefcs-product-grid--layout-horizontal {
+	--wpdefcs-min-card-width: 16rem;
+}
+
+.wpdefcs-product-grid--layout-horizontal .wpdefcs-product-grid__card {
+	display: grid;
+	grid-template-columns: minmax(0, var(--wpdefcs-image-width, 40%)) minmax(0, 1fr);
+	column-gap: max(0px, calc(1rem - var(--wpdefcs-card-padding)));
+	align-items: center;
+}
+
+.wpdefcs-product-grid--layout-horizontal .wpdefcs-product-grid__content {
+	justify-content: center;
+	padding: var(--wpdefcs-card-padding);
+}
+
+// Cards with a surface show no gap around the image: it keeps its aspect
+// ratio as a minimum and grows with taller text.
+.wpdefcs-product-grid--layout-horizontal.wpdefcs-product-grid--card-surface .wpdefcs-product-grid__media {
+	align-self: stretch;
+	width: 100%;
+}
+
+.wpdefcs-product-grid--layout-horizontal .wpdefcs-product-grid__title,
+.wpdefcs-product-grid--layout-horizontal .wpdefcs-product-grid__description {
+	margin-block-end: 0;
+}
+
+// Featured product (first product, "Featured product" panel): a whole row on
+// its own surface, with a label, a larger name and price, and the short
+// description. "Split" sets the image beside the details; "banner" sets the
+// details over a wide image. Selectors carry the item class so they win over
+// the card layouts (overlay, horizontal) and card styles.
+.wpdefcs-product-grid__item--featured {
+	--wpdefcs-featured-space: var(--wpdefcs-featured-padding, clamp(1.25rem, 3vw, 2.5rem));
+
+	grid-column: 1 / -1;
+}
+
+.wpdefcs-product-grid .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__card {
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	color: inherit;
+	background: var(--wpdefcs-featured-bg, color-mix(in srgb, currentcolor 5%, transparent));
+	border: 0;
+	border-radius: var(--wpdefcs-featured-radius, max(var(--wpdefcs-radius), 0.75rem));
+	box-shadow: none;
+}
+
+.wpdefcs-product-grid .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__media {
+	grid-area: auto;
+	border-radius: 0;
+}
+
+.wpdefcs-product-grid .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__content {
+	grid-area: auto;
+	align-self: auto;
+	gap: 0.75rem;
+	justify-content: center;
+	padding: var(--wpdefcs-featured-space);
+	text-shadow: none;
+	background: none;
+}
+
+.wpdefcs-product-grid__featured-label {
+	padding: 0.35em 0.85em;
+	color: var(--wpdefcs-featured-label-color, #fff);
+	font-size: 0.75em;
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	background: var(--wpdefcs-featured-label-bg, #1e1e1e);
+	border-radius: 999px;
+}
+
+.wpdefcs-product-grid .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__title {
+	margin: 0;
+	font-size: min(var(--wpdefcs-featured-title-size, calc(var(--wpdefcs-title-size, 1em) * 1.75)), max(0.875rem, calc(100cqi / 6.5)));
+	line-height: 1.2;
+}
+
+// Name and price colors chosen for the featured product, over the ones the
+// other products use.
+.wpdefcs-product-grid.wpdefcs-product-grid--has-featured-title-color .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__title,
+.wpdefcs-product-grid.wpdefcs-product-grid--has-featured-title-color .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__title a {
+	color: var(--wpdefcs-featured-title-color);
+}
+
+.wpdefcs-product-grid.wpdefcs-product-grid--has-featured-price-color .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__price,
+.wpdefcs-product-grid.wpdefcs-product-grid--has-featured-price-color .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__price .amount {
+	color: var(--wpdefcs-featured-price-color);
+}
+
+.wpdefcs-product-grid .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__description {
+	margin: 0;
+	color: var(--wpdefcs-featured-description-color, var(--wpdefcs-description-color, color-mix(in srgb, currentcolor 75%, transparent)));
+	font-size: var(--wpdefcs-featured-description-size, var(--wpdefcs-description-size, 1em));
+	-webkit-line-clamp: var(--wpdefcs-featured-description-lines, 4);
+	line-clamp: var(--wpdefcs-featured-description-lines, 4);
+}
+
+.wpdefcs-product-grid .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__price {
+	font-size: var(--wpdefcs-featured-price-size, calc(var(--wpdefcs-price-size, 1em) * 1.35));
+}
+
+.wpdefcs-product-grid .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__action {
+	margin-block-start: 0.5rem;
+}
+
+// "Split": image on one side, filling the height; details on the other.
+@media (min-width: 600px) {
+
+	.wpdefcs-product-grid--featured-split .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__card {
+		display: grid;
+		grid-template-columns: minmax(0, var(--wpdefcs-featured-image-width, 50%)) minmax(0, 1fr);
+	}
+
+	.wpdefcs-product-grid--featured-split .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__media {
+		align-self: stretch;
+		min-height: clamp(18rem, 30vw, 28rem);
+		aspect-ratio: auto;
+	}
+
+	.wpdefcs-product-grid--featured-split .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__content {
+		padding: var(--wpdefcs-featured-space) calc(var(--wpdefcs-featured-space) * 1.25);
+	}
+
+	.wpdefcs-product-grid--featured-image-end .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__card {
+		grid-template-columns: minmax(0, 1fr) minmax(0, var(--wpdefcs-featured-image-width, 50%));
+	}
+
+	.wpdefcs-product-grid--featured-image-end .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__media {
+		grid-row: 1;
+		grid-column: 2;
+	}
+}
+
+// "Banner": the details sit over a wide image, on a shade that keeps them
+// readable. Clicks on the empty area still reach the image link.
+.wpdefcs-product-grid--featured-banner .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__card {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	color: #fff;
+	background: var(--wpdefcs-featured-bg, #000);
+}
+
+.wpdefcs-product-grid--featured-banner .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__media,
+.wpdefcs-product-grid--featured-banner .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__content {
+	grid-area: 1 / 1;
+}
+
+.wpdefcs-product-grid--featured-banner .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__media {
+	aspect-ratio: 4 / 5;
+}
+
+.wpdefcs-product-grid--featured-banner .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__badges {
+	z-index: 2;
+}
+
+.wpdefcs-product-grid--featured-banner .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__content {
+	--wpdefcs-shade: var(--wpdefcs-featured-bg, #000);
+
+	z-index: 1;
+	align-self: end;
+	padding-block-start: calc(var(--wpdefcs-featured-space) * 2.5);
+	text-shadow: 0 1px 2px color-mix(in srgb, var(--wpdefcs-shade) 50%, transparent);
+	background: linear-gradient(to top, color-mix(in srgb, var(--wpdefcs-shade) 85%, transparent), color-mix(in srgb, var(--wpdefcs-shade) 40%, transparent) 70%, transparent);
+	pointer-events: none;
+
+	a,
+	button,
+	select {
+		pointer-events: auto;
+	}
+}
+
+.wpdefcs-product-grid--featured-banner .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__title {
+	color: inherit;
+}
+
+// A light label stands out on the dark shade.
+.wpdefcs-product-grid--featured-banner .wpdefcs-product-grid__featured-label {
+	color: var(--wpdefcs-featured-label-color, #1e1e1e);
+	text-shadow: none;
+	background: var(--wpdefcs-featured-label-bg, #fff);
+}
+
+@media (min-width: 600px) {
+
+	.wpdefcs-product-grid--featured-banner .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__media {
+		min-height: 22rem;
+		aspect-ratio: 21 / 9;
+	}
+
+	.wpdefcs-product-grid--featured-banner .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__content {
+		align-self: stretch;
+		padding: var(--wpdefcs-featured-space) 45% var(--wpdefcs-featured-space) var(--wpdefcs-featured-space);
+		background: linear-gradient(to right, color-mix(in srgb, var(--wpdefcs-shade) 85%, transparent), color-mix(in srgb, var(--wpdefcs-shade) 50%, transparent) 50%, transparent 80%);
+	}
+}
+
+// Buttons use the core Button block markup and take the theme's design.
+@include theme-button("wpdefcs-product-grid", "wpdefcs-product-grid__item");
+
+:where(.wpdefcs-product-grid__price) {
+	font-weight: 600;
+}
+
+// What the "Add to cart" button says after it adds a product, or fails to: read
+// out by screen readers as it appears. It sits over the image of the card, out
+// of the flow, so saying something moves nothing and covers neither the name,
+// the price nor the button. An overlay card and the banner of the featured
+// product have their details over the image, so there the message goes to the
+// top.
+.wpdefcs-product-grid__cart-status {
+	position: absolute;
+	z-index: 3;
+	inset-block-end: 0.5rem;
+	inset-inline: 0.5rem;
+	box-sizing: border-box;
+	max-block-size: calc(100% - 1rem);
+	padding: 0.375rem 0.5rem;
+	overflow: auto;
+	color: CanvasText;
+	font-size: 0.8125rem;
+	line-height: 1.35;
+	text-align: center;
+	background: Canvas;
+	border: 1px solid color-mix(in srgb, currentcolor 30%, transparent);
+	border-radius: 0.5rem;
+	box-shadow: 0 2px 8px #00000026;
+}
+
+.wpdefcs-product-grid--layout-overlay .wpdefcs-product-grid__cart-status,
+.wpdefcs-product-grid--featured-banner .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__cart-status {
+	inset-block-start: 0.5rem;
+	inset-block-end: auto;
+}
+
+// The banner is wide and starts with the label and the name of the product: the
+// message keeps to the far corner, only as wide as what it says, away from
+// them.
+.wpdefcs-product-grid--featured-banner .wpdefcs-product-grid__item--featured .wpdefcs-product-grid__cart-status {
+	inset-block-start: 0.75rem;
+	inset-inline: auto 0.75rem;
+	inline-size: max-content;
+	max-inline-size: calc(100% - 1.5rem);
+	padding-inline: 0.75rem;
+}
+
+.wpdefcs-product-grid__cart-status:empty {
+	display: none;
+}
+
+.wpdefcs-product-grid__cart-status a {
+	color: inherit;
+	font-weight: 600;
+}
+
+.wpdefcs-product-grid__button[aria-busy="true"] {
+	cursor: progress;
+	opacity: 0.6;
+}
+
+// The quick buy dialog, for a grid whose buttons open it.
+@include quick-buy("wpdefcs-product-grid");
+
+@media (prefers-reduced-motion: no-preference) {
+
+	.wpdefcs-product-grid__image {
+		transition: transform 200ms ease;
+	}
+
+	.wpdefcs-product-grid__card {
+		transition:
+			transform 200ms ease,
+			box-shadow 200ms ease;
+	}
+
+	.wpdefcs-product-grid--hover-zoom .wpdefcs-product-grid__card:hover .wpdefcs-product-grid__image {
+		transform: scale(1.03);
+	}
+
+	.wpdefcs-product-grid--hover-lift .wpdefcs-product-grid__card:hover {
+		transform: translateY(-4px);
+		box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 12%);
+	}
+}
+
+// The background image the block may have.
+@include backdrop("wpdefcs-product-grid", "wpdefcs-product-grid", var(--wp--preset--color--base, var(--wp--preset--color--background, #fff)));
+@include product-list("wpdefcs-product-grid", "wpdefcs-product-grid__item");
+@include scheme-dark("wpdefcs-product-grid");
+
+// A classic theme underlines every link of the content, with a selector
+// stronger than the ones above (Storefront: ".hentry .entry-content a"). The
+// links of the block keep their own look: the root is repeated to win.
+.wpdefcs-product-grid.wpdefcs-product-grid :is(.wpdefcs-product-grid__image-link, .wpdefcs-product-grid__title a) {
+	text-decoration: none;
+}
+
+.wpdefcs-product-grid.wpdefcs-product-grid .wpdefcs-product-grid__title a:is(:hover, :focus-visible) {
+	text-decoration: underline;
+}
+
+// A classic theme gives every button of the content a margin under it
+// (Storefront: ".hentry .entry-content .wp-block-button"). The buttons of the
+// block are placed by the block.
+.wpdefcs-product-grid.wpdefcs-product-grid.wpdefcs-product-grid .wp-block-button {
+	margin-block-end: 0;
+}

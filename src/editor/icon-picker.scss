@@ -1,0 +1,19 @@
+// The choice of an icon.
+.wpdefcs-icon-picker__panel {
+	display: grid;
+	gap: 0.75rem;
+	width: 20rem;
+	padding: 0.75rem;
+}
+
+.wpdefcs-icon-picker__grid {
+	display: grid;
+	grid-template-columns: repeat(6, 1fr);
+	gap: 0.25rem;
+	max-height: 14rem;
+	overflow: auto;
+
+	> :first-child {
+		grid-column: 1 / -1;
+	}
+}

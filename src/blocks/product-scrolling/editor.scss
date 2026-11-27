@@ -1,0 +1,374 @@
+// Preview: links are not followed inside the editor.
+.wpdefcs-product-scrolling-editor a {
+	pointer-events: none;
+}
+
+// Skeleton of the preview: empty cards in the space the products will take.
+.wpdefcs-scrolling-skeleton {
+
+	.wpdefcs-product-scrolling__media,
+	.wpdefcs-scrolling-skeleton__line {
+		background: color-mix(in srgb, currentcolor 10%, transparent);
+		animation: wpdefcs-scrolling-skeleton-pulse 1.4s ease-in-out infinite;
+	}
+}
+
+.wpdefcs-scrolling-skeleton__line {
+	display: block;
+	width: 80%;
+	height: 0.75em;
+	border-radius: 2px;
+}
+
+.wpdefcs-scrolling-skeleton__line--short {
+	width: 45%;
+}
+
+@keyframes wpdefcs-scrolling-skeleton-pulse {
+
+	50% {
+		opacity: 0.5;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.wpdefcs-scrolling-skeleton .wpdefcs-product-scrolling__media,
+	.wpdefcs-scrolling-skeleton .wpdefcs-scrolling-skeleton__line {
+		animation: none;
+	}
+}
+
+// Layout thumbnails: cards in view, the cut-off card, the card shape, the
+// arrows and the indicator, as the layout sets them.
+.wpdefcs-scrolling-thumb {
+	--wpdefcs-thumb-gap: 4px;
+
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	height: 100%;
+	color: #1e1e1e;
+}
+
+.wpdefcs-scrolling-thumb__row {
+	position: relative;
+	display: flex;
+	flex: 1;
+	gap: var(--wpdefcs-thumb-gap);
+	min-height: 0;
+	overflow: hidden;
+}
+
+.wpdefcs-scrolling-thumb__card {
+	display: flex;
+	flex: 0 0 calc((100% - (var(--wpdefcs-thumb-visible) - 1 + var(--wpdefcs-thumb-peek) * 2) * var(--wpdefcs-thumb-gap)) / (var(--wpdefcs-thumb-visible) + var(--wpdefcs-thumb-peek)));
+	flex-direction: column;
+	gap: 3px;
+	min-width: 0;
+	padding: 2px;
+	background: #fff;
+	border-radius: 2px;
+}
+
+// Two rows: each column holds two small cards, one above the other.
+.wpdefcs-scrolling-thumb__column {
+	display: flex;
+	flex: 0 0 calc((100% - (var(--wpdefcs-thumb-visible) - 1 + var(--wpdefcs-thumb-peek) * 2) * var(--wpdefcs-thumb-gap)) / (var(--wpdefcs-thumb-visible) + var(--wpdefcs-thumb-peek)));
+	flex-direction: column;
+	gap: var(--wpdefcs-thumb-gap);
+	min-width: 0;
+}
+
+.wpdefcs-scrolling-thumb--rows .wpdefcs-scrolling-thumb__card {
+	flex: 1;
+	min-height: 0;
+	overflow: hidden;
+}
+
+.wpdefcs-scrolling-thumb--rows .wpdefcs-scrolling-thumb__body {
+	display: none;
+}
+
+.wpdefcs-scrolling-thumb--rows .wpdefcs-scrolling-thumb__image {
+	flex: 1;
+	max-height: none;
+	aspect-ratio: auto;
+}
+
+// Featured first: the first card is the large one, the others are the row.
+.wpdefcs-scrolling-thumb--featured .wpdefcs-scrolling-thumb__card {
+	flex: 1 1 0;
+}
+
+.wpdefcs-scrolling-thumb--featured .wpdefcs-scrolling-thumb__card:first-child {
+	flex: 1.6 1 0;
+	background: #50575e;
+	border-color: #50575e;
+}
+
+.wpdefcs-scrolling-thumb--featured .wpdefcs-scrolling-thumb__card:first-child .wpdefcs-scrolling-thumb__image {
+	flex: 1;
+	max-height: none;
+	aspect-ratio: auto;
+	background: #8c8f94;
+}
+
+// Centered: the card in the middle is the current one, bigger than the others.
+.wpdefcs-scrolling-thumb--centered .wpdefcs-scrolling-thumb__card {
+	transform: scale(0.86);
+}
+
+.wpdefcs-scrolling-thumb--centered .wpdefcs-scrolling-thumb__card:nth-child(2) {
+	transform: none;
+}
+
+.wpdefcs-scrolling-thumb--centered .wpdefcs-scrolling-thumb__card:not(:nth-child(2)) .wpdefcs-scrolling-thumb__image {
+	opacity: 0.55;
+}
+
+.wpdefcs-scrolling-thumb--card-outlined .wpdefcs-scrolling-thumb__card {
+	border: 1px solid #c3c4c7;
+}
+
+.wpdefcs-scrolling-thumb--card-soft .wpdefcs-scrolling-thumb__card {
+	background: #e8eaee;
+	border-radius: 5px;
+}
+
+.wpdefcs-scrolling-thumb--card-plain .wpdefcs-scrolling-thumb__card {
+	padding: 0;
+	background: none;
+}
+
+.wpdefcs-scrolling-thumb__image {
+	flex: none;
+	aspect-ratio: var(--wpdefcs-thumb-ratio, 1 / 1);
+	max-height: 62%;
+	background: #c3c4c7;
+	border-radius: 1px;
+}
+
+.wpdefcs-scrolling-thumb__body {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.wpdefcs-scrolling-thumb--align-center .wpdefcs-scrolling-thumb__body {
+	align-items: center;
+}
+
+.wpdefcs-scrolling-thumb__title,
+.wpdefcs-scrolling-thumb__price,
+.wpdefcs-scrolling-thumb__button {
+	display: block;
+	height: 3px;
+	background: #1e1e1e;
+	border-radius: 1px;
+}
+
+.wpdefcs-scrolling-thumb__title {
+	width: 70%;
+}
+
+.wpdefcs-scrolling-thumb__price {
+	width: 40%;
+	opacity: 0.55;
+}
+
+.wpdefcs-scrolling-thumb__button {
+	width: 50%;
+	height: 4px;
+	background: #757575;
+}
+
+// Overlay: the details sit on the image.
+.wpdefcs-scrolling-thumb--layout-overlay .wpdefcs-scrolling-thumb__card {
+	position: relative;
+	justify-content: flex-end;
+}
+
+.wpdefcs-scrolling-thumb--layout-overlay .wpdefcs-scrolling-thumb__image {
+	position: absolute;
+	inset: 0;
+	max-height: none;
+	aspect-ratio: auto;
+}
+
+.wpdefcs-scrolling-thumb--layout-overlay .wpdefcs-scrolling-thumb__body {
+	position: relative;
+	padding: 2px;
+}
+
+.wpdefcs-scrolling-thumb--layout-overlay .wpdefcs-scrolling-thumb__title,
+.wpdefcs-scrolling-thumb--layout-overlay .wpdefcs-scrolling-thumb__price {
+	background: #fff;
+}
+
+// Horizontal and split: the image beside the details.
+.wpdefcs-scrolling-thumb--layout-horizontal .wpdefcs-scrolling-thumb__card,
+.wpdefcs-scrolling-thumb--layout-split .wpdefcs-scrolling-thumb__card {
+	flex-direction: row;
+	align-items: center;
+}
+
+.wpdefcs-scrolling-thumb--layout-horizontal .wpdefcs-scrolling-thumb__image {
+	flex: 0 0 38%;
+	max-height: none;
+}
+
+.wpdefcs-scrolling-thumb--layout-split .wpdefcs-scrolling-thumb__image {
+	flex: 0 0 55%;
+	max-height: none;
+}
+
+.wpdefcs-scrolling-thumb--layout-horizontal .wpdefcs-scrolling-thumb__body,
+.wpdefcs-scrolling-thumb--layout-split .wpdefcs-scrolling-thumb__body {
+	flex: 1;
+}
+
+// Arrows: a pair at the top, over the edges of the row, beside it or below.
+.wpdefcs-scrolling-thumb__arrows {
+	display: flex;
+	gap: 3px;
+}
+
+.wpdefcs-scrolling-thumb__arrows.is-header {
+	justify-content: flex-end;
+}
+
+.wpdefcs-scrolling-thumb__arrow {
+	width: 7px;
+	height: 7px;
+	background: #1e1e1e;
+	border-radius: 50%;
+}
+
+.wpdefcs-scrolling-thumb__arrows.is-sides {
+	position: absolute;
+	inset-inline: 2px;
+	inset-block-start: 38%;
+	justify-content: space-between;
+}
+
+.wpdefcs-scrolling-thumb__arrows.is-below {
+	justify-content: center;
+}
+
+.wpdefcs-scrolling-thumb__footer {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 5px;
+}
+
+// Indicators: a thin bar or dots.
+.wpdefcs-scrolling-thumb__indicator--bar {
+	width: 40%;
+	height: 3px;
+	background: #c3c4c7;
+	border-radius: 2px;
+	box-shadow: inset 12px 0 0 #1e1e1e;
+}
+
+.wpdefcs-scrolling-thumb__indicator--dots {
+	display: flex;
+	gap: 3px;
+}
+
+.wpdefcs-scrolling-thumb__dot {
+	width: 4px;
+	height: 4px;
+	background: #c3c4c7;
+	border-radius: 50%;
+}
+
+.wpdefcs-scrolling-thumb__dot:first-child {
+	background: #1e1e1e;
+}
+
+.wpdefcs-active-layout {
+	margin-block: 0 0.5rem;
+}
+
+.wpdefcs-active-layout__status {
+	margin-inline-start: 0.5rem;
+	padding: 0 0.4rem;
+	color: #8a4d00;
+	font-size: 11px;
+	border: 1px solid currentcolor;
+	border-radius: 2px;
+}
+
+.wpdefcs-active-layout__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-block-end: 0.5rem;
+}
+
+// Related and upsell sources: the warning above the preview, and the group
+// of sources that depend on the page in the quick start.
+.wpdefcs-context-notice {
+	margin-block-end: 0.75rem;
+
+	.components-notice {
+		margin: 0 0 0.5rem;
+	}
+}
+
+.wpdefcs-context-notice__preview {
+	margin: 0 0 0.5rem;
+	font-size: 12px;
+}
+
+.wpdefcs-quick-start__group {
+	margin: 1.25rem 0 0.5rem;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.wpdefcs-context-fields {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+// The heading is written in the block, above the server's preview: it takes the
+// room the preview has at its top, and the colors of a dark block.
+.wpdefcs-product-scrolling-editor .wpdefcs-product-scrolling__header--editor {
+	--wpdefcs-accent-text: color-mix(in srgb, var(--wpdefcs-accent, currentcolor) 82%, currentcolor);
+
+	box-sizing: border-box;
+	margin-block-end: 0;
+	padding: clamp(2rem, 5vw, 4rem) clamp(1rem, 4vw, 2rem) clamp(1rem, 2.5vw, 1.75rem);
+}
+
+.wpdefcs-product-scrolling-editor .wpdefcs-product-scrolling {
+	padding-block-start: 0;
+	background-image: none;
+}
+
+.wpdefcs-product-scrolling-editor--dark .wpdefcs-product-scrolling__header--editor {
+	color: #f4f6f8;
+	background: #0f1319;
+}
+
+.wpdefcs-product-scrolling-editor--dark .wpdefcs-product-scrolling__header--editor :is(h2, h3, h4, h5, h6) {
+	color: inherit;
+}
+
+// The highlight of the title is the accent, whatever color the toolbar gave it.
+.wpdefcs-product-scrolling-editor .wpdefcs-product-scrolling__header-title mark {
+	color: var(--wpdefcs-header-highlight-color, var(--wpdefcs-accent-text)) !important;
+	background: none !important;
+}
+
+.wpdefcs-scrolling-thumb--card-elevated .wpdefcs-scrolling-thumb__card {
+	padding: 2px;
+	background: #f3f4f6;
+	border: 1px solid #dcdcde;
+	border-radius: 5px;
+}

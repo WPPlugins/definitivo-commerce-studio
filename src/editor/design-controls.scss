@@ -1,0 +1,35 @@
+// Fields of the design panels (design-controls.js).
+.wpdefcs-panel-help {
+	margin-block: 0 1rem;
+	color: #757575;
+	font-size: 12px;
+}
+
+// Separates groups inside a panel, such as tabs and sort menu.
+.wpdefcs-panel-subheading {
+	margin-block: 1.5rem 0;
+	padding-block-start: 1rem;
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	border-block-start: 1px solid #e0e0e0;
+}
+
+.wpdefcs-panel-field {
+	margin-block-start: 1rem;
+}
+
+.wpdefcs-panel-help--warning {
+	margin-block: 0.5rem 0;
+	color: #8a4d00;
+}
+
+// The fields of the widths of a block, one under the other.
+.wpdefcs-width-fields {
+	display: grid;
+	gap: 1rem;
+}
+
+.wpdefcs-width-fields > * {
+	margin: 0;
+}

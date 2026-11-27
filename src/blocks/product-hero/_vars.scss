@@ -1,0 +1,8 @@
+// Selectors the layouts of a Hero of blocks share (HERO-003). The grid is the
+// inner element, which carries the layout classes; the blocks of the content
+// area are placed by their type: head (what introduces), buy (the rating, the
+// price, the countdown, the buttons) and trust.
+$b: ".wpdefcs-product-hero--blocks .wpdefcs-product-hero__inner";
+$buy: ".wp-block-wpdefcs-hero-rating, .wp-block-wpdefcs-hero-price, .wp-block-wpdefcs-hero-countdown, .wp-block-wpdefcs-hero-buttons";
+$trust: ".wp-block-wpdefcs-hero-social-proof, .wpdefcs-hero-badge--trust";
+$head: ":not(#{$buy}, #{$trust})";

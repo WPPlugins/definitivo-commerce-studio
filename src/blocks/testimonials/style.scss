@@ -1,0 +1,637 @@
+@use "../../styles/rating" as *;
+@use "../../styles/backdrop" as *;
+
+// The Testimonials block: a heading with the average rating, a photo beside
+// it, a row of cards with what buyers said, and a strip of facts under it.
+
+// Three boxes, one inside the other, as in the other blocks:
+// - the root is the room the block has (full by its alignment);
+// - the panel is the block as it is seen: the full width, or as wide as the
+//   owner says, centered. The background fills it;
+// - the shell is how wide the content is, centered in the panel.
+// The sizes that follow a width follow the shell, so a block from one edge of
+// a wide screen to the other is drawn as its content is wide.
+
+// The colors run on CSS variables the server sets on the root: the accent,
+// the theme's background (paper) and text (ink), and the background of the
+// block (surface) when the owner chose one. Without one the surface is the
+// paper with a touch of the accent.
+.wpdefcs-testimonials {
+	--wpdefcs-testimonials-paper: #fff;
+	--wpdefcs-testimonials-ink: currentcolor;
+	--wpdefcs-testimonials-accent: currentcolor;
+	--wpdefcs-testimonials-surface: color-mix(in srgb, var(--wpdefcs-testimonials-accent) 7%, var(--wpdefcs-testimonials-paper));
+	--wpdefcs-testimonials-muted: color-mix(in srgb, var(--wpdefcs-testimonials-ink) 68%, var(--wpdefcs-testimonials-surface));
+	--wpdefcs-testimonials-line: color-mix(in srgb, var(--wpdefcs-testimonials-ink) 14%, transparent);
+	--wpdefcs-testimonials-gap: clamp(1rem, 2cqi, 1.5rem);
+	--wpdefcs-testimonials-card-radius: 1.25rem;
+	--wpdefcs-rating-color: var(--wpdefcs-testimonials-stars-color, #f5a623);
+
+	box-sizing: border-box;
+	container-type: inline-size;
+	color: var(--wpdefcs-testimonials-ink);
+}
+
+// The block never grows past its parent, except when it is full or wide.
+.wpdefcs-testimonials:where(:not(.alignfull, .alignwide)) {
+	max-width: 100%;
+}
+
+// The panel: the background of the block, with a soft light of the accent
+// from the top corner where the photo is.
+.wpdefcs-testimonials__panel {
+	box-sizing: border-box;
+	overflow: clip;
+	background:
+		radial-gradient(ellipse 60% 70% at 85% 0%, color-mix(in srgb, var(--wpdefcs-testimonials-accent) 16%, transparent), transparent 100%),
+		var(--wpdefcs-testimonials-surface);
+}
+
+@include backdrop("wpdefcs-testimonials", "wpdefcs-testimonials__panel", var(--wpdefcs-testimonials-surface));
+
+// A block with a width of its own: as wide as that at most, centered, with
+// corners where it does not touch the edge of its room.
+.wpdefcs-testimonials--block-capped > .wpdefcs-testimonials__panel {
+	max-inline-size: min(100%, var(--wpdefcs-testimonials-block-width));
+	margin-inline: auto;
+	border-radius: max(clamp(0px, calc((100cqi - var(--wpdefcs-testimonials-block-width)) * 999), var(--wpdefcs-testimonials-block-radius, 1.5rem)), min(var(--wpdefcs-testimonials-block-radius, 1.5rem), max(0px, calc((100vw - 100cqi - 1.5rem) * 4))));
+}
+
+// The full width with the corners its owner chose, for a block with room at
+// its sides.
+.wpdefcs-testimonials--block-rounded,
+.wpdefcs-testimonials--block-rounded > .wpdefcs-testimonials__panel {
+	border-radius: var(--wpdefcs-testimonials-block-radius);
+}
+
+// The content, as wide as the owner says, centered in the panel. It is a
+// container: what is inside, and what changes on a narrow screen, follow it.
+.wpdefcs-testimonials__shell {
+	box-sizing: border-box;
+	container-type: inline-size;
+	container-name: wpdefcs-testimonials-shell;
+	width: 100%;
+	margin-inline: auto;
+	// The room at the sides of the content, which is outside its width: the
+	// content is as wide as the owner says, and starts where the content of the
+	// other blocks of the page does.
+	--wpdefcs-testimonials-side: clamp(1.25rem, 4cqi, 2.5rem);
+
+	padding: clamp(2.5rem, 6cqi, 4.5rem) var(--wpdefcs-testimonials-side);
+}
+
+.wpdefcs-testimonials--content-capped .wpdefcs-testimonials__shell {
+	max-inline-size: calc(var(--wpdefcs-testimonials-content-width) + 2 * var(--wpdefcs-testimonials-side));
+}
+
+// The top: the heading and, on a wide block, the photo beside it.
+.wpdefcs-testimonials__top {
+	display: grid;
+	gap: clamp(1.5rem, 4cqi, 3rem);
+	align-items: center;
+	margin-block-end: clamp(1.75rem, 3.6cqi, 2.75rem);
+}
+
+.wpdefcs-testimonials__media {
+	display: flex;
+	justify-content: center;
+	min-width: 0;
+}
+
+.wpdefcs-testimonials .wpdefcs-testimonials__photo {
+	display: block;
+	width: auto;
+	max-width: min(100%, 22rem);
+	height: auto;
+	max-height: 18rem;
+	object-fit: contain;
+	border-radius: 1.25rem;
+}
+
+// The heading: a column, each element where its alignment says.
+.wpdefcs-testimonials__header {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	min-width: 0;
+}
+
+.wpdefcs-testimonials__header > * {
+	margin-block: 0;
+}
+
+.wpdefcs-testimonials .wpdefcs-testimonials__label {
+	display: inline-flex;
+	gap: 0.5rem;
+	align-items: center;
+	max-width: 100%;
+	padding: 0.45em 1.1em;
+	color: var(--wpdefcs-testimonials-label-color, color-mix(in srgb, var(--wpdefcs-testimonials-accent) 70%, var(--wpdefcs-testimonials-ink)));
+	font-size: var(--wpdefcs-testimonials-label-size, 0.85rem);
+	font-weight: 600;
+	line-height: 1.3;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	background: var(--wpdefcs-testimonials-label-bg, color-mix(in srgb, var(--wpdefcs-testimonials-accent) 14%, var(--wpdefcs-testimonials-surface)));
+	border: 1px solid color-mix(in srgb, var(--wpdefcs-testimonials-accent) 20%, transparent);
+	border-radius: var(--wpdefcs-testimonials-label-radius, 999px);
+}
+
+.wpdefcs-testimonials__label-icon {
+	flex: none;
+	font-size: 1.25em;
+}
+
+.wpdefcs-testimonials .wpdefcs-testimonials__title {
+	align-self: stretch;
+	margin-block-start: 1rem;
+	color: var(--wpdefcs-testimonials-title-color, var(--wpdefcs-testimonials-ink));
+	font-size: var(--wpdefcs-testimonials-title-size, clamp(1.9rem, 4.4cqi, 3.25rem));
+	font-weight: 700;
+	line-height: 1.12;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+	overflow-wrap: break-word;
+}
+
+// The words of the title that stand out, in the accent.
+.wpdefcs-testimonials .wpdefcs-testimonials__highlight {
+	color: var(--wpdefcs-testimonials-highlight-color, color-mix(in srgb, var(--wpdefcs-testimonials-accent) 82%, var(--wpdefcs-testimonials-ink)));
+	font-style: italic;
+}
+
+.wpdefcs-testimonials .wpdefcs-testimonials__description {
+	max-width: min(100%, 46rem);
+	margin-block-start: 0.85rem;
+	color: var(--wpdefcs-testimonials-description-color, var(--wpdefcs-testimonials-muted));
+	font-size: var(--wpdefcs-testimonials-description-size, clamp(1rem, 1.6cqi, 1.2rem));
+	line-height: 1.6;
+}
+
+// The average rating: the score in large type, a thin line, the stars and a
+// short text.
+.wpdefcs-testimonials__summary {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+	align-items: center;
+	max-width: 100%;
+	margin-block-start: 1.25rem;
+	color: var(--wpdefcs-testimonials-summary-color, var(--wpdefcs-testimonials-muted));
+	font-size: var(--wpdefcs-testimonials-summary-size, clamp(1rem, 1.5cqi, 1.15rem));
+	line-height: 1.3;
+}
+
+.wpdefcs-testimonials__score {
+	padding-inline-end: 1rem;
+	color: var(--wpdefcs-testimonials-score-color, var(--wpdefcs-testimonials-ink));
+	font-size: var(--wpdefcs-testimonials-score-size, clamp(2rem, 3.6cqi, 2.75rem));
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: -0.02em;
+	border-inline-end: 1px solid var(--wpdefcs-testimonials-line);
+}
+
+@include rating("wpdefcs-testimonials", "mask");
+
+.wpdefcs-testimonials .wpdefcs-testimonials__summary .wpdefcs-testimonials__rating {
+	font-size: 1.35em;
+}
+
+// The alignment of each element of the heading.
+.wpdefcs-testimonials--label-center .wpdefcs-testimonials__label {
+	align-self: center;
+}
+
+.wpdefcs-testimonials--label-end .wpdefcs-testimonials__label {
+	align-self: flex-end;
+}
+
+.wpdefcs-testimonials--title-center .wpdefcs-testimonials__title {
+	text-align: center;
+}
+
+.wpdefcs-testimonials--title-end .wpdefcs-testimonials__title {
+	text-align: end;
+}
+
+.wpdefcs-testimonials--description-center .wpdefcs-testimonials__description {
+	align-self: center;
+	text-align: center;
+}
+
+.wpdefcs-testimonials--description-end .wpdefcs-testimonials__description {
+	align-self: flex-end;
+	text-align: end;
+}
+
+.wpdefcs-testimonials--summary-center .wpdefcs-testimonials__summary {
+	align-self: center;
+	justify-content: center;
+}
+
+.wpdefcs-testimonials--summary-end .wpdefcs-testimonials__summary {
+	align-self: flex-end;
+	justify-content: flex-end;
+}
+
+// The row of cards. It scrolls sideways and stops at each card, which is all
+// a visitor without the script needs; the scrollbar shows until the script
+// turns the arrows and the dots on.
+// How many cards are in view follows the width of the content, so it is set
+// here, inside the shell, and not on the root.
+.wpdefcs-testimonials__carousel {
+	--wpdefcs-testimonials-visible: var(--wpdefcs-testimonials-visible-mobile, 1);
+
+	min-width: 0;
+}
+
+.wpdefcs-testimonials .wpdefcs-testimonials__track {
+	display: flex;
+	gap: var(--wpdefcs-testimonials-gap);
+	margin: 0;
+	// Room for the shadow of the cards, which the scrolling box would cut.
+	margin-inline: -0.75rem;
+	padding: 0.5rem 0.75rem 1.5rem;
+	overflow-x: auto;
+	list-style: none;
+	scroll-padding-inline: 0.75rem;
+	scroll-snap-type: x mandatory;
+	overscroll-behavior-x: contain;
+	scrollbar-width: thin;
+}
+
+.wpdefcs-testimonials__carousel.is-enhanced .wpdefcs-testimonials__track {
+	scrollbar-width: none;
+}
+
+.wpdefcs-testimonials__carousel.is-enhanced .wpdefcs-testimonials__track::-webkit-scrollbar {
+	display: none;
+}
+
+.wpdefcs-testimonials__track:focus-visible {
+	outline: 2px solid var(--wpdefcs-testimonials-accent);
+	outline-offset: 2px;
+	border-radius: var(--wpdefcs-testimonials-card-radius);
+}
+
+// A card: as wide as its share of the row, by how many are in view.
+.wpdefcs-testimonials .wpdefcs-testimonials__card {
+	box-sizing: border-box;
+	flex: 0 0 calc((100% - (var(--wpdefcs-testimonials-visible) - 1) * var(--wpdefcs-testimonials-gap)) / var(--wpdefcs-testimonials-visible));
+	min-width: 0;
+	margin: 0;
+	padding: clamp(1.25rem, 2.4cqi, 1.75rem);
+	background: var(--wpdefcs-testimonials-card-bg, var(--wpdefcs-testimonials-paper));
+	border: 1px solid color-mix(in srgb, var(--wpdefcs-testimonials-ink) 6%, transparent);
+	border-radius: var(--wpdefcs-testimonials-card-radius);
+	box-shadow: 0 0.5rem 1.5rem -0.5rem color-mix(in srgb, var(--wpdefcs-testimonials-ink) 18%, transparent);
+	scroll-snap-align: start;
+}
+
+.wpdefcs-testimonials__figure {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	height: 100%;
+	margin: 0;
+}
+
+// Who said it: the photo and, beside it, the name, the check and the stars.
+.wpdefcs-testimonials__person {
+	display: flex;
+	gap: 0.9rem;
+	align-items: center;
+	min-width: 0;
+}
+
+.wpdefcs-testimonials .wpdefcs-testimonials__avatar {
+	flex: none;
+	width: 3.75rem;
+	height: 3.75rem;
+	object-fit: cover;
+	border-radius: 50%;
+}
+
+// Without a photo, the first letter of the name.
+.wpdefcs-testimonials__avatar--letter {
+	display: grid;
+	place-items: center;
+	color: color-mix(in srgb, var(--wpdefcs-testimonials-accent) 80%, var(--wpdefcs-testimonials-ink));
+	font-size: 1.5rem;
+	font-weight: 700;
+	line-height: 1;
+	background: color-mix(in srgb, var(--wpdefcs-testimonials-accent) 14%, var(--wpdefcs-testimonials-paper));
+}
+
+.wpdefcs-testimonials__who {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	align-items: flex-start;
+	min-width: 0;
+}
+
+.wpdefcs-testimonials__name {
+	max-width: 100%;
+	color: var(--wpdefcs-testimonials-name-color, var(--wpdefcs-testimonials-ink));
+	font-size: var(--wpdefcs-testimonials-name-size, 1.1rem);
+	font-weight: 700;
+	line-height: 1.25;
+	overflow-wrap: break-word;
+}
+
+.wpdefcs-testimonials__verified {
+	display: inline-flex;
+	gap: 0.35rem;
+	align-items: center;
+	color: var(--wpdefcs-testimonials-verified-color, var(--wpdefcs-testimonials-muted));
+	font-size: 0.9rem;
+	line-height: 1.3;
+}
+
+.wpdefcs-testimonials__verified-icon {
+	flex: none;
+	color: var(--wpdefcs-testimonials-verified-icon-color, var(--wpdefcs-testimonials-accent));
+	font-size: 1.15em;
+}
+
+.wpdefcs-testimonials .wpdefcs-testimonials__card .wpdefcs-testimonials__rating {
+	font-size: 1.05rem;
+}
+
+// What was said, after a quotation mark in the accent.
+.wpdefcs-testimonials .wpdefcs-testimonials__quote {
+	position: relative;
+	flex: 1;
+	margin: 0;
+	padding: 0;
+	padding-inline-start: 2.25rem;
+	color: var(--wpdefcs-testimonials-quote-color, color-mix(in srgb, var(--wpdefcs-testimonials-ink) 88%, var(--wpdefcs-testimonials-paper)));
+	font-size: var(--wpdefcs-testimonials-quote-size, 1rem);
+	font-style: normal;
+	line-height: 1.6;
+	border: 0;
+	background: none;
+}
+
+.wpdefcs-testimonials .wpdefcs-testimonials__quote::before {
+	content: "\201C";
+	position: absolute;
+	inset-block-start: -0.05em;
+	inset-inline-start: 0;
+	color: var(--wpdefcs-testimonials-quote-mark-color, color-mix(in srgb, var(--wpdefcs-testimonials-accent) 45%, var(--wpdefcs-testimonials-paper)));
+	font-family: Georgia, "Times New Roman", serif;
+	font-size: 3.25em;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.wpdefcs-testimonials .wpdefcs-testimonials__quote p {
+	margin: 0;
+	overflow-wrap: break-word;
+}
+
+// The alignment of what is in a card.
+.wpdefcs-testimonials--card-center .wpdefcs-testimonials__person {
+	flex-direction: column;
+	text-align: center;
+}
+
+.wpdefcs-testimonials--card-center .wpdefcs-testimonials__who {
+	align-items: center;
+}
+
+.wpdefcs-testimonials--card-center .wpdefcs-testimonials__quote {
+	padding-block-start: 2rem;
+	padding-inline-start: 0;
+	text-align: center;
+}
+
+.wpdefcs-testimonials--card-center .wpdefcs-testimonials__quote::before {
+	inset-inline: 0;
+}
+
+.wpdefcs-testimonials--card-end .wpdefcs-testimonials__person {
+	flex-direction: row-reverse;
+	text-align: end;
+}
+
+.wpdefcs-testimonials--card-end .wpdefcs-testimonials__who {
+	align-items: flex-end;
+}
+
+.wpdefcs-testimonials--card-end .wpdefcs-testimonials__quote {
+	padding-inline: 0 2.25rem;
+	text-align: end;
+}
+
+.wpdefcs-testimonials--card-end .wpdefcs-testimonials__quote::before {
+	inset-inline: auto 0;
+}
+
+// The arrows and the dots, under the row. The script of the visitor shows them
+// when there are more cards than fit.
+.wpdefcs-testimonials__controls {
+	display: flex;
+	gap: 1rem;
+	align-items: center;
+	justify-content: center;
+	margin-block-start: 0.25rem;
+}
+
+.wpdefcs-testimonials__controls[hidden] {
+	display: none;
+}
+
+.wpdefcs-testimonials .wpdefcs-testimonials__arrow {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 2.75rem;
+	height: 2.75rem;
+	padding: 0;
+	color: var(--wpdefcs-testimonials-arrow-color, color-mix(in srgb, var(--wpdefcs-testimonials-accent) 82%, var(--wpdefcs-testimonials-ink)));
+	font-size: 1.25rem;
+	background: var(--wpdefcs-testimonials-arrow-bg, var(--wpdefcs-testimonials-paper));
+	border: 1px solid var(--wpdefcs-testimonials-line);
+	border-radius: var(--wpdefcs-testimonials-arrow-radius, 50%);
+	box-shadow: 0 0.25rem 0.75rem -0.25rem color-mix(in srgb, var(--wpdefcs-testimonials-ink) 20%, transparent);
+	cursor: pointer;
+	transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.wpdefcs-testimonials .wpdefcs-testimonials__arrow:hover:not([aria-disabled="true"]) {
+	transform: translateY(-1px);
+}
+
+// An arrow at the end of the row is faded.
+.wpdefcs-testimonials .wpdefcs-testimonials__arrow[aria-disabled="true"] {
+	opacity: 0.4;
+	cursor: default;
+}
+
+.wpdefcs-testimonials .wpdefcs-testimonials__arrow:focus-visible,
+.wpdefcs-testimonials .wpdefcs-testimonials__dot:focus-visible {
+	outline: 2px solid var(--wpdefcs-testimonials-accent);
+	outline-offset: 2px;
+}
+
+// In right-to-left text the arrows point the other way.
+[dir="rtl"] .wpdefcs-testimonials__arrow svg {
+	transform: scaleX(-1);
+}
+
+.wpdefcs-testimonials__dots {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	align-items: center;
+	justify-content: center;
+}
+
+// A dot is small, inside a target of 24 px. The theme's own look for a
+// button is taken off.
+.wpdefcs-testimonials .wpdefcs-testimonials__dot {
+	position: relative;
+	display: block;
+	flex: none;
+	width: 1.5rem;
+	min-width: 0;
+	height: 1.5rem;
+	min-height: 0;
+	padding: 0;
+	color: var(--wpdefcs-testimonials-arrow-color, color-mix(in srgb, var(--wpdefcs-testimonials-accent) 82%, var(--wpdefcs-testimonials-ink)));
+	background: none;
+	border: 0;
+	border-radius: 50%;
+	box-shadow: none;
+	cursor: pointer;
+}
+
+.wpdefcs-testimonials .wpdefcs-testimonials__dot::before {
+	content: "";
+	position: absolute;
+	inset: 0.5rem;
+	background: currentcolor;
+	border-radius: 50%;
+	opacity: 0.3;
+	transition: opacity 0.15s ease, inset 0.15s ease;
+}
+
+.wpdefcs-testimonials .wpdefcs-testimonials__dot.is-current::before {
+	inset: 0.4rem;
+	opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.wpdefcs-testimonials .wpdefcs-testimonials__arrow,
+	.wpdefcs-testimonials .wpdefcs-testimonials__dot::before {
+		transition: none;
+	}
+}
+
+// The strip of facts: a bar under the cards, each fact an icon beside a title
+// and a line, with a thin line between them on a wide block.
+.wpdefcs-testimonials .wpdefcs-testimonials__strip {
+	display: grid;
+	gap: 1.25rem;
+	margin: 0;
+	margin-block-start: clamp(1.25rem, 2.6cqi, 2rem);
+	padding: clamp(1.1rem, 2.2cqi, 1.6rem) clamp(1.25rem, 3cqi, 2.5rem);
+	font-size: var(--wpdefcs-testimonials-strip-size, 1rem);
+	list-style: none;
+	background: var(--wpdefcs-testimonials-strip-bg, color-mix(in srgb, var(--wpdefcs-testimonials-paper) 72%, transparent));
+	border: 1px solid color-mix(in srgb, var(--wpdefcs-testimonials-ink) 6%, transparent);
+	border-radius: var(--wpdefcs-testimonials-strip-radius, 1.5rem);
+}
+
+.wpdefcs-testimonials .wpdefcs-testimonials__fact {
+	display: flex;
+	gap: 1rem;
+	align-items: center;
+	min-width: 0;
+	margin: 0;
+}
+
+.wpdefcs-testimonials__fact-icon {
+	flex: none;
+	color: var(--wpdefcs-testimonials-strip-icon-color, color-mix(in srgb, var(--wpdefcs-testimonials-accent) 82%, var(--wpdefcs-testimonials-ink)));
+	font-size: 2.25em;
+	stroke-width: 1.6;
+}
+
+.wpdefcs-testimonials__fact-text {
+	display: flex;
+	flex-direction: column;
+	gap: 0.15rem;
+	min-width: 0;
+	line-height: 1.3;
+}
+
+.wpdefcs-testimonials__fact-title {
+	color: var(--wpdefcs-testimonials-strip-title-color, var(--wpdefcs-testimonials-ink));
+	font-size: 1.1em;
+	font-weight: 700;
+	overflow-wrap: break-word;
+}
+
+.wpdefcs-testimonials__fact-line {
+	color: var(--wpdefcs-testimonials-strip-text-color, var(--wpdefcs-testimonials-muted));
+	font-size: 0.95em;
+	overflow-wrap: break-word;
+}
+
+// From the width of a tablet: more cards in view, the photo beside the
+// heading and the facts side by side.
+@container wpdefcs-testimonials-shell (min-width: 640px) {
+
+	.wpdefcs-testimonials__carousel {
+		--wpdefcs-testimonials-visible: var(--wpdefcs-testimonials-visible-tablet, 2);
+	}
+
+	.wpdefcs-testimonials__top--has-photo {
+		grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+	}
+
+	.wpdefcs-testimonials .wpdefcs-testimonials__strip {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@container wpdefcs-testimonials-shell (min-width: 1024px) {
+
+	.wpdefcs-testimonials__carousel {
+		--wpdefcs-testimonials-visible: var(--wpdefcs-testimonials-visible-desktop, 3);
+	}
+}
+
+// The facts in one row, from the width where three of them fit.
+@container wpdefcs-testimonials-shell (min-width: 880px) {
+
+	.wpdefcs-testimonials .wpdefcs-testimonials__strip {
+		grid-auto-columns: minmax(0, 1fr);
+		grid-auto-flow: column;
+		grid-template-columns: none;
+		gap: 0;
+	}
+
+	.wpdefcs-testimonials .wpdefcs-testimonials__fact {
+		justify-content: center;
+		padding-inline: 1.5rem;
+	}
+
+	.wpdefcs-testimonials .wpdefcs-testimonials__fact + .wpdefcs-testimonials__fact {
+		border-inline-start: 1px solid var(--wpdefcs-testimonials-line);
+	}
+}
+
+// With forced colors the cards and the bar keep an edge.
+@media (forced-colors: active) {
+
+	.wpdefcs-testimonials .wpdefcs-testimonials__card,
+	.wpdefcs-testimonials .wpdefcs-testimonials__strip {
+		border-color: CanvasText;
+	}
+}

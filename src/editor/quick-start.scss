@@ -1,0 +1,229 @@
+// Quick start. Uses the editor's own look: admin theme color, light borders,
+// the same type sizes as the inspector.
+.wpdefcs-quick-start {
+	--wpdefcs-accent: var(--wp-admin-theme-color, #3858e9);
+
+	// WordPress makes the fieldset a wrapping flex row with a gap of 16 px. As a
+	// column that wraps, it measured the layout gallery's height for one column
+	// of cards and kept it once the grid took its real width, leaving a large
+	// white space below the cards. A grid of one column is as wide as the
+	// fieldset and sizes each row from that width, and keeps WordPress's gap
+	// (a plain block would drop it).
+	.components-placeholder__fieldset {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		container-type: inline-size;
+	}
+}
+
+// Steps: 1 Products, 2 Layout.
+.wpdefcs-quick-start__steps {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 0.75rem;
+	align-items: center;
+	margin: 0 0 1.25rem;
+	padding: 0;
+	font-size: 13px;
+	list-style: none;
+}
+
+.wpdefcs-quick-start__step {
+	display: flex;
+	gap: 0.5rem;
+	align-items: center;
+	margin: 0;
+	color: #757575;
+
+	// Line between steps.
+	& + &::before {
+		content: "";
+		width: 2rem;
+		height: 1px;
+		background: #ddd;
+	}
+
+	&.is-current {
+		color: #1e1e1e;
+		font-weight: 600;
+	}
+}
+
+.wpdefcs-quick-start__step-number {
+	display: grid;
+	place-items: center;
+	width: 24px;
+	height: 24px;
+	font-size: 12px;
+	font-weight: 600;
+	border: 1px solid #ccc;
+	border-radius: 50%;
+
+	svg {
+		fill: currentcolor;
+	}
+
+	.is-current & {
+		color: #fff;
+		background: var(--wpdefcs-accent);
+		border-color: var(--wpdefcs-accent);
+	}
+
+	.is-done & {
+		color: var(--wpdefcs-accent);
+		background: color-mix(in srgb, var(--wpdefcs-accent) 10%, #fff);
+		border-color: var(--wpdefcs-accent);
+	}
+}
+
+.wpdefcs-quick-start__question {
+	margin: 0 0 0.75rem;
+	color: #1e1e1e;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+// Source cards: one, two or three per row, following the block's width.
+// Fixed column counts: a percentage-based track makes the rows far too tall.
+.wpdefcs-quick-start__sources {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0.75rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+
+	li {
+		margin: 0;
+	}
+}
+
+@container (min-width: 480px) {
+
+	.wpdefcs-quick-start__sources {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@container (min-width: 620px) {
+
+	.wpdefcs-quick-start__sources {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+.wpdefcs-quick-start__source.components-button {
+	display: flex;
+	gap: 0.75rem;
+	align-items: stretch;
+	justify-content: flex-start;
+	width: 100%;
+	height: 100%;
+	padding: 1rem;
+	color: #1e1e1e;
+	text-align: start;
+	background: #fff;
+	border: 1px solid #e0e0e0;
+	border-radius: 8px;
+	transition:
+		border-color 120ms ease,
+		box-shadow 120ms ease;
+
+	&:hover {
+		border-color: var(--wpdefcs-accent);
+		box-shadow: 0 2px 8px rgb(0 0 0 / 6%);
+	}
+
+	&:focus-visible {
+		border-color: var(--wpdefcs-accent);
+		box-shadow: 0 0 0 1px var(--wpdefcs-accent);
+		outline: 2px solid transparent;
+	}
+}
+
+.wpdefcs-quick-start__source-icon {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 40px;
+	height: 40px;
+	color: var(--wpdefcs-accent);
+	background: color-mix(in srgb, var(--wpdefcs-accent) 10%, #fff);
+	border-radius: 50%;
+
+	svg {
+		fill: currentcolor;
+	}
+}
+
+// Label, description and count; the count sits at the bottom so the
+// counts line up across a row.
+.wpdefcs-quick-start__source-body {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 0.25rem;
+	align-items: flex-start;
+	min-width: 0;
+}
+
+.wpdefcs-quick-start__source-label {
+	display: block;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.wpdefcs-quick-start__source-description {
+	display: block;
+	margin-block-end: 0.5rem;
+	color: #757575;
+	font-size: 12px;
+	line-height: 1.4;
+	white-space: normal;
+}
+
+.wpdefcs-quick-start__source-count {
+	margin-block-start: auto;
+	padding: 0.15rem 0.5rem;
+	color: #1e1e1e;
+	font-size: 12px;
+	font-weight: 500;
+	background: #f0f0f0;
+	border-radius: 999px;
+}
+
+// A source with nothing to show yet: still selectable, but flagged.
+.wpdefcs-quick-start__source.is-empty {
+
+	.wpdefcs-quick-start__source-icon {
+		color: #757575;
+		background: #f0f0f0;
+	}
+
+	.wpdefcs-quick-start__source-count {
+		color: #8a4d00;
+		background: #fcf0e1;
+	}
+}
+
+// A source that needs a selection: products, categories or tags.
+.wpdefcs-quick-start__selection {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	max-width: 36rem;
+}
+
+.wpdefcs-quick-start__selection-header {
+	display: flex;
+	gap: 0.75rem;
+	align-items: center;
+}
+
+.wpdefcs-quick-start__footer {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
+	align-items: center;
+	margin-block-start: 1.25rem;
+}

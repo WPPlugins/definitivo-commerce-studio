@@ -1,0 +1,213 @@
+// The choices of the merchant over the cards and the weight of the block
+// (HERO-002, E8b): the block styles of the list of cards (glass, solid,
+// outline, plain) and of one card (filled), the level of the shadows and the
+// row at the end. A style is a class of the block (is-style-*); no layout
+// writes one. "Default" has no class and leaves the layout's look. The rules
+// weigh (0,7,0) and more, above the ones of the layouts (their sheets come
+// later, and the heaviest tie at 5).
+$list: ".wpdefcs-product-hero.wpdefcs-product-hero--blocks.wpdefcs-product-hero--blocks .wpdefcs-product-hero__inner .wpdefcs-hero-features";
+
+#{$list}:is(.is-style-glass, .is-style-solid, .is-style-outline) .wpdefcs-hero-feature {
+	padding: 0.875rem 1rem;
+	border: 1px solid var(--wpdefcs-hero-glass-line, var(--wpdefcs-hero-card-line, var(--wpdefcs-hero-line)));
+	border-radius: 1rem;
+	background-color: var(--wpdefcs-hero-card-glass, var(--wpdefcs-hero-surface));
+	box-shadow: var(--wpdefcs-hero-shadow, 0 1px 2px rgb(0 0 0 / 6%), 0 8px 24px -8px rgb(0 0 0 / 12%));
+	-webkit-backdrop-filter: blur(8px);
+	backdrop-filter: blur(8px);
+}
+
+// Solid: the color (or the paper) whole, with a line of its own; glass: the
+// color through, which the surface already is.
+#{$list}.is-style-solid .wpdefcs-hero-feature {
+	border-color: var(--wpdefcs-hero-card-line, var(--wpdefcs-hero-line));
+	background-color: var(--wpdefcs-hero-card-solid, var(--wpdefcs-hero-paper));
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+#{$list}.is-style-outline .wpdefcs-hero-feature {
+	border-color: var(--wpdefcs-hero-line-strong);
+	background: none;
+	box-shadow: none;
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+#{$list}.is-style-plain .wpdefcs-hero-feature {
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+// 12 between the items one above the other, 24 side by side.
+#{$list}.is-style-plain {
+	gap: 0.75rem 1.5rem;
+}
+
+#{$list}.is-style-plain .wpdefcs-hero-feature__icon {
+	width: 1.25rem;
+	height: 1.25rem;
+}
+
+// The color of the cards (the server sends it as --card-solid, whole): the
+// glass ones take it through, at 72%, with a thin line of the ink at 6%. Two
+// classes, to win over the surface the base gives the root (one class).
+.wpdefcs-product-hero.wpdefcs-product-hero--cards-color {
+	--wpdefcs-hero-surface: color-mix(in srgb, var(--wpdefcs-hero-card-solid) 72%, transparent);
+	--wpdefcs-hero-glass-line: color-mix(in srgb, var(--wpdefcs-hero-ink) 6%, transparent);
+}
+
+// The row at the end: a list that asked for it comes after everything else,
+// over the whole width. It is a row of its own: a thread of line above it, 24
+// of room, and the items "plain" in columns of the same width with a divider
+// of 32 between them, five at most in a row wide, three medium and two narrow,
+// one under 400 as a list with 12 between. A style chosen for the list gives
+// cards in the same columns, 16 apart.
+// The class of the grid is there twice for the weight the rules always had (the
+// sheets of the layouts are tuned against it).
+$row: ".wpdefcs-product-hero--blocks .wpdefcs-product-hero__inner.wpdefcs-product-hero__inner > .wpdefcs-product-hero__end-row";
+
+.wpdefcs-product-hero__end-row {
+	grid-column: 1 / -1;
+	order: 9;
+	flex: 0 0 100%;
+	width: 100%;
+	min-width: 0;
+	margin-block-start: var(--wpdefcs-hero-stack, 1rem);
+}
+
+#{$row} {
+	padding-block-start: 1.5rem;
+	border-block-start: 1px solid var(--wpdefcs-hero-line);
+}
+
+#{$row} > .wpdefcs-hero-features {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0.75rem;
+	max-width: none;
+	margin: 0;
+}
+
+#{$row} > .wpdefcs-hero-features + .wpdefcs-hero-features {
+	margin-block-start: 0.75rem;
+}
+
+#{$row} > .wpdefcs-hero-features:not([class*="is-style-"]) .wpdefcs-hero-feature {
+	position: relative;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+#{$row} > .wpdefcs-hero-features[class*="is-style-"]:not(.is-style-plain) {
+	gap: 1rem;
+}
+
+// A list in one column: the icon of 20 beside the text, 12 from it.
+@container (max-width: 399px) {
+
+	#{$row} > .wpdefcs-hero-features .wpdefcs-hero-feature {
+		gap: 0.75rem;
+	}
+
+	#{$row} > .wpdefcs-hero-features .wpdefcs-hero-feature__icon {
+		width: 1.25rem;
+		height: 1.25rem;
+	}
+}
+
+@container (min-width: 400px) {
+
+	#{$row} > .wpdefcs-hero-features {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@container (min-width: 600px) {
+
+	#{$row} > .wpdefcs-hero-features {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	#{$row} > .wpdefcs-hero-features:not([class*="is-style-"]) {
+		gap: 0.75rem 0;
+	}
+
+	#{$row} > .wpdefcs-hero-features:not([class*="is-style-"]) .wpdefcs-hero-feature {
+		padding-inline: 1.25rem;
+	}
+
+	#{$row} > .wpdefcs-hero-features:not([class*="is-style-"]) .wpdefcs-hero-feature:not(:nth-child(3n + 1))::before {
+		content: "";
+		position: absolute;
+		inset-block: 50% auto;
+		inset-inline-start: 0;
+		width: 1px;
+		height: 2rem;
+		background-color: var(--wpdefcs-hero-line);
+		transform: translateY(-50%);
+	}
+}
+
+@container (min-width: 880px) {
+
+	#{$row} > .wpdefcs-hero-features {
+		grid-auto-flow: column;
+		grid-template-columns: none;
+		grid-auto-columns: minmax(0, 1fr);
+	}
+
+	#{$row} > .wpdefcs-hero-features:not([class*="is-style-"]) .wpdefcs-hero-feature:not(:first-child)::before {
+		content: "";
+		position: absolute;
+		inset-block: 50% auto;
+		inset-inline-start: 0;
+		width: 1px;
+		height: 2rem;
+		background-color: var(--wpdefcs-hero-line);
+		transform: translateY(-50%);
+	}
+}
+
+// The weight of the block: the padding and the space between the groups follow
+// one factor (0.75, 1, 1.25); the padding inside the cards does not.
+.wpdefcs-product-hero--spacing-compact {
+	--wpdefcs-hero-space: 0.75;
+}
+
+.wpdefcs-product-hero--spacing-roomy {
+	--wpdefcs-hero-space: 1.25;
+}
+
+// The strength of the tone: how much of the accent shows in the gradient of the
+// background (the medium one is the base).
+.wpdefcs-product-hero--tint-soft {
+	--wpdefcs-hero-tone-to: var(--wpdefcs-hero-tint-1);
+}
+
+.wpdefcs-product-hero--tint-strong {
+	--wpdefcs-hero-tone-from: var(--wpdefcs-hero-tint-1);
+}
+
+// One card filled with the color of the button: any card of any layout. It
+// comes last in the file: it weighs as much as the rules of the row and wins
+// by order.
+#{$list} .wpdefcs-hero-feature.is-style-filled {
+	border-color: transparent;
+	background-color: var(--wpdefcs-hero-button-bg);
+	color: var(--wpdefcs-hero-on-button);
+}
+
+#{$list} .wpdefcs-hero-feature.is-style-filled :is(.wpdefcs-hero-feature__icon, .wpdefcs-hero-feature__line, .wpdefcs-hero-feature__title) {
+	color: inherit;
+}

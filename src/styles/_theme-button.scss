@@ -1,0 +1,129 @@
+// Buttons with the core Button block's markup (ThemeButton.php): a wrapper
+// "<root>__action" around a link "<root>__button".
+// Values chosen in a block's button options arrive as --wpdefcs-button-*
+// variables, with a "has-…" class on the block root. An item of the block
+// (such as the Product Grid's featured product) can set its own on itself:
+// the same variables, with "has-…" classes on the item, so it only
+// overrides what it sets. These win over the theme's and the style's values.
+
+// Selectors for a button value: set on the block, and set on an item.
+@function -value-selector($block, $item, $suffix, $state: "", $skip: "") {
+	$link: "#{$block}__action#{$skip} > .wp-block-button__link#{$state}";
+	$selector: "#{$block}#{$block}--has-#{$suffix} #{$link}";
+
+	@if $item {
+		$selector: "#{$selector}, #{$block} .#{$item}--has-#{$suffix} #{$block}__action > .wp-block-button__link#{$state}";
+	}
+
+	@return $selector;
+}
+
+// $root: the block's root class, without the dot.
+// $item: class of an element that can set its own button values, or null.
+@mixin theme-button($root, $item: null) {
+	$block: ".#{$root}";
+	$action: "#{$block}__action";
+	$button: "#{$block}__button";
+	$hover: ":is(:hover, :focus-visible)";
+
+	// The block's colors skip an item with a button style of its own.
+	$skip-own: "";
+
+	@if $item {
+		$skip-own: ":not(.#{$item}--own-button *)";
+	}
+
+	// Keeps a wide theme button inside a narrow container.
+	#{$action} {
+		max-width: 100%;
+	}
+
+	// Width: "full" for the block, or set apart for an item.
+	$full: "#{$block}--button-full #{$action}, #{$block}--button-full #{$button}";
+
+	@if $item {
+		$full: "#{$full}, #{$block} .#{$item}--button-full #{$action}, #{$block} .#{$item}--button-full #{$button}";
+	}
+
+	#{$full} {
+		width: 100%;
+	}
+
+	@if $item {
+		#{$block} .#{$item}--button-auto #{$action},
+		#{$block} .#{$item}--button-auto #{$button} {
+			width: auto;
+		}
+	}
+
+	// "Link" button style: the call to action reads as a secondary text
+	// link, smaller than the theme's buttons. Colors and text size chosen in
+	// the panel still apply (the rules below come later).
+	#{$block} #{$action}--link #{$button},
+	#{$block} #{$action}--link #{$button}:hover,
+	#{$block} #{$action}--link #{$button}:focus {
+		color: inherit;
+		font-size: 0.875em;
+		font-weight: 600;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	#{-value-selector($block, $item, button-color, "", $skip-own)} {
+		color: var(--wpdefcs-button-color);
+	}
+
+	#{-value-selector($block, $item, button-bg, "", $skip-own)} {
+		background-color: var(--wpdefcs-button-bg);
+		border-color: var(--wpdefcs-button-border, var(--wpdefcs-button-bg));
+	}
+
+	#{-value-selector($block, $item, button-border, "", $skip-own)} {
+		border-color: var(--wpdefcs-button-border);
+	}
+
+	// Without a hover background, hovering darkens the chosen one.
+	#{-value-selector($block, $item, button-bg, $hover, $skip-own)} {
+		--wpdefcs-button-bg-hover: var(--wpdefcs-button-hover-bg, color-mix(in srgb, var(--wpdefcs-button-bg) 85%, #000));
+
+		background-color: var(--wpdefcs-button-bg-hover);
+		border-color: var(--wpdefcs-button-border, var(--wpdefcs-button-bg-hover));
+	}
+
+	#{-value-selector($block, $item, button-hover-bg, $hover, $skip-own)} {
+		background-color: var(--wpdefcs-button-hover-bg);
+		border-color: var(--wpdefcs-button-border, var(--wpdefcs-button-hover-bg));
+	}
+
+	#{-value-selector($block, $item, button-hover-color, $hover, $skip-own)} {
+		color: var(--wpdefcs-button-hover-color);
+	}
+
+	#{-value-selector($block, $item, button-radius)} {
+		border-radius: var(--wpdefcs-button-radius);
+	}
+
+	#{-value-selector($block, $item, button-font-size)} {
+		font-size: var(--wpdefcs-button-font-size);
+	}
+
+	#{-value-selector($block, $item, button-padding-y)} {
+		padding-block: var(--wpdefcs-button-padding-y);
+	}
+
+	#{-value-selector($block, $item, button-padding-x)} {
+		padding-inline: var(--wpdefcs-button-padding-x);
+	}
+
+	// A text link has no box: this comes last so the block's button
+	// background, border, radius or padding never reach an item set as a
+	// link.
+	#{$block} #{$action}#{$action}--link > #{$button}.wp-block-button__link,
+	#{$block} #{$action}#{$action}--link > #{$button}.wp-block-button__link#{$hover} {
+		padding: 0;
+		background: none;
+		border: 0;
+		border-radius: 0;
+		box-shadow: none;
+	}
+}

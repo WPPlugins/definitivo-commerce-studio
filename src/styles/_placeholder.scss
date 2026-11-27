@@ -1,0 +1,23 @@
+// The drawing that stands for a photo a block has yet to get (Placeholder on
+// the server): a soft surface made of the color of the text around it, with a
+// picture in its middle, so it sits in a light block and in a dark one. The
+// block gives it the place and the shape of the photo.
+// $root: the block's root class, without the dot.
+@mixin placeholder($root) {
+
+	.#{$root} .wpdefcs-placeholder {
+		display: grid;
+		place-items: center;
+		box-sizing: border-box;
+		min-width: 0;
+		overflow: hidden;
+		color: color-mix(in srgb, currentcolor 42%, transparent);
+		background: linear-gradient(135deg, color-mix(in srgb, currentcolor 20%, transparent), color-mix(in srgb, currentcolor 9%, transparent));
+	}
+
+	.#{$root} .wpdefcs-placeholder > svg {
+		display: block;
+		width: clamp(2.25rem, 16%, 4.5rem);
+		height: auto;
+	}
+}

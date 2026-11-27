@@ -1,0 +1,47 @@
+// Header like the inspector's own controls: uppercase label with the current
+// value below it, and the actions on the right.
+.wpdefcs-length-control__header {
+	display: flex;
+	gap: 4px;
+	align-items: flex-start;
+	margin-block-end: 4px;
+}
+
+.wpdefcs-length-control__titles {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.wpdefcs-length-control__label {
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 1.4;
+	text-transform: uppercase;
+}
+
+.wpdefcs-length-control__current {
+	overflow: hidden;
+	color: #757575;
+	font-size: 12px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.wpdefcs-length-control__custom {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+}
+
+.wpdefcs-length-control__range {
+	flex: 1;
+	min-width: 0;
+}
+
+.wpdefcs-length-control__unit {
+	flex: none;
+	width: 72px;
+}

@@ -1,0 +1,51 @@
+// The background image of a block (Backdrop on the server): a photo that
+// fills the box that has the background of the block, under a color of the
+// owner's choice that keeps what is over it readable.
+// $root: the block's root class, without the dot.
+// $box: the class of the box the photo fills, which is the first thing inside
+// it. It may be the root itself.
+// $color: the color over the photo until the owner chooses one, which is the
+// background of the block.
+@mixin backdrop($root, $box, $color) {
+
+	// The box is a layer of its own, so the photo goes over its background
+	// and under everything else it holds.
+	@if $box == $root {
+
+		.#{$root}--has-backdrop {
+			position: relative;
+			isolation: isolate;
+		}
+	} @else {
+
+		.#{$root}--has-backdrop .#{$box} {
+			position: relative;
+			isolation: isolate;
+		}
+	}
+
+	.#{$root}__backdrop {
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		overflow: hidden;
+		border-radius: inherit;
+		pointer-events: none;
+	}
+
+	.#{$root} .#{$root}__backdrop-image {
+		display: block;
+		width: 100%;
+		max-width: none;
+		height: 100%;
+		object-fit: cover;
+		border-radius: 0;
+	}
+
+	.#{$root}__backdrop::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: color-mix(in srgb, var(--wpdefcs-backdrop-overlay, #{$color}) var(--wpdefcs-backdrop-alpha, 0%), transparent);
+	}
+}

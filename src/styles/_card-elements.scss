@@ -1,0 +1,66 @@
+@use "sass:list";
+
+// What the product cards of the Grid and of the Scrolling share: where the
+// content sits, where each element sits when it has an alignment of its own,
+// and the typography the block sets for the texts. The values come validated
+// from the server (CardElements).
+@mixin card-elements($root, $with-typography: true) {
+
+	.#{$root}--align-end .#{$root}__content {
+		align-items: flex-end;
+		text-align: end;
+	}
+
+	// An element with an alignment of its own leaves the one of the content.
+	$aligned: (
+		"title": "__title",
+		"description": "__description",
+		"rating": "__rating",
+		"price": "__price",
+		"button": "__action",
+	);
+	$sides: (
+		"start": (flex-start, start),
+		"center": (center, center),
+		"end": (flex-end, end),
+	);
+
+	@each $element, $class in $aligned {
+
+		@each $side, $values in $sides {
+
+			.#{$root}.#{$root}--align-#{$element}-#{$side} .#{$root}#{$class} {
+				align-self: list.nth($values, 1);
+				justify-content: list.nth($values, 1);
+				text-align: list.nth($values, 2);
+			}
+		}
+	}
+
+	// Typography of the card's texts. Only what the block sets reaches the
+	// text (each rule needs its class), so a text with nothing set keeps the
+	// look of the layout and the theme.
+	$typography: ("title", "description", "price");
+
+	@if $with-typography {
+
+		@each $element in $typography {
+
+			.#{$root}--has-#{$element}-weight .#{$root}__#{$element} {
+				font-weight: var(--wpdefcs-#{$element}-weight);
+			}
+
+			.#{$root}--has-#{$element}-line-height .#{$root}__#{$element} {
+				line-height: var(--wpdefcs-#{$element}-line-height);
+			}
+
+			.#{$root}--has-#{$element}-transform .#{$root}__#{$element} {
+				text-transform: var(--wpdefcs-#{$element}-transform);
+			}
+
+			.#{$root}--has-#{$element}-letter-spacing .#{$root}__#{$element} {
+				letter-spacing: var(--wpdefcs-#{$element}-letter-spacing);
+			}
+		}
+	}
+}

@@ -1,0 +1,5 @@
+// The sheet of the quick buy dialog of the Hero (HERO-002, E10). A page loads
+// it only when a button of the Hero opens the dialog (Sheets::use_quick_buy),
+// so the CSS of the block does not grow for a Hero that has none.
+@use "../../styles/quick-buy" as *;
+@include quick-buy("wpdefcs-product-hero");

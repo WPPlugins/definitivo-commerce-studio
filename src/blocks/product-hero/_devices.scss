@@ -1,0 +1,45 @@
+// The values of each device (HERO-002, E6): the height and the focal point can
+// be set for the tablet and for the phone. A device with nothing set (the
+// stored value is empty) has the value of the larger one, so the rules of the
+// tablet reach the phone too, and the phone's come after them. They follow the
+// width of the window (@media); the composition of a layout follows the width
+// of the block. A Hero of the F1 has none of these classes and is drawn as it
+// was.
+// The classes weigh more than the rule of a layout for the same thing (five
+// classes, the layouts' four), because the sheet of a layout comes after this
+// one.
+$root: ":is(.wpdefcs-product-hero, .wpdefcs-product-hero__inner)";
+
+@mixin device-heights($device, $full) {
+	$c: ".wpdefcs-product-hero--height-#{$device}";
+
+	#{$root}#{$c}-content#{$c}-content#{$c}-content#{$c}-content {
+		min-height: var(--wpdefcs-hero-min, 0);
+	}
+
+	#{$root}#{$c}-large#{$c}-large#{$c}-large#{$c}-large {
+		min-height: 70vh;
+		min-height: 70svh;
+	}
+
+	#{$root}#{$c}-full#{$c}-full#{$c}-full#{$c}-full {
+		min-height: #{$full}vh;
+		min-height: #{$full}svh;
+	}
+}
+
+// The tablet, and with it the phone while it has nothing of its own.
+@media (max-width: 781px) {
+
+	@include device-heights("tablet", 100);
+}
+
+@media (max-width: 599px) {
+
+	@include device-heights("mobile", 85);
+
+	// The focal point of the phone: the stylesheet of the image reads the point.
+	.wpdefcs-product-hero--has-focal-mobile {
+		--wpdefcs-hero-focal: var(--wpdefcs-hero-focal-mobile);
+	}
+}

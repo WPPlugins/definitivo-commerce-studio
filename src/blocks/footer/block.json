@@ -1,0 +1,300 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wpdefcs/footer",
+	"version": "1.0.1",
+	"title": "Page Footer",
+	"category": "definitivo-commerce-studio",
+	"icon": "align-full-width",
+	"description": "The end of a landing page: the brand, columns of links, the ways to reach the store, short facts and a last line with the rights, the ways to pay and the social networks. For a page whose template has no footer.",
+	"keywords": [
+		"footer",
+		"links",
+		"contact",
+		"newsletter",
+		"social",
+		"landing"
+	],
+	"textdomain": "definitivo-commerce-studio",
+	"attributes": {
+		"align": {
+			"type": "string",
+			"default": "full",
+			"wpdefcsGroup": "content"
+		},
+		"blockWidth": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"blockRadius": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"small",
+				"medium",
+				"large"
+			],
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"contentWidth": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"brand": {
+			"type": "object",
+			"default": {
+				"text": "",
+				"icon": "",
+				"imageId": 0,
+				"imageAlt": "",
+				"url": ""
+			},
+			"wpdefcsGroup": "content"
+		},
+		"description": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"newsletter": {
+			"type": "object",
+			"default": {
+				"show": true,
+				"icon": "mail",
+				"title": "",
+				"text": "",
+				"placeholder": "",
+				"button": "",
+				"action": "",
+				"field": "email",
+				"method": "post"
+			},
+			"wpdefcsGroup": "content"
+		},
+		"columns": {
+			"type": "array",
+			"default": [],
+			"wpdefcsGroup": "content"
+		},
+		"contact": {
+			"type": "object",
+			"default": {
+				"show": true,
+				"title": "",
+				"items": []
+			},
+			"wpdefcsGroup": "content"
+		},
+		"strip": {
+			"type": "object",
+			"default": {
+				"show": true,
+				"items": []
+			},
+			"wpdefcsGroup": "content"
+		},
+		"copyright": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"payments": {
+			"type": "object",
+			"default": {
+				"show": true,
+				"label": "",
+				"methods": [],
+				"imageId": 0,
+				"imageAlt": ""
+			},
+			"wpdefcsGroup": "content"
+		},
+		"seal": {
+			"type": "object",
+			"default": {
+				"show": true,
+				"icon": "lock",
+				"title": "",
+				"text": ""
+			},
+			"wpdefcsGroup": "content"
+		},
+		"social": {
+			"type": "array",
+			"default": [],
+			"wpdefcsGroup": "content"
+		},
+		"backgroundImageId": {
+			"type": "integer",
+			"default": 0,
+			"wpdefcsGroup": "content"
+		},
+		"backgroundFocalX": {
+			"type": "number",
+			"default": 0.5,
+			"wpdefcsGroup": "content"
+		},
+		"backgroundFocalY": {
+			"type": "number",
+			"default": 0.5,
+			"wpdefcsGroup": "content"
+		},
+		"showDividers": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "layout"
+		},
+		"backgroundOverlayStrength": {
+			"type": "integer",
+			"default": 0,
+			"wpdefcsGroup": "layout"
+		},
+		"brandSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"logoHeight": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"headingSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"textSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"stripSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"bottomSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"stripRadius": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"buttonRadius": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"accentColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"surfaceColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"inkColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"brandColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"brandIconColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"headingColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"bodyColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"linkColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"linkHoverColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"iconColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"buttonTextColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"buttonBackgroundColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"stripBackgroundColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"bottomColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"backgroundOverlayColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"colorScheme": {
+			"type": "string",
+			"enum": [
+				"light",
+				"dark"
+			],
+			"default": "light",
+			"wpdefcsGroup": "color"
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true,
+			"padding": false,
+			"__experimentalDefaultControls": {
+				"margin": false
+			}
+		}
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

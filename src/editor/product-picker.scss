@@ -1,0 +1,28 @@
+// Hand-picked products.
+.wpdefcs-product-picker__list {
+	margin: 0.75rem 0 0;
+	padding: 0;
+	list-style: none;
+	border: 1px solid #ddd;
+	border-radius: 2px;
+}
+
+.wpdefcs-product-picker__item {
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+	margin: 0;
+	padding: 0.25rem 0.25rem 0.25rem 0.5rem;
+
+	& + & {
+		border-block-start: 1px solid #f0f0f0;
+	}
+}
+
+.wpdefcs-product-picker__name {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}

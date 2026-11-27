@@ -1,0 +1,369 @@
+@use "../../styles/backdrop" as *;
+
+// The Grid Gallery block: a heading over the photos of a product in a grid,
+// each with a caption under it.
+
+// Three boxes, one inside the other, as in the other blocks:
+// - the root is the room the block has (full by its alignment);
+// - the panel is the block as it is seen: the full width, or as wide as the
+//   owner says, centered. The background fills it;
+// - the shell is how wide the content is, centered in the panel.
+
+// The colors run on CSS variables the server sets on the root: the accent,
+// the theme's background (paper) and text (ink), and the background of the
+// block (surface) when the owner chose one. Without one the surface is the
+// paper with a touch of the accent.
+.wpdefcs-gallery-grid {
+	--wpdefcs-gallery-grid-paper: #fff;
+	--wpdefcs-gallery-grid-ink: currentcolor;
+	--wpdefcs-gallery-grid-accent: currentcolor;
+	--wpdefcs-gallery-grid-surface: color-mix(in srgb, var(--wpdefcs-gallery-grid-accent) 7%, var(--wpdefcs-gallery-grid-paper));
+	--wpdefcs-gallery-grid-muted: color-mix(in srgb, var(--wpdefcs-gallery-grid-ink) 68%, var(--wpdefcs-gallery-grid-surface));
+	// The accent as a text over the background of the block: a step toward the
+	// text, so a light accent is still read.
+	--wpdefcs-gallery-grid-accent-text: color-mix(in srgb, var(--wpdefcs-gallery-grid-accent) 82%, var(--wpdefcs-gallery-grid-ink));
+	--wpdefcs-gallery-grid-line: color-mix(in srgb, var(--wpdefcs-gallery-grid-ink) 9%, transparent);
+	--wpdefcs-gallery-grid-gap: clamp(1rem, 2cqi, 1.5rem);
+	--wpdefcs-gallery-grid-ratio: 3 / 2;
+	--wpdefcs-gallery-grid-radius: var(--wpdefcs-gallery-grid-card-radius, 1rem);
+	// A card: the paper. What is behind a photo, seen while it loads and
+	// beside a photo shown whole, is a step from it.
+	--wpdefcs-gallery-grid-card: var(--wpdefcs-gallery-grid-card-bg, var(--wpdefcs-gallery-grid-paper));
+	--wpdefcs-gallery-grid-frame: var(--wpdefcs-gallery-grid-photo-bg, color-mix(in srgb, var(--wpdefcs-gallery-grid-ink) 6%, var(--wpdefcs-gallery-grid-card)));
+
+	box-sizing: border-box;
+	container-type: inline-size;
+	color: var(--wpdefcs-gallery-grid-ink);
+}
+
+// The block never grows past its parent, except when it is full or wide.
+.wpdefcs-gallery-grid:where(:not(.alignfull, .alignwide)) {
+	max-width: 100%;
+}
+
+.wpdefcs-gallery-grid--ratio-4-3 {
+	--wpdefcs-gallery-grid-ratio: 4 / 3;
+}
+
+.wpdefcs-gallery-grid--ratio-1-1 {
+	--wpdefcs-gallery-grid-ratio: 1 / 1;
+}
+
+.wpdefcs-gallery-grid--ratio-16-9 {
+	--wpdefcs-gallery-grid-ratio: 16 / 9;
+}
+
+// The panel: the background of the block, with a soft light of the accent
+// from the top.
+.wpdefcs-gallery-grid__panel {
+	box-sizing: border-box;
+	overflow: clip;
+	background:
+		radial-gradient(ellipse 70% 55% at 50% 0%, color-mix(in srgb, var(--wpdefcs-gallery-grid-accent) 14%, transparent), transparent 100%),
+		var(--wpdefcs-gallery-grid-surface);
+}
+
+@include backdrop("wpdefcs-gallery-grid", "wpdefcs-gallery-grid__panel", var(--wpdefcs-gallery-grid-surface));
+
+// A block with a width of its own: as wide as that at most, centered, with
+// corners where it does not touch the edge of its room.
+.wpdefcs-gallery-grid--block-capped > .wpdefcs-gallery-grid__panel {
+	max-inline-size: min(100%, var(--wpdefcs-gallery-grid-block-width));
+	margin-inline: auto;
+	border-radius: max(clamp(0px, calc((100cqi - var(--wpdefcs-gallery-grid-block-width)) * 999), var(--wpdefcs-gallery-grid-block-radius, 1.5rem)), min(var(--wpdefcs-gallery-grid-block-radius, 1.5rem), max(0px, calc((100vw - 100cqi - 1.5rem) * 4))));
+}
+
+// The full width with the corners its owner chose, for a block with room at
+// its sides.
+.wpdefcs-gallery-grid--block-rounded,
+.wpdefcs-gallery-grid--block-rounded > .wpdefcs-gallery-grid__panel {
+	border-radius: var(--wpdefcs-gallery-grid-block-radius);
+}
+
+// The content, as wide as the owner says, centered in the panel. It is a
+// container: what is inside, and what changes on a narrow screen, follow it.
+.wpdefcs-gallery-grid__shell {
+	// The room at the sides of the content, which is outside its width: the
+	// content is as wide as the owner says, and starts where the content of the
+	// other blocks of the page does.
+	--wpdefcs-gallery-grid-side: clamp(1.25rem, 4cqi, 2.5rem);
+
+	box-sizing: border-box;
+	container-type: inline-size;
+	container-name: wpdefcs-gallery-grid-shell;
+	width: 100%;
+	margin-inline: auto;
+	padding: clamp(2.5rem, 6cqi, 4.5rem) var(--wpdefcs-gallery-grid-side);
+}
+
+.wpdefcs-gallery-grid--content-capped .wpdefcs-gallery-grid__shell {
+	max-inline-size: calc(var(--wpdefcs-gallery-grid-content-width) + 2 * var(--wpdefcs-gallery-grid-side));
+}
+
+// The heading: a column, each element where its alignment says.
+.wpdefcs-gallery-grid__header {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	min-width: 0;
+	margin-block-end: clamp(1.5rem, 3.2cqi, 2.5rem);
+}
+
+.wpdefcs-gallery-grid__header > * {
+	margin-block: 0;
+}
+
+.wpdefcs-gallery-grid .wpdefcs-gallery-grid__label {
+	display: inline-flex;
+	gap: 0.5rem;
+	align-items: center;
+	max-width: 100%;
+	padding: 0.45em 1.1em;
+	color: var(--wpdefcs-gallery-grid-label-color, color-mix(in srgb, var(--wpdefcs-gallery-grid-accent) 70%, var(--wpdefcs-gallery-grid-ink)));
+	font-size: var(--wpdefcs-gallery-grid-label-size, 0.85rem);
+	font-weight: 600;
+	line-height: 1.3;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	background: var(--wpdefcs-gallery-grid-label-bg, color-mix(in srgb, var(--wpdefcs-gallery-grid-accent) 14%, var(--wpdefcs-gallery-grid-surface)));
+	border-radius: var(--wpdefcs-gallery-grid-label-radius, 999px);
+}
+
+.wpdefcs-gallery-grid__label-icon {
+	flex: none;
+	font-size: 1.25em;
+}
+
+.wpdefcs-gallery-grid .wpdefcs-gallery-grid__title {
+	align-self: stretch;
+	margin-block-start: 1rem;
+	color: var(--wpdefcs-gallery-grid-title-color, var(--wpdefcs-gallery-grid-ink));
+	font-size: var(--wpdefcs-gallery-grid-title-size, clamp(1.9rem, 4.2cqi, 3.25rem));
+	font-weight: 700;
+	line-height: 1.12;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+	overflow-wrap: break-word;
+}
+
+// The words of the title that take the accent.
+.wpdefcs-gallery-grid__highlight {
+	color: var(--wpdefcs-gallery-grid-highlight-color, var(--wpdefcs-gallery-grid-accent-text));
+}
+
+.wpdefcs-gallery-grid .wpdefcs-gallery-grid__description {
+	max-width: min(100%, 46rem);
+	margin-block-start: 0.85rem;
+	color: var(--wpdefcs-gallery-grid-description-color, var(--wpdefcs-gallery-grid-muted));
+	font-size: var(--wpdefcs-gallery-grid-description-size, clamp(1rem, 1.6cqi, 1.2rem));
+	line-height: 1.6;
+}
+
+// The alignment of each element of the heading.
+.wpdefcs-gallery-grid--label-center .wpdefcs-gallery-grid__label {
+	align-self: center;
+}
+
+.wpdefcs-gallery-grid--label-end .wpdefcs-gallery-grid__label {
+	align-self: flex-end;
+}
+
+.wpdefcs-gallery-grid--title-center .wpdefcs-gallery-grid__title {
+	text-align: center;
+}
+
+.wpdefcs-gallery-grid--title-end .wpdefcs-gallery-grid__title {
+	text-align: end;
+}
+
+.wpdefcs-gallery-grid--description-center .wpdefcs-gallery-grid__description {
+	align-self: center;
+	text-align: center;
+}
+
+.wpdefcs-gallery-grid--description-end .wpdefcs-gallery-grid__description {
+	align-self: flex-end;
+	text-align: end;
+}
+
+// The photos: one column on a narrow block, more as it widens.
+.wpdefcs-gallery-grid .wpdefcs-gallery-grid__grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--wpdefcs-gallery-grid-gap);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wpdefcs-gallery-grid .wpdefcs-gallery-grid__item {
+	display: flex;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+}
+
+// A card: the photo and, under it, its caption.
+.wpdefcs-gallery-grid .wpdefcs-gallery-grid__card {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-width: 0;
+	margin: 0;
+	overflow: hidden;
+	background: var(--wpdefcs-gallery-grid-card);
+	border: 1px solid var(--wpdefcs-gallery-grid-line);
+	border-radius: var(--wpdefcs-gallery-grid-radius);
+	box-shadow: 0 0.5rem 1.5rem color-mix(in srgb, var(--wpdefcs-gallery-grid-ink) 6%, transparent);
+}
+
+// The frame of the photo has the shape the block says, whatever the shape of
+// the photo: the photo fills it, or is shown whole inside it.
+.wpdefcs-gallery-grid__media {
+	position: relative;
+	flex: none;
+	aspect-ratio: var(--wpdefcs-gallery-grid-ratio);
+	overflow: hidden;
+	background: var(--wpdefcs-gallery-grid-frame);
+}
+
+.wpdefcs-gallery-grid .wpdefcs-gallery-grid__photo {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	object-fit: cover;
+	border-radius: 0;
+}
+
+.wpdefcs-gallery-grid--fit-contain .wpdefcs-gallery-grid__photo {
+	object-fit: contain;
+}
+
+// The caption: an icon beside a title and a line.
+.wpdefcs-gallery-grid .wpdefcs-gallery-grid__caption {
+	display: flex;
+	flex: 1;
+	gap: 0.9rem;
+	align-items: center;
+	margin: 0;
+	padding: 0.9rem 1.1rem;
+	color: inherit;
+	font-size: 1rem;
+	text-align: start;
+}
+
+.wpdefcs-gallery-grid--caption-center .wpdefcs-gallery-grid__caption {
+	justify-content: center;
+	text-align: center;
+}
+
+.wpdefcs-gallery-grid--caption-end .wpdefcs-gallery-grid__caption {
+	justify-content: flex-end;
+	text-align: end;
+}
+
+.wpdefcs-gallery-grid__caption-icon {
+	flex: none;
+	color: var(--wpdefcs-gallery-grid-caption-icon-color, var(--wpdefcs-gallery-grid-accent-text));
+	font-size: 1.6em;
+}
+
+.wpdefcs-gallery-grid__caption-text {
+	display: flex;
+	flex-direction: column;
+	gap: 0.1rem;
+	min-width: 0;
+	line-height: 1.35;
+}
+
+.wpdefcs-gallery-grid__caption-title {
+	color: var(--wpdefcs-gallery-grid-caption-title-color, var(--wpdefcs-gallery-grid-ink));
+	font-size: var(--wpdefcs-gallery-grid-caption-title-size, 1em);
+	font-weight: 700;
+	overflow-wrap: break-word;
+}
+
+.wpdefcs-gallery-grid__caption-line {
+	color: var(--wpdefcs-gallery-grid-caption-text-color, var(--wpdefcs-gallery-grid-muted));
+	font-size: var(--wpdefcs-gallery-grid-caption-text-size, 0.9em);
+	overflow-wrap: break-word;
+}
+
+// From the width of a tablet: two columns.
+@container wpdefcs-gallery-grid-shell (min-width: 640px) {
+
+	.wpdefcs-gallery-grid--arrangement-grid .wpdefcs-gallery-grid__grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+// A wide block: the columns the block says.
+@container wpdefcs-gallery-grid-shell (min-width: 1024px) {
+
+	.wpdefcs-gallery-grid--arrangement-grid.wpdefcs-gallery-grid--columns-3 .wpdefcs-gallery-grid__grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.wpdefcs-gallery-grid--arrangement-grid.wpdefcs-gallery-grid--columns-4 .wpdefcs-gallery-grid__grid {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+}
+
+// The mosaic: the photos alone, of different sizes, on a mesh of units that
+// are wider than tall. The server says the place of each photo (big, wide,
+// tall, small or full), in bands that are full rectangles of the mesh, so it
+// has no hole. The mesh is two units wide on a narrow block and four from the
+// width of a tablet, and the same places fill both.
+.wpdefcs-gallery-grid--arrangement-mosaic .wpdefcs-gallery-grid__grid {
+	--wpdefcs-gallery-grid-mesh: 2;
+	// One unit: the width of the grid (the shell without its sides), less the
+	// spaces between the units, shared by the units.
+	--wpdefcs-gallery-grid-unit: calc((100cqi - 2 * var(--wpdefcs-gallery-grid-side) - (var(--wpdefcs-gallery-grid-mesh) - 1) * var(--wpdefcs-gallery-grid-gap)) / var(--wpdefcs-gallery-grid-mesh));
+
+	grid-template-columns: repeat(var(--wpdefcs-gallery-grid-mesh), minmax(0, 1fr));
+	grid-auto-rows: calc(var(--wpdefcs-gallery-grid-unit) * 0.72);
+	grid-auto-flow: dense;
+}
+
+@container wpdefcs-gallery-grid-shell (min-width: 640px) {
+
+	.wpdefcs-gallery-grid--arrangement-mosaic .wpdefcs-gallery-grid__grid {
+		--wpdefcs-gallery-grid-mesh: 4;
+	}
+}
+
+.wpdefcs-gallery-grid .wpdefcs-gallery-grid__item--big {
+	grid-row: span 2;
+	grid-column: span 2;
+}
+
+.wpdefcs-gallery-grid .wpdefcs-gallery-grid__item--wide {
+	grid-column: span 2;
+}
+
+.wpdefcs-gallery-grid .wpdefcs-gallery-grid__item--tall {
+	grid-row: span 2;
+}
+
+.wpdefcs-gallery-grid .wpdefcs-gallery-grid__item--full {
+	grid-row: span 2;
+	grid-column: 1 / -1;
+}
+
+// In the mosaic the photo fills its place, whatever the shape of the place.
+.wpdefcs-gallery-grid--arrangement-mosaic .wpdefcs-gallery-grid__media {
+	flex: 1;
+	aspect-ratio: auto;
+	min-height: 0;
+}
+
+// With forced colors the cards keep an edge.
+@media (forced-colors: active) {
+
+	.wpdefcs-gallery-grid .wpdefcs-gallery-grid__card {
+		border-color: CanvasText;
+	}
+}

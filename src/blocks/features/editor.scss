@@ -1,0 +1,178 @@
+// Preview: links are not followed inside the editor.
+.wpdefcs-features-editor a {
+	pointer-events: none;
+}
+
+// What the server says in the place of a block with nothing to show.
+.wpdefcs-features__notice {
+	padding: 1rem 1.25rem;
+	color: #1e1e1e;
+	font-size: 13px;
+	line-height: 1.5;
+	background: #f6f7f7;
+	border-left: 4px solid #757575;
+}
+
+.wpdefcs-features__notice p {
+	margin: 0;
+}
+
+// The sidebar: the fields of an element, one under the other.
+.wpdefcs-features-fields {
+	display: grid;
+	gap: 1rem;
+}
+
+.wpdefcs-features-fields > * {
+	margin: 0;
+}
+
+.wpdefcs-features-card-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	justify-content: flex-end;
+	padding-block-start: 0.5rem;
+	border-block-start: 1px solid #e0e0e0;
+}
+
+// The block with nothing written: a drawing of the layout, in soft shapes,
+// with the place of the heading and of the cards, and one line that says
+// where the content is written.
+.wpdefcs-features-empty {
+	--wpdefcs-features-empty-shape: #cfd8e6;
+	--wpdefcs-features-empty-strong: #9fb0c9;
+
+	position: relative;
+	display: grid;
+	gap: 1.5rem;
+	box-sizing: border-box;
+	container-type: inline-size;
+	padding: clamp(1.5rem, 4cqi, 3rem);
+	padding-block-end: 5.5rem;
+	color: #1e1e1e;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	background: linear-gradient(180deg, #f4f6fb 0%, #e9eef7 100%);
+	border: 1px dashed #b8c4d8;
+	border-radius: 1.5rem;
+}
+
+.wpdefcs-features-empty span {
+	display: block;
+}
+
+.wpdefcs-features-empty__header {
+	display: grid;
+	gap: 0.8rem;
+	justify-items: center;
+}
+
+.wpdefcs-features-empty__label {
+	width: 9rem;
+	height: 1.6rem;
+	background: #dfe6f2;
+	border: 1px solid var(--wpdefcs-features-empty-shape);
+	border-radius: 999px;
+}
+
+.wpdefcs-features-empty__title {
+	width: min(70%, 26rem);
+	height: 2rem;
+	background: var(--wpdefcs-features-empty-strong);
+	border-radius: 0.5rem;
+}
+
+.wpdefcs-features-empty__text {
+	width: min(86%, 34rem);
+	height: 0.6rem;
+	background: var(--wpdefcs-features-empty-shape);
+	border-radius: 999px;
+}
+
+.wpdefcs-features-empty__cards {
+	display: grid;
+	grid-template-rows: repeat(2, minmax(8.5rem, auto));
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.9rem;
+}
+
+.wpdefcs-features-empty .wpdefcs-features-empty__card {
+	display: flex;
+	flex-direction: column;
+	gap: 0.55rem;
+	justify-content: center;
+	box-sizing: border-box;
+	padding: 1.25rem;
+	background: #fff;
+	border-radius: 1rem;
+	box-shadow: 0 0.4rem 1.2rem rgb(30 50 90 / 7%);
+}
+
+.wpdefcs-features-empty .wpdefcs-features-empty__card--large {
+	grid-row: 1 / span 2;
+	justify-content: flex-end;
+	background: #b9c8e1;
+}
+
+.wpdefcs-features-empty__card--large span {
+	background: #f4f6fb;
+}
+
+.wpdefcs-features-empty__dot {
+	width: 1.75rem;
+	height: 1.75rem;
+	background: var(--wpdefcs-features-empty-strong);
+	border-radius: 0.5rem;
+}
+
+.wpdefcs-features-empty__bar {
+	width: 62%;
+	height: 1.2rem;
+	background: var(--wpdefcs-features-empty-strong);
+	border-radius: 0.4rem;
+}
+
+.wpdefcs-features-empty__line {
+	width: 80%;
+	height: 0.5rem;
+	background: var(--wpdefcs-features-empty-shape);
+	border-radius: 999px;
+}
+
+.wpdefcs-features-empty__line--short {
+	width: 50%;
+}
+
+// Where the content is written: the only thing here that is read out.
+.wpdefcs-features-empty .wpdefcs-features-empty__hint {
+	position: absolute;
+	inset-block-end: 1rem;
+	inset-inline: 1rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.6rem;
+	align-items: baseline;
+	margin: 0;
+	padding: 0.7rem 1rem;
+	color: #1e1e1e;
+	font-size: 13px;
+	line-height: 1.5;
+	background: rgb(255 255 255 / 92%);
+	border: 1px solid #dbe2ee;
+	border-radius: 0.75rem;
+	box-shadow: 0 0.25rem 1rem rgb(30 50 90 / 8%);
+}
+
+// A narrow canvas: one card under the other, as on a phone.
+@container (max-width: 560px) {
+
+	.wpdefcs-features-empty__cards {
+		grid-template-rows: none;
+		grid-template-columns: minmax(0, 1fr);
+		grid-auto-rows: minmax(7.5rem, auto);
+	}
+
+	.wpdefcs-features-empty .wpdefcs-features-empty__card--large {
+		grid-row: auto;
+	}
+}

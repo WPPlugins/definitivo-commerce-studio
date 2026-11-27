@@ -1,0 +1,568 @@
+@use "../../styles/backdrop" as *;
+@use "../../styles/placeholder" as *;
+
+// The Product Hotspots block: a heading over a photo of the product with
+// numbered points on it, the names of the points and the panel of the open
+// one.
+
+// Three boxes, one inside the other, as in the other blocks:
+// - the root is the room the block has (full by its alignment);
+// - the panel is the block as it is seen: the full width, or as wide as the
+//   owner says, centered. The background fills it;
+// - the shell is how wide the content is, centered in the panel.
+
+// The colors run on CSS variables the server sets on the root: the accent and
+// the text over it, the theme's background (paper) and text (ink), and the
+// background of the block (surface) when the owner chose one. Without one the
+// surface is the paper with a touch of the accent.
+.wpdefcs-hotspots {
+	--wpdefcs-hotspots-paper: #fff;
+	--wpdefcs-hotspots-ink: currentcolor;
+	--wpdefcs-hotspots-accent: currentcolor;
+	--wpdefcs-hotspots-on-accent: #fff;
+	--wpdefcs-hotspots-surface: color-mix(in srgb, var(--wpdefcs-hotspots-accent) 7%, var(--wpdefcs-hotspots-paper));
+	--wpdefcs-hotspots-muted: color-mix(in srgb, var(--wpdefcs-hotspots-ink) 68%, var(--wpdefcs-hotspots-surface));
+	// The accent as a text over the background of the block: a step toward the
+	// text, so a light accent is still read.
+	--wpdefcs-hotspots-accent-text: color-mix(in srgb, var(--wpdefcs-hotspots-accent) 82%, var(--wpdefcs-hotspots-ink));
+	--wpdefcs-hotspots-line: color-mix(in srgb, var(--wpdefcs-hotspots-ink) 12%, transparent);
+	// A box of the block (the panel of a point, its name): the paper, a little
+	// clear, with a thin edge.
+	--wpdefcs-hotspots-box: color-mix(in srgb, var(--wpdefcs-hotspots-paper) 78%, transparent);
+	--wpdefcs-hotspots-gap: clamp(0.75rem, 1.6cqi, 1.25rem);
+	// A point of the photo: its color and how large it is.
+	--wpdefcs-hotspots-spot: var(--wpdefcs-hotspots-marker-bg, var(--wpdefcs-hotspots-accent));
+	--wpdefcs-hotspots-spot-size: var(--wpdefcs-hotspots-marker-size, 2.75rem);
+
+	box-sizing: border-box;
+	container-type: inline-size;
+	color: var(--wpdefcs-hotspots-ink);
+}
+
+// The block never grows past its parent, except when it is full or wide.
+.wpdefcs-hotspots:where(:not(.alignfull, .alignwide)) {
+	max-width: 100%;
+}
+
+// The panel: the background of the block, with a soft light of the accent
+// from the top.
+.wpdefcs-hotspots__panel {
+	box-sizing: border-box;
+	overflow: clip;
+	background:
+		radial-gradient(ellipse 70% 55% at 50% 0%, color-mix(in srgb, var(--wpdefcs-hotspots-accent) 14%, transparent), transparent 100%),
+		var(--wpdefcs-hotspots-surface);
+}
+
+@include backdrop("wpdefcs-hotspots", "wpdefcs-hotspots__panel", var(--wpdefcs-hotspots-surface));
+
+// A block with a width of its own: as wide as that at most, centered, with
+// corners where it does not touch the edge of its room.
+.wpdefcs-hotspots--block-capped > .wpdefcs-hotspots__panel {
+	max-inline-size: min(100%, var(--wpdefcs-hotspots-block-width));
+	margin-inline: auto;
+	border-radius: max(clamp(0px, calc((100cqi - var(--wpdefcs-hotspots-block-width)) * 999), var(--wpdefcs-hotspots-block-radius, 1.5rem)), min(var(--wpdefcs-hotspots-block-radius, 1.5rem), max(0px, calc((100vw - 100cqi - 1.5rem) * 4))));
+}
+
+// The full width with the corners its owner chose, for a block with room at
+// its sides.
+.wpdefcs-hotspots--block-rounded,
+.wpdefcs-hotspots--block-rounded > .wpdefcs-hotspots__panel {
+	border-radius: var(--wpdefcs-hotspots-block-radius);
+}
+
+// The content, as wide as the owner says, centered in the panel. It is a
+// container: what is inside, and what changes on a narrow screen, follow it.
+.wpdefcs-hotspots__shell {
+	// The room at the sides of the content, which is outside its width: the
+	// content is as wide as the owner says, and starts where the content of the
+	// other blocks of the page does.
+	--wpdefcs-hotspots-side: clamp(1.25rem, 4cqi, 2.5rem);
+
+	box-sizing: border-box;
+	container-type: inline-size;
+	container-name: wpdefcs-hotspots-shell;
+	width: 100%;
+	margin-inline: auto;
+	padding: clamp(2.5rem, 6cqi, 4.5rem) var(--wpdefcs-hotspots-side);
+}
+
+.wpdefcs-hotspots--content-capped .wpdefcs-hotspots__shell {
+	max-inline-size: calc(var(--wpdefcs-hotspots-content-width) + 2 * var(--wpdefcs-hotspots-side));
+}
+
+// The heading: a column, each element where its alignment says.
+.wpdefcs-hotspots__header {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	min-width: 0;
+	margin-block-end: clamp(1.5rem, 3.2cqi, 2.5rem);
+}
+
+.wpdefcs-hotspots__header > * {
+	margin-block: 0;
+}
+
+.wpdefcs-hotspots .wpdefcs-hotspots__label {
+	display: inline-flex;
+	gap: 0.5rem;
+	align-items: center;
+	max-width: 100%;
+	padding: 0.45em 1.1em;
+	color: var(--wpdefcs-hotspots-label-color, color-mix(in srgb, var(--wpdefcs-hotspots-accent) 70%, var(--wpdefcs-hotspots-ink)));
+	font-size: var(--wpdefcs-hotspots-label-size, 0.85rem);
+	font-weight: 600;
+	line-height: 1.3;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	background: var(--wpdefcs-hotspots-label-bg, color-mix(in srgb, var(--wpdefcs-hotspots-accent) 14%, var(--wpdefcs-hotspots-surface)));
+	border-radius: var(--wpdefcs-hotspots-label-radius, 999px);
+}
+
+.wpdefcs-hotspots__label-icon {
+	flex: none;
+	font-size: 1.25em;
+}
+
+.wpdefcs-hotspots .wpdefcs-hotspots__title {
+	align-self: stretch;
+	margin-block-start: 1rem;
+	color: var(--wpdefcs-hotspots-title-color, var(--wpdefcs-hotspots-ink));
+	font-size: var(--wpdefcs-hotspots-title-size, clamp(1.9rem, 4.2cqi, 3.25rem));
+	font-weight: 700;
+	line-height: 1.12;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+	overflow-wrap: break-word;
+}
+
+// The words of the title that take the accent.
+.wpdefcs-hotspots__highlight {
+	color: var(--wpdefcs-hotspots-highlight-color, var(--wpdefcs-hotspots-accent-text));
+}
+
+.wpdefcs-hotspots .wpdefcs-hotspots__description {
+	max-width: min(100%, 46rem);
+	margin-block-start: 0.85rem;
+	color: var(--wpdefcs-hotspots-description-color, var(--wpdefcs-hotspots-muted));
+	font-size: var(--wpdefcs-hotspots-description-size, clamp(1rem, 1.6cqi, 1.2rem));
+	line-height: 1.6;
+}
+
+// The alignment of each element of the heading.
+.wpdefcs-hotspots--label-center .wpdefcs-hotspots__label {
+	align-self: center;
+}
+
+.wpdefcs-hotspots--label-end .wpdefcs-hotspots__label {
+	align-self: flex-end;
+}
+
+.wpdefcs-hotspots--title-center .wpdefcs-hotspots__title {
+	text-align: center;
+}
+
+.wpdefcs-hotspots--title-end .wpdefcs-hotspots__title {
+	text-align: end;
+}
+
+.wpdefcs-hotspots--description-center .wpdefcs-hotspots__description {
+	align-self: center;
+	text-align: center;
+}
+
+.wpdefcs-hotspots--description-end .wpdefcs-hotspots__description {
+	align-self: flex-end;
+	text-align: end;
+}
+
+// The photo with its points, the names and the panels. On a narrow block they
+// come one under the other: the photo, then each name with its panel under
+// it.
+.wpdefcs-hotspots__stage {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--wpdefcs-hotspots-gap);
+}
+
+.wpdefcs-hotspots__figure {
+	display: flex;
+	justify-content: center;
+	min-width: 0;
+}
+
+// The box of the photo is as large as the photo, which is shown whole: a
+// point is so much of its width and of its height on every screen.
+.wpdefcs-hotspots__photo-box {
+	position: relative;
+	max-width: 100%;
+}
+
+.wpdefcs-hotspots .wpdefcs-hotspots__photo {
+	display: block;
+	width: auto;
+	max-width: 100%;
+	height: auto;
+	max-height: min(34rem, 80vh);
+	border-radius: var(--wpdefcs-hotspots-photo-radius, 0);
+}
+
+// The photo with a width of its own: as wide as its owner says, and never
+// wider than its place. It is still shown whole, so the points stay where
+// they were put.
+.wpdefcs-hotspots--has-photo-size .wpdefcs-hotspots__photo-box {
+	width: var(--wpdefcs-hotspots-photo-size);
+}
+
+.wpdefcs-hotspots--has-photo-size .wpdefcs-hotspots__photo {
+	width: 100%;
+	max-height: none;
+}
+
+.wpdefcs-hotspots .wpdefcs-hotspots__spots {
+	position: absolute;
+	inset: 0;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	pointer-events: none;
+}
+
+.wpdefcs-hotspots .wpdefcs-hotspots__spot {
+	position: absolute;
+	margin: 0;
+	padding: 0;
+	transform: translate(-50%, -50%);
+}
+
+.wpdefcs-hotspots .wpdefcs-hotspots__spot:dir(rtl) {
+	transform: translate(50%, -50%);
+}
+
+// A point: a round button with its number, in the accent, inside a soft ring
+// of the same color.
+.wpdefcs-hotspots .wpdefcs-hotspots__marker {
+	position: relative;
+	display: grid;
+	place-items: center;
+	box-sizing: border-box;
+	width: var(--wpdefcs-hotspots-spot-size);
+	min-width: 0;
+	height: var(--wpdefcs-hotspots-spot-size);
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	color: var(--wpdefcs-hotspots-marker-color, var(--wpdefcs-hotspots-on-marker, var(--wpdefcs-hotspots-on-accent)));
+	font: inherit;
+	font-size: calc(var(--wpdefcs-hotspots-spot-size) * 0.4);
+	font-weight: 700;
+	line-height: 1;
+	text-decoration: none;
+	cursor: pointer;
+	pointer-events: auto;
+	background: var(--wpdefcs-hotspots-spot);
+	border: 2px solid color-mix(in srgb, var(--wpdefcs-hotspots-paper) 85%, transparent);
+	border-radius: 50%;
+	box-shadow: 0 0 0 0.4rem color-mix(in srgb, var(--wpdefcs-hotspots-spot) 28%, transparent), 0 0.3rem 1rem color-mix(in srgb, var(--wpdefcs-hotspots-ink) 25%, transparent);
+	transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+// The open point is larger, in a wider ring: it is told apart by more than
+// its color.
+.wpdefcs-hotspots .wpdefcs-hotspots__marker.is-active {
+	transform: scale(1.18);
+	box-shadow: 0 0 0 0.3rem color-mix(in srgb, var(--wpdefcs-hotspots-paper) 90%, transparent), 0 0 0 0.75rem color-mix(in srgb, var(--wpdefcs-hotspots-spot) 40%, transparent), 0 0.3rem 1rem color-mix(in srgb, var(--wpdefcs-hotspots-ink) 25%, transparent);
+}
+
+// A ring that grows and fades around each point, to say it can be pressed.
+.wpdefcs-hotspots--has-pulse .wpdefcs-hotspots__marker::after {
+	position: absolute;
+	inset: -2px;
+	content: "";
+	border: 2px solid var(--wpdefcs-hotspots-spot);
+	border-radius: 50%;
+	opacity: 0;
+	animation: wpdefcs-hotspots-pulse 2.4s ease-out infinite;
+	pointer-events: none;
+}
+
+@keyframes wpdefcs-hotspots-pulse {
+
+	0% {
+		opacity: 0.7;
+		transform: scale(1);
+	}
+
+	70%,
+	100% {
+		opacity: 0;
+		transform: scale(2.1);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.wpdefcs-hotspots .wpdefcs-hotspots__marker {
+		transition: none;
+	}
+
+	.wpdefcs-hotspots--has-pulse .wpdefcs-hotspots__marker::after {
+		animation: none;
+	}
+}
+
+// The names and the panels: each point is a box with its name, a button that
+// opens it, and its panel under it.
+.wpdefcs-hotspots__items {
+	display: grid;
+	gap: var(--wpdefcs-hotspots-gap);
+	min-width: 0;
+}
+
+.wpdefcs-hotspots__item {
+	min-width: 0;
+	background: var(--wpdefcs-hotspots-panel-bg, var(--wpdefcs-hotspots-box));
+	border: 1px solid var(--wpdefcs-hotspots-line);
+	border-radius: var(--wpdefcs-hotspots-tab-radius, 0.9rem);
+}
+
+.wpdefcs-hotspots .wpdefcs-hotspots__name {
+	margin: 0;
+	padding: 0;
+	font: inherit;
+	font-size: var(--wpdefcs-hotspots-tab-size, clamp(0.95rem, 1.5cqi, 1.1rem));
+	letter-spacing: normal;
+	text-transform: none;
+}
+
+.wpdefcs-hotspots .wpdefcs-hotspots__tab {
+	display: flex;
+	gap: 0.75em;
+	align-items: center;
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 3.25em;
+	margin: 0;
+	padding: 0.8em 1.2em;
+	color: var(--wpdefcs-hotspots-tab-color, var(--wpdefcs-hotspots-ink));
+	font: inherit;
+	font-weight: 600;
+	line-height: 1.3;
+	text-align: start;
+	text-decoration: none;
+	cursor: pointer;
+	background: var(--wpdefcs-hotspots-tab-bg, transparent);
+	border: 0;
+	border-radius: inherit;
+	box-shadow: none;
+}
+
+.wpdefcs-hotspots .wpdefcs-hotspots__tab:focus-visible {
+	outline: 2px solid var(--wpdefcs-hotspots-accent-text);
+	outline-offset: 2px;
+}
+
+// The name of the open point: on the accent.
+.wpdefcs-hotspots .wpdefcs-hotspots__item.is-active .wpdefcs-hotspots__tab {
+	color: var(--wpdefcs-hotspots-tab-active-color, var(--wpdefcs-hotspots-on-tab, var(--wpdefcs-hotspots-on-accent)));
+	background: var(--wpdefcs-hotspots-tab-active-bg, var(--wpdefcs-hotspots-accent));
+}
+
+.wpdefcs-hotspots__tab-icon {
+	flex: none;
+	font-size: 1.5em;
+}
+
+.wpdefcs-hotspots__tab-text {
+	min-width: 0;
+	overflow-wrap: break-word;
+}
+
+// The panel of a point: an icon beside its title and a line, a text and a
+// picture. Only the panel of the open point is shown.
+.wpdefcs-hotspots__point {
+	display: none;
+	gap: 1rem;
+	min-width: 0;
+	padding: 1.2em 1.2em 1.4em;
+}
+
+.wpdefcs-hotspots__item.is-active > .wpdefcs-hotspots__point {
+	display: grid;
+}
+
+.wpdefcs-hotspots__point-head {
+	display: flex;
+	gap: 1rem;
+	align-items: center;
+	min-width: 0;
+}
+
+.wpdefcs-hotspots__point-badge {
+	display: grid;
+	flex: none;
+	place-items: center;
+	width: 2.2em;
+	height: 2.2em;
+	color: var(--wpdefcs-hotspots-panel-icon-color, var(--wpdefcs-hotspots-accent-text));
+	font-size: 1.6rem;
+	background: color-mix(in srgb, var(--wpdefcs-hotspots-panel-icon-color, var(--wpdefcs-hotspots-accent)) 14%, transparent);
+	border: 1px solid color-mix(in srgb, var(--wpdefcs-hotspots-panel-icon-color, var(--wpdefcs-hotspots-accent)) 30%, transparent);
+	border-radius: 0.5em;
+}
+
+.wpdefcs-hotspots__point-names {
+	min-width: 0;
+}
+
+.wpdefcs-hotspots .wpdefcs-hotspots__point :is(.wpdefcs-hotspots__point-title, .wpdefcs-hotspots__point-subtitle, .wpdefcs-hotspots__point-text) {
+	margin: 0;
+	overflow-wrap: break-word;
+}
+
+.wpdefcs-hotspots .wpdefcs-hotspots__point-title {
+	color: var(--wpdefcs-hotspots-panel-title-color, var(--wpdefcs-hotspots-ink));
+	font-size: var(--wpdefcs-hotspots-panel-title-size, clamp(1.25rem, 2.2cqi, 1.6rem));
+	font-weight: 700;
+	line-height: 1.2;
+}
+
+.wpdefcs-hotspots .wpdefcs-hotspots__point-subtitle {
+	margin-block-start: 0.25em;
+	color: var(--wpdefcs-hotspots-panel-subtitle-color, var(--wpdefcs-hotspots-muted));
+	font-size: 1rem;
+	line-height: 1.4;
+}
+
+.wpdefcs-hotspots .wpdefcs-hotspots__point-text {
+	color: var(--wpdefcs-hotspots-panel-text-color, var(--wpdefcs-hotspots-muted));
+	font-size: var(--wpdefcs-hotspots-panel-text-size, clamp(1rem, 1.6cqi, 1.125rem));
+	line-height: 1.6;
+}
+
+.wpdefcs-hotspots .wpdefcs-hotspots__point-image {
+	display: block;
+	width: 100%;
+	height: auto;
+	max-height: 16rem;
+	object-fit: cover;
+	border: 1px solid var(--wpdefcs-hotspots-line);
+	border-radius: 0.75rem;
+}
+
+// A wide block, where the browser runs scripts: the photo and the panel of
+// the open point side by side, and the names in one row under them. The
+// names and the panels become children of the stage, which lays them out on
+// a grid of two columns for each point: half of it for the photo, half for
+// the panel, and two columns for each name.
+@media (scripting: enabled) {
+
+	@container wpdefcs-hotspots-shell (min-width: 880px) {
+
+		.wpdefcs-hotspots__stage {
+			grid-template-columns: repeat(calc(var(--wpdefcs-hotspots-count) * 2), minmax(0, 1fr));
+			row-gap: clamp(1.25rem, 3cqi, 2.25rem);
+			column-gap: clamp(0.75rem, 1.6cqi, 1.25rem);
+			align-items: center;
+		}
+
+		.wpdefcs-hotspots__items,
+		.wpdefcs-hotspots__item {
+			display: contents;
+		}
+
+		.wpdefcs-hotspots__figure {
+			grid-row: 1;
+			grid-column: 1 / span var(--wpdefcs-hotspots-count);
+		}
+
+		.wpdefcs-hotspots__item > .wpdefcs-hotspots__point {
+			grid-row: 1;
+			grid-column: span var(--wpdefcs-hotspots-count) / -1;
+			padding: clamp(1.5rem, 3cqi, 2.25rem);
+			background: var(--wpdefcs-hotspots-panel-bg, var(--wpdefcs-hotspots-box));
+			border: 1px solid var(--wpdefcs-hotspots-line);
+			border-radius: var(--wpdefcs-hotspots-panel-radius, 1.25rem);
+		}
+
+		// The photo on the other side.
+		.wpdefcs-hotspots--photo-end .wpdefcs-hotspots__figure {
+			grid-column: span var(--wpdefcs-hotspots-count) / -1;
+		}
+
+		.wpdefcs-hotspots--photo-end .wpdefcs-hotspots__item > .wpdefcs-hotspots__point {
+			grid-column: 1 / span var(--wpdefcs-hotspots-count);
+		}
+
+		// With no photo the panel takes the row.
+		.wpdefcs-hotspots--photo-none .wpdefcs-hotspots__item > .wpdefcs-hotspots__point {
+			grid-column: 1 / -1;
+		}
+
+		.wpdefcs-hotspots .wpdefcs-hotspots__name {
+			grid-row: 2;
+			grid-column: span 2;
+			align-self: stretch;
+			background: var(--wpdefcs-hotspots-panel-bg, var(--wpdefcs-hotspots-box));
+			border: 1px solid var(--wpdefcs-hotspots-line);
+			border-radius: var(--wpdefcs-hotspots-tab-radius, 0.9rem);
+		}
+
+		.wpdefcs-hotspots .wpdefcs-hotspots__tab {
+			justify-content: center;
+			height: 100%;
+			text-align: center;
+		}
+	}
+}
+
+// Where the browser runs no script, nothing can be opened: every panel is
+// shown, each under its name, which is then a title and not a button to
+// press.
+@media (scripting: none) {
+
+	.wpdefcs-hotspots__item > .wpdefcs-hotspots__point {
+		display: grid;
+	}
+
+	.wpdefcs-hotspots .wpdefcs-hotspots__tab,
+	.wpdefcs-hotspots .wpdefcs-hotspots__marker {
+		cursor: default;
+	}
+
+	.wpdefcs-hotspots .wpdefcs-hotspots__item.is-active .wpdefcs-hotspots__tab {
+		color: var(--wpdefcs-hotspots-tab-color, var(--wpdefcs-hotspots-ink));
+		background: var(--wpdefcs-hotspots-tab-bg, transparent);
+	}
+
+	.wpdefcs-hotspots .wpdefcs-hotspots__marker.is-active {
+		transform: none;
+	}
+}
+
+// With forced colors the boxes keep an edge, and the open point is marked.
+@media (forced-colors: active) {
+
+	.wpdefcs-hotspots .wpdefcs-hotspots__item,
+	.wpdefcs-hotspots .wpdefcs-hotspots__marker {
+		border-color: CanvasText;
+	}
+
+	.wpdefcs-hotspots .wpdefcs-hotspots__marker.is-active,
+	.wpdefcs-hotspots .wpdefcs-hotspots__item.is-active .wpdefcs-hotspots__tab {
+		outline: 2px solid Highlight;
+	}
+}
+
+// The place of a photo that is yet to be chosen: a box of the shape of a
+// usual photo, which the points are placed over.
+@include placeholder("wpdefcs-hotspots");
+
+.wpdefcs-hotspots .wpdefcs-hotspots__photo-box > .wpdefcs-placeholder {
+	width: 36rem;
+	max-width: 100%;
+	height: auto;
+	max-height: none;
+	aspect-ratio: 4 / 3;
+}

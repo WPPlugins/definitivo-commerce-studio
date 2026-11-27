@@ -1,0 +1,206 @@
+// The free elements of the content area and of the media zone (HERO-003, E4):
+// the badge, the cards, the social proof. Their colors are the tones the server
+// worked out (--wpdefcs-hero-*), and their size follows the text around them.
+
+// The badge: a pill (the selo) or a line of trust. In the neutral tone (the
+// studio) the pill is an outline, which is sharper than a gray stain.
+.wpdefcs-hero-badge {
+	display: inline-flex;
+	align-items: center;
+	align-self: flex-start;
+	gap: 0.5rem;
+	min-height: 2rem;
+	font-size: 0.9375rem;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.wpdefcs-hero-badge--pill {
+	padding: 0.25rem 0.875rem;
+	border: 1px solid color-mix(in srgb, var(--wpdefcs-hero-accent) 18%, transparent);
+	border-radius: 999px;
+	background-color: var(--wpdefcs-hero-tint-2);
+	color: var(--wpdefcs-hero-accent-text);
+}
+
+.wpdefcs-product-hero--tone-neutral .wpdefcs-hero-badge--pill {
+	border-color: var(--wpdefcs-hero-line-strong);
+	background-color: var(--wpdefcs-hero-surface);
+	color: var(--wpdefcs-hero-ink);
+}
+
+.wpdefcs-hero-badge--trust {
+	color: var(--wpdefcs-hero-ink);
+	font-size: 0.875rem;
+	font-weight: 400;
+}
+
+.wpdefcs-hero-badge__icon {
+	flex: none;
+	width: 1.25em;
+	height: 1.25em;
+	color: var(--wpdefcs-hero-accent-text);
+}
+
+.wpdefcs-product-hero--tone-neutral .wpdefcs-hero-badge__icon {
+	color: var(--wpdefcs-hero-ink);
+}
+
+.wpdefcs-hero-badge a,
+.wpdefcs-hero-proof a,
+.wpdefcs-hero-feature a {
+	display: inherit;
+	align-items: inherit;
+	gap: inherit;
+	color: inherit;
+	text-decoration: none;
+}
+
+// The cards: benefits beside the product, guarantees at its foot. Glass on a
+// light theme (the paper at 88%), a step lighter than the background on a dark
+// one.
+.wpdefcs-hero-features {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wpdefcs-hero-features--guarantee {
+	flex-direction: row;
+	flex-wrap: wrap;
+}
+
+.wpdefcs-hero-feature {
+	display: flex;
+	align-items: center;
+	gap: 0.875rem;
+	margin: 0;
+	padding: 0.875rem 1rem;
+	border: 1px solid var(--wpdefcs-hero-line);
+	border-radius: 1rem;
+	background-color: var(--wpdefcs-hero-surface);
+	box-shadow: var(--wpdefcs-hero-shadow, 0 1px 2px rgb(0 0 0 / 6%), 0 8px 24px -8px rgb(0 0 0 / 12%));
+	color: var(--wpdefcs-hero-ink);
+	font-size: 0.9375rem;
+	line-height: 1.3;
+	-webkit-backdrop-filter: blur(8px);
+	backdrop-filter: blur(8px);
+}
+
+.wpdefcs-hero-feature .wpdefcs-hero-feature__icon {
+	flex: none;
+	width: 1.5rem;
+	height: 1.5rem;
+	color: var(--wpdefcs-hero-accent-text);
+}
+
+// The icons of the cards: 32 for a benefit and 28 for a guarantee on a wide
+// block, 24 on the others; from 28 the stroke is thinner, so that the icon is
+// not heavier than the text beside it.
+@container (min-width: 880px) {
+
+	.wpdefcs-hero-features--benefit .wpdefcs-hero-feature .wpdefcs-hero-feature__icon {
+		width: 2rem;
+		height: 2rem;
+		stroke-width: 1.75;
+	}
+
+	.wpdefcs-hero-features--guarantee .wpdefcs-hero-feature .wpdefcs-hero-feature__icon {
+		width: 1.75rem;
+		height: 1.75rem;
+		stroke-width: 1.75;
+	}
+}
+
+.wpdefcs-product-hero--tone-neutral .wpdefcs-hero-feature .wpdefcs-hero-feature__icon {
+	color: var(--wpdefcs-hero-ink);
+}
+
+.wpdefcs-hero-feature__text {
+	display: flex;
+	flex-direction: column;
+	gap: 0.125rem;
+}
+
+.wpdefcs-product-hero .wpdefcs-hero-feature__title {
+	font-weight: 600;
+}
+
+.wpdefcs-product-hero .wpdefcs-hero-features--guarantee .wpdefcs-hero-feature__title {
+	color: var(--wpdefcs-hero-accent-text);
+	font-weight: 700;
+}
+
+.wpdefcs-hero-feature__line {
+	color: var(--wpdefcs-hero-muted);
+	font-size: 0.8125rem;
+}
+
+// A card with a link is all a target, and rises a little under the pointer.
+.wpdefcs-hero-feature:has(a) {
+	transition: transform 160ms ease-out, box-shadow 160ms ease-out;
+}
+
+.wpdefcs-hero-feature:has(a:hover) {
+	transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.wpdefcs-hero-feature:has(a) {
+		transition: none;
+	}
+
+	.wpdefcs-hero-feature:has(a:hover) {
+		transform: none;
+	}
+}
+
+.wpdefcs-hero-feature a:focus-visible,
+.wpdefcs-hero-badge a:focus-visible,
+.wpdefcs-hero-proof a:focus-visible {
+	outline: 2px solid var(--wpdefcs-hero-focus);
+	outline-offset: 3px;
+}
+
+// The social proof: round photos that overlap, and a text with bold stretches.
+.wpdefcs-hero-proof {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	color: var(--wpdefcs-hero-muted);
+	font-size: 0.875rem;
+	line-height: 1.4;
+}
+
+.wpdefcs-hero-proof__photos {
+	display: inline-flex;
+	flex: none;
+}
+
+.wpdefcs-hero-proof__photo {
+	width: 2.25rem;
+	height: 2.25rem;
+	border: 2px solid var(--wpdefcs-hero-paper);
+	border-radius: 50%;
+	object-fit: cover;
+}
+
+.wpdefcs-hero-proof__photo + .wpdefcs-hero-proof__photo {
+	margin-inline-start: -0.625rem;
+}
+
+.wpdefcs-hero-proof strong,
+.wpdefcs-hero-proof b {
+	color: var(--wpdefcs-hero-ink);
+	font-weight: 700;
+}
+
+// A proof followed by a trust line makes one row, with a thin divider.
+.wpdefcs-product-hero__content > .wpdefcs-hero-proof:has(+ .wpdefcs-hero-badge--trust) {
+	display: inline-flex;
+	align-self: flex-start;
+}
