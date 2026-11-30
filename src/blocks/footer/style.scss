@@ -1,4 +1,5 @@
 @use "../../styles/backdrop" as *;
+@use "../../styles/font" as *;
 
 // The Page Footer block: the end of a landing page, with the brand and a form
 // to leave an email, columns of links, the ways to reach the store, a strip of
@@ -80,14 +81,14 @@
 .wpdefcs-footer__shell {
 	// The room at the sides of the content, which is outside its width: the
 	// content starts where the content of the other blocks of the page does.
-	--wpdefcs-footer-side: clamp(1.25rem, 4cqi, 2.5rem);
+	--wpdefcs-footer-side: var(--wpdefcs-footer-pad-x, clamp(1.25rem, 4cqi, 2.5rem));
 
 	box-sizing: border-box;
 	container-type: inline-size;
 	container-name: wpdefcs-footer-shell;
 	width: 100%;
 	margin-inline: auto;
-	padding: clamp(2.5rem, 6cqi, 4rem) var(--wpdefcs-footer-side) clamp(1.5rem, 3cqi, 2rem);
+	padding: var(--wpdefcs-footer-pad-y, clamp(2.5rem, 6cqi, 4rem)) var(--wpdefcs-footer-side) var(--wpdefcs-footer-pad-y, clamp(1.5rem, 3cqi, 2rem));
 	font-size: var(--wpdefcs-footer-text);
 	line-height: 1.55;
 }
@@ -584,4 +585,16 @@
 
 .wpdefcs-footer.wpdefcs-footer .wpdefcs-footer__link:is(:hover, :focus-visible) {
 	text-decoration: underline;
+}
+
+@include block-font("wpdefcs-footer");
+
+// An element in a font of its own, when the owner chose one. The root is
+// repeated to win over the font of the block.
+.wpdefcs-footer.wpdefcs-footer.wpdefcs-footer--has-brand-font .wpdefcs-footer__brand {
+	font-family: var(--wpdefcs-footer-brand-font);
+}
+
+.wpdefcs-footer.wpdefcs-footer.wpdefcs-footer--has-heading-font .wpdefcs-footer__heading {
+	font-family: var(--wpdefcs-footer-heading-font);
 }

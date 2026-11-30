@@ -57,6 +57,19 @@ final class Design {
 	}
 
 	/**
+	 * Whether an element the block can hide is shown: it is, unless its
+	 * switch is off. Leaving the element empty hides it too; the switch keeps
+	 * what was written.
+	 *
+	 * @param array  $attributes Block attributes.
+	 * @param string $name       Name of the switch.
+	 * @return bool
+	 */
+	public static function is_shown( array $attributes, string $name ): bool {
+		return ! isset( $attributes[ $name ] ) || (bool) $attributes[ $name ];
+	}
+
+	/**
 	 * A whole number within a range.
 	 *
 	 * @param mixed $value      Stored value.

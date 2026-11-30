@@ -1,0 +1,557 @@
+@use "../../styles/backdrop" as *;
+@use "../../styles/font" as *;
+
+// The Pricing Table block: a heading over the plans of what is sold, side by
+// side, each one a card with its name, its price, its list and its button.
+
+// Three boxes, one inside the other, as in the other blocks:
+// - the root is the room the block has (full by its alignment);
+// - the panel is the block as it is seen: the full width, or as wide as the
+//   owner says, centered. The background fills it;
+// - the shell is how wide the content is, centered in the panel.
+
+// The colors run on CSS variables the server sets on the root: the accent and
+// the text over it, the theme's background (paper) and text (ink), and the
+// background of the block (surface) when the owner chose one. Without one the
+// surface is the paper with a touch of the accent.
+.wpdefcs-pricing {
+	--wpdefcs-pricing-paper: #fff;
+	--wpdefcs-pricing-ink: currentcolor;
+	--wpdefcs-pricing-accent: currentcolor;
+	--wpdefcs-pricing-on-accent: #fff;
+	--wpdefcs-pricing-surface: color-mix(in srgb, var(--wpdefcs-pricing-accent) 7%, var(--wpdefcs-pricing-paper));
+	--wpdefcs-pricing-muted: color-mix(in srgb, var(--wpdefcs-pricing-ink) 68%, var(--wpdefcs-pricing-surface));
+	// The accent as a text over the background of the block: a step toward the
+	// text, so a light accent is still read.
+	--wpdefcs-pricing-accent-text: color-mix(in srgb, var(--wpdefcs-pricing-accent) 82%, var(--wpdefcs-pricing-ink));
+
+	// A plan: its background, its border and its corners.
+	--wpdefcs-pricing-card: var(--wpdefcs-pricing-plan-bg, var(--wpdefcs-pricing-paper));
+	--wpdefcs-pricing-line: var(--wpdefcs-pricing-plan-line, color-mix(in srgb, var(--wpdefcs-pricing-ink) 12%, var(--wpdefcs-pricing-card)));
+	--wpdefcs-pricing-radius: var(--wpdefcs-pricing-plan-radius, 1.5rem);
+	// The featured plan: a dark color that takes a part of the accent, lighter
+	// toward its end, and the text over it.
+	--wpdefcs-pricing-deep: #0a1024;
+	--wpdefcs-pricing-featured-start: var(--wpdefcs-pricing-featured-bg, color-mix(in srgb, var(--wpdefcs-pricing-accent) 18%, var(--wpdefcs-pricing-deep)));
+	--wpdefcs-pricing-featured-end: var(--wpdefcs-pricing-featured-bg-end, var(--wpdefcs-pricing-featured-bg, color-mix(in srgb, var(--wpdefcs-pricing-accent) 58%, var(--wpdefcs-pricing-deep))));
+	--wpdefcs-pricing-on-featured: var(--wpdefcs-pricing-featured-ink, #fff);
+
+	box-sizing: border-box;
+	container-type: inline-size;
+	color: var(--wpdefcs-pricing-ink);
+}
+
+// The block never grows past its parent, except when it is full or wide.
+.wpdefcs-pricing:where(:not(.alignfull, .alignwide)) {
+	max-width: 100%;
+}
+
+// What is said to a screen reader and not shown.
+.wpdefcs-pricing__reader {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+// The panel: the background of the block, with a soft light of the accent
+// from the top.
+.wpdefcs-pricing__panel {
+	box-sizing: border-box;
+	overflow: clip;
+	background:
+		radial-gradient(ellipse 70% 55% at 50% 0%, color-mix(in srgb, var(--wpdefcs-pricing-accent) 14%, transparent), transparent 100%),
+		var(--wpdefcs-pricing-surface);
+}
+
+// With the light turned off the background is one flat color: no seam under
+// a title of the page or inside a column.
+.wpdefcs-pricing--no-glow > .wpdefcs-pricing__panel {
+	background: var(--wpdefcs-pricing-surface);
+}
+
+@include backdrop("wpdefcs-pricing", "wpdefcs-pricing__panel", var(--wpdefcs-pricing-surface));
+
+// A block with a width of its own: as wide as that at most, centered, with
+// corners where it does not touch the edge of its room.
+.wpdefcs-pricing--block-capped > .wpdefcs-pricing__panel {
+	max-inline-size: min(100%, var(--wpdefcs-pricing-block-width));
+	margin-inline: auto;
+	border-radius: max(clamp(0px, calc((100cqi - var(--wpdefcs-pricing-block-width)) * 999), var(--wpdefcs-pricing-block-radius, 1.5rem)), min(var(--wpdefcs-pricing-block-radius, 1.5rem), max(0px, calc((100vw - 100cqi - 1.5rem) * 4))));
+}
+
+// The full width with the corners its owner chose, for a block with room at
+// its sides.
+.wpdefcs-pricing--block-rounded,
+.wpdefcs-pricing--block-rounded > .wpdefcs-pricing__panel {
+	border-radius: var(--wpdefcs-pricing-block-radius);
+}
+
+// The content, as wide as the owner says, centered in the panel. It is a
+// container: what is inside, and what changes on a narrow screen, follow it.
+.wpdefcs-pricing__shell {
+	// The room at the sides of the content, which is outside its width: the
+	// content is as wide as the owner says, and starts where the content of the
+	// other blocks of the page does.
+	--wpdefcs-pricing-side: var(--wpdefcs-pricing-pad-x, clamp(1.25rem, 4cqi, 2.5rem));
+
+	box-sizing: border-box;
+	container-type: inline-size;
+	container-name: wpdefcs-pricing-shell;
+	width: 100%;
+	margin-inline: auto;
+	padding: var(--wpdefcs-pricing-pad-y, clamp(2.5rem, 6cqi, 4.5rem)) var(--wpdefcs-pricing-side);
+}
+
+.wpdefcs-pricing--content-capped .wpdefcs-pricing__shell {
+	max-inline-size: calc(var(--wpdefcs-pricing-content-width) + 2 * var(--wpdefcs-pricing-side));
+}
+
+// The heading: a column, each element where its alignment says.
+.wpdefcs-pricing__header {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	margin-block-end: clamp(1.5rem, 3.2cqi, 2.5rem);
+}
+
+.wpdefcs-pricing__header > * {
+	margin-block: 0;
+}
+
+.wpdefcs-pricing .wpdefcs-pricing__label {
+	display: inline-flex;
+	gap: 0.5rem;
+	align-items: center;
+	max-width: 100%;
+	padding: 0.45em 1.1em;
+	color: var(--wpdefcs-pricing-label-color, color-mix(in srgb, var(--wpdefcs-pricing-accent) 70%, var(--wpdefcs-pricing-ink)));
+	font-size: var(--wpdefcs-pricing-label-size, 0.85rem);
+	font-weight: 600;
+	line-height: 1.3;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	background: var(--wpdefcs-pricing-label-bg, color-mix(in srgb, var(--wpdefcs-pricing-accent) 14%, var(--wpdefcs-pricing-surface)));
+	border-radius: var(--wpdefcs-pricing-label-radius, 999px);
+}
+
+.wpdefcs-pricing__label-icon {
+	flex: none;
+	font-size: 1.25em;
+}
+
+.wpdefcs-pricing .wpdefcs-pricing__title {
+	align-self: stretch;
+	margin-block-start: 1rem;
+	color: var(--wpdefcs-pricing-title-color, var(--wpdefcs-pricing-ink));
+	// Never so large that the longest word of the title does not fit in a
+	// line: a word is never broken in the middle (Words on the server).
+	font-size: min(var(--wpdefcs-pricing-title-size, clamp(1.9rem, 4.2cqi, 3.25rem)), calc(var(--wpdefcs-pricing-title-room, 92cqi) / (var(--wpdefcs-longest, 8) * 0.58)));
+	font-weight: 700;
+	line-height: 1.12;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+	overflow-wrap: break-word;
+}
+
+// The words of the title that take the accent.
+.wpdefcs-pricing__highlight {
+	color: var(--wpdefcs-pricing-highlight-color, var(--wpdefcs-pricing-accent-text));
+}
+
+.wpdefcs-pricing .wpdefcs-pricing__description {
+	max-width: min(100%, 46rem);
+	margin-block-start: 0.85rem;
+	color: var(--wpdefcs-pricing-description-color, var(--wpdefcs-pricing-muted));
+	font-size: var(--wpdefcs-pricing-description-size, clamp(1rem, 1.6cqi, 1.2rem));
+	line-height: 1.6;
+}
+
+// The alignment of each element of the heading.
+.wpdefcs-pricing--label-center .wpdefcs-pricing__label {
+	align-self: center;
+}
+
+.wpdefcs-pricing--label-end .wpdefcs-pricing__label {
+	align-self: flex-end;
+}
+
+.wpdefcs-pricing--title-center .wpdefcs-pricing__title {
+	text-align: center;
+}
+
+.wpdefcs-pricing--title-end .wpdefcs-pricing__title {
+	text-align: end;
+}
+
+.wpdefcs-pricing--description-center .wpdefcs-pricing__description {
+	align-self: center;
+	text-align: center;
+}
+
+.wpdefcs-pricing--description-end .wpdefcs-pricing__description {
+	align-self: flex-end;
+	text-align: end;
+}
+
+// The plans, side by side: as many columns as there are plans, each no wider
+// than a card reads well, and the group in the middle of the content.
+.wpdefcs-pricing .wpdefcs-pricing__plans {
+	display: grid;
+	grid-template-columns: repeat(var(--wpdefcs-pricing-columns, 2), minmax(0, 1fr));
+	gap: var(--wpdefcs-pricing-gap, clamp(1rem, 2.4cqi, 1.75rem));
+	align-items: stretch;
+	max-inline-size: calc(var(--wpdefcs-pricing-columns, 2) * 31rem);
+	margin: 0 auto;
+	padding: 0;
+	list-style: none;
+}
+
+// A plan: a card, with what it says in a column. It is a container: the
+// price follows the width of the card. The colors of what is inside come from
+// the text of the plan, which is the one of the block or, in the featured
+// plan, the one that reads over its dark color.
+.wpdefcs-pricing .wpdefcs-pricing__plan {
+	--wpdefcs-pricing-plan-ink: var(--wpdefcs-pricing-ink);
+	--wpdefcs-pricing-plan-muted: color-mix(in srgb, var(--wpdefcs-pricing-plan-ink) 68%, var(--wpdefcs-pricing-card));
+	--wpdefcs-pricing-plan-rule: color-mix(in srgb, var(--wpdefcs-pricing-plan-ink) 13%, transparent);
+	--wpdefcs-pricing-plan-accent: var(--wpdefcs-pricing-accent-text);
+
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	box-sizing: border-box;
+	container-type: inline-size;
+	min-width: 0;
+	margin: 0;
+	padding: clamp(1.5rem, 3.4cqi, 2.5rem);
+	color: var(--wpdefcs-pricing-plan-ink);
+	background: var(--wpdefcs-pricing-card);
+	border: 1px solid var(--wpdefcs-pricing-line);
+	border-radius: var(--wpdefcs-pricing-radius);
+}
+
+.wpdefcs-pricing__plan > * {
+	max-width: 100%;
+	margin-block: 0;
+}
+
+// The featured plan: over a dark color that goes lighter toward its end, with
+// a shadow of that color under it.
+.wpdefcs-pricing .wpdefcs-pricing__plan--featured {
+	--wpdefcs-pricing-plan-ink: var(--wpdefcs-pricing-on-featured);
+	--wpdefcs-pricing-plan-muted: color-mix(in srgb, var(--wpdefcs-pricing-on-featured) 78%, transparent);
+	--wpdefcs-pricing-plan-rule: color-mix(in srgb, var(--wpdefcs-pricing-on-featured) 22%, transparent);
+	--wpdefcs-pricing-plan-accent: color-mix(in srgb, var(--wpdefcs-pricing-accent) 45%, var(--wpdefcs-pricing-on-featured));
+
+	background: linear-gradient(160deg, var(--wpdefcs-pricing-featured-start), var(--wpdefcs-pricing-featured-end));
+	border-color: transparent;
+	box-shadow: 0 1.75rem 3rem -1.25rem color-mix(in srgb, var(--wpdefcs-pricing-featured-start) 60%, transparent);
+}
+
+// In the dark scheme the accent is light: the featured plan is filled with
+// it, and what is over the accent elsewhere (the button, the badge) takes the
+// color of the text of the plan, so that it is still seen.
+.wpdefcs-pricing--scheme-dark {
+	--wpdefcs-pricing-featured-start: var(--wpdefcs-pricing-featured-bg, var(--wpdefcs-pricing-accent));
+	--wpdefcs-pricing-featured-end: var(--wpdefcs-pricing-featured-bg-end, var(--wpdefcs-pricing-featured-bg, color-mix(in srgb, var(--wpdefcs-pricing-accent) 72%, var(--wpdefcs-pricing-paper))));
+	--wpdefcs-pricing-on-featured: var(--wpdefcs-pricing-featured-ink, var(--wpdefcs-pricing-on-accent));
+}
+
+.wpdefcs-pricing--scheme-dark .wpdefcs-pricing__plan--featured {
+	--wpdefcs-pricing-plan-accent: color-mix(in srgb, var(--wpdefcs-pricing-on-featured) 84%, transparent);
+	--wpdefcs-pricing-badge-fill: var(--wpdefcs-pricing-on-featured);
+	--wpdefcs-pricing-badge-on-fill: var(--wpdefcs-pricing-featured-start);
+
+	box-shadow: 0 1.75rem 3rem -1.5rem color-mix(in srgb, var(--wpdefcs-pricing-featured-start) 45%, transparent);
+}
+
+.wpdefcs-pricing--scheme-dark:not(.wpdefcs-pricing--has-button-fill) .wpdefcs-pricing__plan--featured .wpdefcs-pricing__action > .wpdefcs-pricing__button {
+	--wpdefcs-pricing-fill: var(--wpdefcs-pricing-on-featured);
+	--wpdefcs-pricing-on-fill: var(--wpdefcs-pricing-button-color, var(--wpdefcs-pricing-featured-start));
+}
+
+// The badge: a few words at the top of the plan, over the accent.
+.wpdefcs-pricing .wpdefcs-pricing__badge {
+	margin-block-end: 1rem;
+	padding: 0.35em 0.9em;
+	color: var(--wpdefcs-pricing-badge-color, var(--wpdefcs-pricing-on-badge, var(--wpdefcs-pricing-badge-on-fill, var(--wpdefcs-pricing-on-accent))));
+	font-size: var(--wpdefcs-pricing-badge-size, 0.8rem);
+	font-weight: 700;
+	line-height: 1.3;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	background: var(--wpdefcs-pricing-badge-bg, var(--wpdefcs-pricing-badge-fill, var(--wpdefcs-pricing-accent)));
+	border-radius: var(--wpdefcs-pricing-badge-radius, 999px);
+}
+
+// The name of the plan: small capitals, in the accent.
+.wpdefcs-pricing .wpdefcs-pricing__name {
+	color: var(--wpdefcs-pricing-name-color, var(--wpdefcs-pricing-plan-accent));
+	font-size: var(--wpdefcs-pricing-name-size, 0.875rem);
+	font-weight: 700;
+	line-height: 1.3;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	overflow-wrap: break-word;
+}
+
+// The price, large, beside what it is for.
+.wpdefcs-pricing__cost {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem 1rem;
+	align-items: center;
+}
+
+.wpdefcs-pricing__name + .wpdefcs-pricing__cost,
+.wpdefcs-pricing__badge + .wpdefcs-pricing__cost {
+	margin-block-start: 1rem;
+}
+
+.wpdefcs-pricing__cost > * {
+	margin: 0;
+}
+
+.wpdefcs-pricing .wpdefcs-pricing__price {
+	color: var(--wpdefcs-pricing-price-color, var(--wpdefcs-pricing-plan-ink));
+	font-size: var(--wpdefcs-pricing-price-size, clamp(2.75rem, 17cqi, 4.25rem));
+	font-weight: 800;
+	line-height: 1;
+	letter-spacing: -0.03em;
+	white-space: nowrap;
+}
+
+.wpdefcs-pricing .wpdefcs-pricing__period {
+	color: var(--wpdefcs-pricing-text-color, var(--wpdefcs-pricing-plan-muted));
+	font-size: 0.95rem;
+	font-weight: 500;
+	line-height: 1.4;
+}
+
+.wpdefcs-pricing .wpdefcs-pricing__text {
+	margin-block-start: 1.1rem;
+	color: var(--wpdefcs-pricing-text-color, var(--wpdefcs-pricing-plan-muted));
+	font-size: var(--wpdefcs-pricing-text-size, 1.0625rem);
+	line-height: 1.55;
+	overflow-wrap: break-word;
+}
+
+// What the plan has: a line over the list, and a mark before each item.
+.wpdefcs-pricing .wpdefcs-pricing__features {
+	display: grid;
+	gap: 0.75rem;
+	align-self: stretch;
+	margin-block-start: 1.5rem;
+	padding: 1.5rem 0 0;
+	list-style: none;
+	border-block-start: 1px solid var(--wpdefcs-pricing-plan-rule);
+}
+
+.wpdefcs-pricing .wpdefcs-pricing__feature {
+	display: flex;
+	gap: 0.7rem;
+	align-items: flex-start;
+	margin: 0;
+	color: var(--wpdefcs-pricing-feature-color, var(--wpdefcs-pricing-plan-ink));
+	font-size: var(--wpdefcs-pricing-feature-size, 1.0625rem);
+	font-weight: 500;
+	line-height: 1.4;
+	overflow-wrap: break-word;
+}
+
+.wpdefcs-pricing__feature > span {
+	min-width: 0;
+}
+
+.wpdefcs-pricing__mark {
+	flex: none;
+	margin-block-start: 0.1em;
+	color: var(--wpdefcs-pricing-mark-color, var(--wpdefcs-pricing-plan-accent));
+	font-size: 1.2em;
+}
+
+// Something the plan does not have: said, and soft.
+.wpdefcs-pricing .wpdefcs-pricing__feature--off {
+	color: var(--wpdefcs-pricing-plan-muted);
+}
+
+.wpdefcs-pricing__feature--off .wpdefcs-pricing__mark {
+	color: var(--wpdefcs-pricing-plan-muted);
+}
+
+// The button, at the foot of the plan whatever the length of its list. It
+// has the markup of the core Button block, so the theme gives it its shape
+// and type; the colors are the block's: filled with the accent.
+.wpdefcs-pricing__actions {
+	display: flex;
+	align-self: stretch;
+	justify-content: flex-start;
+	margin-block-start: auto;
+	padding-block-start: 1.75rem;
+}
+
+.wpdefcs-pricing--button-center .wpdefcs-pricing__actions {
+	justify-content: center;
+}
+
+.wpdefcs-pricing--button-end .wpdefcs-pricing__actions {
+	justify-content: flex-end;
+}
+
+.wpdefcs-pricing__action {
+	max-width: 100%;
+	margin: 0;
+}
+
+.wpdefcs-pricing .wpdefcs-pricing__action > .wpdefcs-pricing__button {
+	--wpdefcs-pricing-fill: var(--wpdefcs-pricing-button-bg, var(--wpdefcs-pricing-accent));
+	--wpdefcs-pricing-on-fill: var(--wpdefcs-pricing-button-color, var(--wpdefcs-pricing-on-button, var(--wpdefcs-pricing-on-accent)));
+
+	display: inline-flex;
+	gap: 0.65rem;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	max-width: 100%;
+	color: var(--wpdefcs-pricing-on-fill);
+	font-weight: 700;
+	text-decoration: none;
+	overflow-wrap: break-word;
+	background: var(--wpdefcs-pricing-fill);
+	border: 1px solid var(--wpdefcs-pricing-fill);
+	box-shadow: 0 0.4rem 1.1rem color-mix(in srgb, var(--wpdefcs-pricing-fill) 28%, transparent);
+}
+
+.wpdefcs-pricing .wpdefcs-pricing__action > .wpdefcs-pricing__button:is(:hover, :focus-visible) {
+	color: var(--wpdefcs-pricing-on-fill);
+	background: color-mix(in srgb, var(--wpdefcs-pricing-fill) 86%, var(--wpdefcs-pricing-plan-ink));
+}
+
+// Beside a featured plan, the button of the others is an outline, so that
+// the eye goes to the featured one. A color chosen for the button fills all.
+.wpdefcs-pricing--has-featured:not(.wpdefcs-pricing--has-button-fill) .wpdefcs-pricing__plan:not(.wpdefcs-pricing__plan--featured) .wpdefcs-pricing__action > .wpdefcs-pricing__button {
+	color: var(--wpdefcs-pricing-button-color, var(--wpdefcs-pricing-plan-ink));
+	background: transparent;
+	border-color: color-mix(in srgb, var(--wpdefcs-pricing-plan-ink) 26%, transparent);
+	box-shadow: none;
+}
+
+.wpdefcs-pricing--has-featured:not(.wpdefcs-pricing--has-button-fill) .wpdefcs-pricing__plan:not(.wpdefcs-pricing__plan--featured) .wpdefcs-pricing__action > .wpdefcs-pricing__button:is(:hover, :focus-visible) {
+	color: var(--wpdefcs-pricing-button-color, var(--wpdefcs-pricing-plan-ink));
+	background: color-mix(in srgb, var(--wpdefcs-pricing-plan-ink) 7%, transparent);
+	border-color: var(--wpdefcs-pricing-plan-ink);
+}
+
+.wpdefcs-pricing__button-icon {
+	flex: none;
+	font-size: 1.2em;
+}
+
+// The size and the corners of the button are the theme's until chosen.
+.wpdefcs-pricing--has-button-size .wpdefcs-pricing__action > .wpdefcs-pricing__button {
+	font-size: var(--wpdefcs-pricing-button-size);
+}
+
+.wpdefcs-pricing--has-button-radius .wpdefcs-pricing__action > .wpdefcs-pricing__button {
+	border-radius: var(--wpdefcs-pricing-button-radius);
+}
+
+// The note under the button, where the button is.
+.wpdefcs-pricing .wpdefcs-pricing__note {
+	align-self: flex-start;
+	margin-block-start: 0.9rem;
+	color: var(--wpdefcs-pricing-note-color, var(--wpdefcs-pricing-plan-muted));
+	font-size: var(--wpdefcs-pricing-note-size, 0.875rem);
+	line-height: 1.45;
+	overflow-wrap: break-word;
+}
+
+.wpdefcs-pricing--button-center .wpdefcs-pricing__note {
+	align-self: center;
+	text-align: center;
+}
+
+.wpdefcs-pricing--button-end .wpdefcs-pricing__note {
+	align-self: flex-end;
+	text-align: end;
+}
+
+// What a plan says, in the middle of the card or at its end. The list keeps
+// its items starting together, as a block in that place.
+.wpdefcs-pricing--plan-center .wpdefcs-pricing__plan {
+	align-items: center;
+	text-align: center;
+}
+
+.wpdefcs-pricing--plan-end .wpdefcs-pricing__plan {
+	align-items: flex-end;
+	text-align: end;
+}
+
+.wpdefcs-pricing--plan-center .wpdefcs-pricing__cost {
+	justify-content: center;
+}
+
+.wpdefcs-pricing--plan-end .wpdefcs-pricing__cost {
+	justify-content: flex-end;
+}
+
+:is(.wpdefcs-pricing--plan-center, .wpdefcs-pricing--plan-end) .wpdefcs-pricing__feature {
+	text-align: start;
+}
+
+.wpdefcs-pricing--plan-center .wpdefcs-pricing__features {
+	justify-items: center;
+}
+
+.wpdefcs-pricing--plan-end .wpdefcs-pricing__features {
+	justify-items: end;
+}
+
+// Three or four plans in a block that is not wide: two in a row.
+@container wpdefcs-pricing-shell (max-width: 1040px) {
+
+	.wpdefcs-pricing--plans-4 .wpdefcs-pricing__plans {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		max-inline-size: 62rem;
+	}
+}
+
+// Three plans never leave one alone in a line: they stay side by side while a
+// card still reads well, and then go one under the other.
+@container wpdefcs-pricing-shell (max-width: 860px) {
+
+	.wpdefcs-pricing--plans-3 .wpdefcs-pricing__plans {
+		grid-template-columns: minmax(0, 1fr);
+		max-inline-size: 31rem;
+	}
+}
+
+// A narrow block: one plan under the other.
+@container wpdefcs-pricing-shell (max-width: 680px) {
+
+	.wpdefcs-pricing .wpdefcs-pricing__plans {
+		grid-template-columns: minmax(0, 1fr);
+		max-inline-size: 31rem;
+	}
+}
+
+// A classic theme gives every button of the content a margin under it
+// (Storefront: ".hentry .entry-content .wp-block-button"). The buttons of the
+// block are placed by the block.
+.wpdefcs-pricing.wpdefcs-pricing.wpdefcs-pricing .wp-block-button {
+	margin-block-end: 0;
+}
+
+@include block-font("wpdefcs-pricing");
+
+// The title in a font of its own, when the owner chose one.
+.wpdefcs-pricing.wpdefcs-pricing--has-title-font .wpdefcs-pricing__title {
+	font-family: var(--wpdefcs-pricing-title-font);
+}

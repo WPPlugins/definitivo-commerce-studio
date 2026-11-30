@@ -1,0 +1,641 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wpdefcs/countdown",
+	"version": "1.1.0",
+	"title": "Countdown",
+	"category": "definitivo-commerce-studio",
+	"icon": "clock",
+	"description": "The time that is left until an offer ends: a date, the end of the sale of a product, a time that repeats every day, or a time counted for each visitor. In boxes, flip cards, rings, plain numbers or a bar, with what happens when it ends.",
+	"keywords": [
+		"countdown",
+		"timer",
+		"deadline",
+		"sale",
+		"offer",
+		"urgency",
+		"clock"
+	],
+	"textdomain": "definitivo-commerce-studio",
+	"attributes": {
+		"align": {
+			"type": "string",
+			"default": "full",
+			"wpdefcsGroup": "content"
+		},
+		"blockWidth": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"blockRadius": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"small",
+				"medium",
+				"large"
+			],
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"contentWidth": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"timerOnly": {
+			"type": "boolean",
+			"default": false,
+			"wpdefcsGroup": "content"
+		},
+		"label": {
+			"type": "object",
+			"default": {
+				"show": true,
+				"icon": "",
+				"text": ""
+			},
+			"wpdefcsGroup": "content"
+		},
+		"heading": {
+			"type": "object",
+			"default": {
+				"text": "",
+				"level": 2,
+				"highlight": ""
+			},
+			"wpdefcsGroup": "content"
+		},
+		"description": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"button": {
+			"type": "object",
+			"default": {
+				"text": "",
+				"url": "",
+				"opensInNewTab": false,
+				"icon": ""
+			},
+			"wpdefcsGroup": "content"
+		},
+		"showTitle": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "content"
+		},
+		"showDescription": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "content"
+		},
+		"showButton": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "content"
+		},
+		"mode": {
+			"type": "string",
+			"enum": [
+				"date",
+				"sale",
+				"recurring",
+				"visitor"
+			],
+			"default": "date",
+			"wpdefcsGroup": "content"
+		},
+		"endDate": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"productSource": {
+			"type": "string",
+			"enum": [
+				"manual",
+				"page"
+			],
+			"default": "manual",
+			"wpdefcsGroup": "content"
+		},
+		"productId": {
+			"type": "integer",
+			"default": 0,
+			"wpdefcsGroup": "content"
+		},
+		"recurTime": {
+			"type": "string",
+			"default": "16:00",
+			"wpdefcsGroup": "content"
+		},
+		"recurDays": {
+			"type": "array",
+			"items": {
+				"type": "integer"
+			},
+			"default": [
+				0,
+				1,
+				2,
+				3,
+				4,
+				5,
+				6
+			],
+			"wpdefcsGroup": "content"
+		},
+		"visitorMinutes": {
+			"type": "integer",
+			"default": 15,
+			"wpdefcsGroup": "content"
+		},
+		"visitorRestart": {
+			"type": "string",
+			"enum": [
+				"never",
+				"visit"
+			],
+			"default": "never",
+			"wpdefcsGroup": "content"
+		},
+		"offerName": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"onEnd": {
+			"type": "string",
+			"enum": [
+				"message",
+				"hide",
+				"zeros",
+				"redirect"
+			],
+			"default": "message",
+			"wpdefcsGroup": "content"
+		},
+		"endMessage": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"endUrl": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"showDays": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "content"
+		},
+		"showHours": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "content"
+		},
+		"showMinutes": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "content"
+		},
+		"showSeconds": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "content"
+		},
+		"unitLabels": {
+			"type": "object",
+			"default": {
+				"days": "",
+				"hours": "",
+				"minutes": "",
+				"seconds": ""
+			},
+			"wpdefcsGroup": "content"
+		},
+		"urgentMinutes": {
+			"type": "integer",
+			"default": 0,
+			"wpdefcsGroup": "content"
+		},
+		"spanDays": {
+			"type": "integer",
+			"default": 7,
+			"wpdefcsGroup": "content"
+		},
+		"backgroundImageId": {
+			"type": "integer",
+			"default": 0,
+			"wpdefcsGroup": "content"
+		},
+		"backgroundFocalX": {
+			"type": "number",
+			"default": 0.5,
+			"wpdefcsGroup": "content"
+		},
+		"backgroundFocalY": {
+			"type": "number",
+			"default": 0.5,
+			"wpdefcsGroup": "content"
+		},
+		"layoutName": {
+			"type": "string",
+			"enum": [
+				"boxes",
+				"cards",
+				"rings",
+				"plain",
+				"bar"
+			],
+			"default": "boxes",
+			"wpdefcsGroup": "layout"
+		},
+		"timerPlace": {
+			"type": "string",
+			"enum": [
+				"below",
+				"side"
+			],
+			"default": "below",
+			"wpdefcsGroup": "layout"
+		},
+		"showUnitLabels": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "layout"
+		},
+		"unitLabelPlace": {
+			"type": "string",
+			"enum": [
+				"below",
+				"above"
+			],
+			"default": "below",
+			"wpdefcsGroup": "layout"
+		},
+		"leadingZeros": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "layout"
+		},
+		"separator": {
+			"type": "string",
+			"enum": [
+				"none",
+				"colon",
+				"dot",
+				"line"
+			],
+			"default": "none",
+			"wpdefcsGroup": "layout"
+		},
+		"unitShadow": {
+			"type": "boolean",
+			"default": false,
+			"wpdefcsGroup": "layout"
+		},
+		"ringWidth": {
+			"type": "string",
+			"enum": [
+				"regular",
+				"thin",
+				"thick"
+			],
+			"default": "regular",
+			"wpdefcsGroup": "layout"
+		},
+		"numberWeight": {
+			"type": "string",
+			"enum": [
+				"",
+				"400",
+				"500",
+				"600",
+				"700",
+				"800",
+				"900"
+			],
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"backgroundOverlayStrength": {
+			"type": "integer",
+			"default": 0,
+			"wpdefcsGroup": "layout"
+		},
+		"labelAlign": {
+			"type": "string",
+			"enum": [
+				"start",
+				"center",
+				"end"
+			],
+			"default": "center",
+			"wpdefcsGroup": "layout"
+		},
+		"titleAlign": {
+			"type": "string",
+			"enum": [
+				"start",
+				"center",
+				"end"
+			],
+			"default": "center",
+			"wpdefcsGroup": "layout"
+		},
+		"descriptionAlign": {
+			"type": "string",
+			"enum": [
+				"start",
+				"center",
+				"end"
+			],
+			"default": "center",
+			"wpdefcsGroup": "layout"
+		},
+		"timerAlign": {
+			"type": "string",
+			"enum": [
+				"start",
+				"center",
+				"end"
+			],
+			"default": "center",
+			"wpdefcsGroup": "layout"
+		},
+		"buttonAlign": {
+			"type": "string",
+			"enum": [
+				"start",
+				"center",
+				"end"
+			],
+			"default": "center",
+			"wpdefcsGroup": "layout"
+		},
+		"labelStyle": {
+			"type": "string",
+			"enum": [
+				"pill",
+				"plain"
+			],
+			"default": "pill",
+			"wpdefcsGroup": "layout"
+		},
+		"titleUppercase": {
+			"type": "boolean",
+			"default": false,
+			"wpdefcsGroup": "layout"
+		},
+		"titleWeight": {
+			"type": "string",
+			"enum": [
+				"",
+				"400",
+				"500",
+				"600",
+				"700",
+				"800",
+				"900"
+			],
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"titleFont": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"labelFont": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"numberFont": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"unitLabelFont": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"buttonFont": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"labelSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"titleSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"descriptionSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"numberSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"unitLabelSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"messageSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"buttonSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"unitGap": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"unitPadding": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"paddingY": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"paddingX": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"labelRadius": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"unitRadius": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"buttonRadius": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"accentColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"surfaceColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"inkColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"labelColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"labelBackgroundColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"titleColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"highlightColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"descriptionColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"numberColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"unitBackgroundColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"unitBorderColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"unitLabelColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"separatorColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"trackColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"progressColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"urgentColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"messageColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"buttonTextColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"buttonBackgroundColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"backgroundOverlayColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"colorScheme": {
+			"type": "string",
+			"enum": [
+				"light",
+				"dark"
+			],
+			"default": "light",
+			"wpdefcsGroup": "color"
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true,
+			"padding": false,
+			"__experimentalDefaultControls": {
+				"margin": false
+			}
+		},
+		"typography": {
+			"__experimentalFontFamily": true,
+			"__experimentalDefaultControls": {
+				"fontFamily": true
+			}
+		}
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php",
+	"viewScriptModule": "file:./view.js"
+}

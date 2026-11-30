@@ -1,0 +1,60 @@
+// The tab of Commerce Studio in the data of a product.
+.wpdefcs-product-content {
+	padding: 12px;
+}
+
+.wpdefcs-product-content .wpdefcs-product-content__intro,
+.wpdefcs-product-content .wpdefcs-product-content__help {
+	margin: 0 0 12px;
+	padding: 0;
+	color: #50575e;
+}
+
+.wpdefcs-product-content__group {
+	margin: 0 0 20px;
+	padding: 12px 16px 16px;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+}
+
+.wpdefcs-product-content .wpdefcs-product-content__title {
+	margin: 0 0 6px;
+	padding: 0;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.wpdefcs-product-content__item {
+	margin: 0 0 12px;
+	padding: 12px;
+	background: #f6f7f7;
+	border-radius: 4px;
+}
+
+.wpdefcs-product-content .wpdefcs-product-content__field {
+	margin: 0 0 8px;
+	padding: 0;
+}
+
+.wpdefcs-product-content .wpdefcs-product-content__field label {
+	display: block;
+	float: none;
+	width: auto;
+	margin: 0 0 4px;
+	padding: 0;
+	font-weight: 600;
+}
+
+.wpdefcs-product-content .wpdefcs-product-content__field input[type="text"],
+.wpdefcs-product-content .wpdefcs-product-content__field textarea {
+	float: none;
+	width: 100%;
+	max-width: 640px;
+	height: auto;
+}
+
+.wpdefcs-product-content .wpdefcs-product-content__remove,
+.wpdefcs-product-content .wpdefcs-product-content__add {
+	margin: 0;
+	padding: 0;
+}

@@ -14,6 +14,8 @@ const defaultConfig = require( '@wordpress/scripts/config/webpack.config' );
 const HERO = 'blocks/product-hero';
 const SHEETS = [
 	'layout-split',
+	'layout-spotlight',
+	'layout-immersive',
 	// The quick buy dialog, which a page loads only for a button that opens it.
 	'quick-buy',
 ];
@@ -132,6 +134,11 @@ function withSheets( config ) {
 			// Not "admin": `wp i18n make-json` reads "admin.js" as a ".min.js"
 			// file and names its translations for "a.js", which WordPress never asks for.
 			'library/screen': path.resolve( __dirname, 'src/library/screen.js' ),
+			// The tab of the plugin in the data of a product, in the dashboard.
+			'product-content/index': path.resolve(
+				__dirname,
+				'src/product-content/index.js'
+			),
 		} ),
 		plugins: [
 			...( config.plugins ?? [] ),
@@ -148,7 +155,9 @@ function withSheets( config ) {
  * would stay behind and a page could name an old one. It is a hook of the
  * compiler, not a line of this file, so that whatever only reads the file (a
  * resolver of imports of the editor or of the lint) never empties the folder.
- * The folders of fonts and images are kept, as the default keeps them.
+ * The folders of fonts and images are kept, as the default keeps them, and
+ * the one of the pictures of the patterns, whose source (src/patterns/) does
+ * not go in the ZIP: there they are in build/patterns/ only.
  */
 class CleanBuild {
 	/**
@@ -167,7 +176,7 @@ class CleanBuild {
 
 			this.done = true;
 			fs.readdirSync( this.folder )
-				.filter( ( name ) => ! /^(fonts|images)$/.test( name ) )
+				.filter( ( name ) => ! /^(fonts|images|patterns)$/.test( name ) )
 				.forEach( ( name ) =>
 					fs.rmSync( path.join( this.folder, name ), {
 						recursive: true,
@@ -213,14 +222,85 @@ function withHashedPieces( config ) {
 	};
 }
 
+/**
+ * What comes with the plugin as it is goes to build/, which is what a site
+ * serves: the fonts (src/fonts/, with their licenses) to build/fonts/, and the
+ * pictures of the patterns (src/patterns/) to build/patterns/.
+ */
+const COPIED = [ 'fonts', 'patterns' ];
+
+class CopyFolders {
+	apply( compiler ) {
+		const { Compilation, sources } = compiler.webpack;
+
+		compiler.hooks.thisCompilation.tap( 'CopyFolders', ( compilation ) => {
+			compilation.hooks.processAssets.tap(
+				{
+					name: 'CopyFolders',
+					stage: Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL,
+				},
+				() => {
+					COPIED.forEach( ( name ) => {
+						const folder = path.resolve( __dirname, 'src', name );
+
+						if ( ! fs.existsSync( folder ) ) {
+							return;
+						}
+
+						compilation.contextDependencies.add( folder );
+
+						// A file that is no longer in the folder (a picture
+						// renamed, or taken away) does not stay in its copy,
+						// which the cleaning of the build leaves alone.
+						const built = path.resolve( __dirname, 'build', name );
+
+						if ( fs.existsSync( built ) ) {
+							const kept = new Set( fs.readdirSync( folder ) );
+
+							fs.readdirSync( built ).forEach( ( item ) => {
+								if ( ! kept.has( item ) ) {
+									fs.rmSync( path.join( built, item ), {
+										force: true,
+									} );
+								}
+							} );
+						}
+
+						fs.readdirSync( folder ).forEach( ( item ) => {
+							const file = path.join( folder, item );
+
+							compilation.fileDependencies.add( file );
+							compilation.emitAsset(
+								`${ name }/${ item }`,
+								new sources.RawSource( fs.readFileSync( file ) )
+							);
+						} );
+					} );
+				}
+			);
+		} );
+	}
+}
+
+/**
+ * @param {Object} config The configuration of the scripts.
+ * @return {Object} The same, with the copy of the folders in its plugins.
+ */
+function withFonts( config ) {
+	return {
+		...config,
+		plugins: [ ...( config.plugins ?? [] ), new CopyFolders() ],
+	};
+}
+
 // With the experimental modules, the default is two configurations: the
-// scripts, and the modules. The sheets go with the scripts.
+// scripts, and the modules. The sheets and the fonts go with the scripts.
 module.exports = Array.isArray( defaultConfig )
 	? [
-			withCleaning( withSheets( defaultConfig[ 0 ] ) ),
+			withCleaning( withFonts( withSheets( defaultConfig[ 0 ] ) ) ),
 			...defaultConfig.slice( 1 ).map( withHashedPieces ),
 		]
-	: withCleaning( withSheets( defaultConfig ) );
+	: withCleaning( withFonts( withSheets( defaultConfig ) ) );
 
 // For the test of the hook.
 Object.defineProperty( module.exports, 'CleanBuild', { value: CleanBuild } );

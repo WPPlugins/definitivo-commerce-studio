@@ -7,6 +7,7 @@ import {
 	SelectControl,
 	TextControl,
 	TextareaControl,
+	ToggleControl,
 } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 
@@ -29,17 +30,52 @@ export const HEADING_TAGS = [
  */
 export function HeaderLabelField( { attributes, setAttributes } ) {
 	return (
-		<TextControl
-			__next40pxDefaultSize
+		<>
+			<ShowField
+				label={ __( 'Show the label', 'definitivo-commerce-studio' ) }
+				name="showHeaderLabel"
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+			/>
+			{ false !== attributes.showHeaderLabel && (
+				<TextControl
+					__next40pxDefaultSize
+					__nextHasNoMarginBottom
+					className="wpdefcs-panel-field"
+					label={ __( 'Label', 'definitivo-commerce-studio' ) }
+					help={ __(
+						'A few words above the title, such as “Best sellers”.',
+						'definitivo-commerce-studio'
+					) }
+					value={ attributes.headerLabel ?? '' }
+					onChange={ ( headerLabel ) =>
+						setAttributes( { headerLabel } )
+					}
+				/>
+			) }
+		</>
+	);
+}
+
+/**
+ * The switch that shows or hides an element of the heading. What was written
+ * stays, to come back when it is turned on again.
+ *
+ * @param {Object}                    props
+ * @param {string}                    props.label         Label of the switch.
+ * @param {string}                    props.name          Attribute of the switch.
+ * @param {Object}                    props.attributes    Block attributes.
+ * @param {(changes: Object) => void} props.setAttributes Updates the attributes.
+ * @return {Object} The switch.
+ */
+export function ShowField( { label, name, attributes, setAttributes } ) {
+	return (
+		<ToggleControl
 			__nextHasNoMarginBottom
 			className="wpdefcs-panel-field"
-			label={ __( 'Label', 'definitivo-commerce-studio' ) }
-			help={ __(
-				'A few words above the title, such as “Best sellers”.',
-				'definitivo-commerce-studio'
-			) }
-			value={ attributes.headerLabel ?? '' }
-			onChange={ ( headerLabel ) => setAttributes( { headerLabel } ) }
+			label={ label }
+			checked={ false !== attributes[ name ] }
+			onChange={ ( value ) => setAttributes( { [ name ]: value } ) }
 		/>
 	);
 }
@@ -61,46 +97,67 @@ export default function ListHeadingPanel( { attributes, setAttributes } ) {
 				attributes={ attributes }
 				setAttributes={ setAttributes }
 			/>
-			<TextControl
-				__next40pxDefaultSize
-				__nextHasNoMarginBottom
-				className="wpdefcs-panel-field"
-				label={ __( 'Title', 'definitivo-commerce-studio' ) }
-				value={ attributes.title ?? '' }
-				onChange={ set( 'title' ) }
+			<ShowField
+				label={ __( 'Show the title', 'definitivo-commerce-studio' ) }
+				name="showTitle"
+				attributes={ attributes }
+				setAttributes={ setAttributes }
 			/>
-			<TextControl
-				__next40pxDefaultSize
-				__nextHasNoMarginBottom
-				className="wpdefcs-panel-field"
-				label={ __(
-					'Words to highlight',
-					'definitivo-commerce-studio'
-				) }
-				help={ __(
-					'Words of the title, as they are written in it, that take the accent color.',
-					'definitivo-commerce-studio'
-				) }
-				value={ attributes.titleHighlight ?? '' }
-				onChange={ set( 'titleHighlight' ) }
+			{ false !== attributes.showTitle && (
+				<>
+					<TextControl
+						__next40pxDefaultSize
+						__nextHasNoMarginBottom
+						className="wpdefcs-panel-field"
+						label={ __( 'Title', 'definitivo-commerce-studio' ) }
+						value={ attributes.title ?? '' }
+						onChange={ set( 'title' ) }
+					/>
+					<TextControl
+						__next40pxDefaultSize
+						__nextHasNoMarginBottom
+						className="wpdefcs-panel-field"
+						label={ __(
+							'Words to highlight',
+							'definitivo-commerce-studio'
+						) }
+						help={ __(
+							'Words of the title, as they are written in it, that take the accent color.',
+							'definitivo-commerce-studio'
+						) }
+						value={ attributes.titleHighlight ?? '' }
+						onChange={ set( 'titleHighlight' ) }
+					/>
+					<SelectControl
+						__next40pxDefaultSize
+						__nextHasNoMarginBottom
+						className="wpdefcs-panel-field"
+						label={ __(
+							'Title level',
+							'definitivo-commerce-studio'
+						) }
+						value={ attributes.headingTag }
+						options={ HEADING_TAGS }
+						onChange={ set( 'headingTag' ) }
+					/>
+				</>
+			) }
+			<ShowField
+				label={ __( 'Show the text', 'definitivo-commerce-studio' ) }
+				name="showSubtitle"
+				attributes={ attributes }
+				setAttributes={ setAttributes }
 			/>
-			<TextareaControl
-				__nextHasNoMarginBottom
-				className="wpdefcs-panel-field"
-				label={ __( 'Text', 'definitivo-commerce-studio' ) }
-				rows={ 3 }
-				value={ attributes.subtitle ?? '' }
-				onChange={ set( 'subtitle' ) }
-			/>
-			<SelectControl
-				__next40pxDefaultSize
-				__nextHasNoMarginBottom
-				className="wpdefcs-panel-field"
-				label={ __( 'Title level', 'definitivo-commerce-studio' ) }
-				value={ attributes.headingTag }
-				options={ HEADING_TAGS }
-				onChange={ set( 'headingTag' ) }
-			/>
+			{ false !== attributes.showSubtitle && (
+				<TextareaControl
+					__nextHasNoMarginBottom
+					className="wpdefcs-panel-field"
+					label={ __( 'Text', 'definitivo-commerce-studio' ) }
+					rows={ 3 }
+					value={ attributes.subtitle ?? '' }
+					onChange={ set( 'subtitle' ) }
+				/>
+			) }
 		</PanelBody>
 	);
 }

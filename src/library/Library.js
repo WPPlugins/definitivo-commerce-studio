@@ -1,24 +1,53 @@
-import {
-	Button,
-	SearchControl,
-	Spinner,
-	ToggleControl,
-} from '@wordpress/components';
+import { Button, Notice, SearchControl, Spinner } from '@wordpress/components';
+import apiFetch from '@wordpress/api-fetch';
 import { store as coreStore } from '@wordpress/core-data';
 import { useSelect } from '@wordpress/data';
 import { useEffect, useMemo, useRef, useState } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 
-import ProductPicker from '../editor/ProductPicker';
+import ProductChoice from './ProductChoice';
+import TemplateStep from './TemplateStep';
+import { isTemplate } from './templates';
 import {
 	applyProduct,
 	filterPages,
+	getKind,
+	getMissingParts,
+	getProductNeeds,
 	getLandingPages,
 	getPreviewUrl,
 	getSettings,
 	getTopics,
-	hasProductBlocks,
+	groupVariants,
+	asksForProduct,
 } from './patterns';
+
+// What a product may be missing for a landing page, as the library says it.
+const MISSING_LABELS = {
+	highlights: __(
+		'Highlights (the Commerce Studio tab of the product)',
+		'definitivo-commerce-studio'
+	),
+	questions: __(
+		'Questions and answers (the Commerce Studio tab of the product)',
+		'definitivo-commerce-studio'
+	),
+	reviews: __( 'Reviews of buyers', 'definitivo-commerce-studio' ),
+	specifications: __(
+		'Enough attributes, weight or dimensions for the technical sheet',
+		'definitivo-commerce-studio'
+	),
+	gallery: __( 'Photos in its gallery', 'definitivo-commerce-studio' ),
+};
+
+// What can be done with a template of the store, wherever the library is.
+const TEMPLATE_ACTIONS = [
+	{
+		mode: 'template',
+		variant: 'primary',
+		label: __( 'Use this template', 'definitivo-commerce-studio' ),
+	},
+];
 
 // How wide the page is drawn for the preview of a computer: when the window
 // has less room, the page is drawn at this width and shown smaller, so that
@@ -44,20 +73,61 @@ const DEVICES = [
 	},
 ];
 
+// What the large preview of a page that reads a product shows.
+const VIEWS = [
+	{
+		name: 'designed',
+		label: __( 'As designed', 'definitivo-commerce-studio' ),
+	},
+	{
+		name: 'live',
+		label: __( 'With my product', 'definitivo-commerce-studio' ),
+	},
+];
+
+/**
+ * @param {Object} page A landing page.
+ * @return {boolean} Whether the page is shown by its picture, as it was
+ * designed: one this site has, that reads a product or is of a campaign, and
+ * came with a picture. Drawn live, either would show the products of this
+ * store, or none, and not the page that was made.
+ */
+function hasDesignedPicture( page ) {
+	return (
+		! page.isLocked &&
+		// One not brought yet has only its picture: there is nothing to
+		// change to.
+		! page.isRemote &&
+		( !! page.readsProduct || !! page.isCampaign ) &&
+		!! page.image
+	);
+}
+
 /**
  * The preview of a landing page: the page the site draws for it, live, or a
  * picture of it when the page is of the paid tier and this site does not have
  * it.
  *
  * @param {Object}  props
- * @param {Object}  props.page    The landing page.
- * @param {boolean} props.isThumb Whether it is the small one of the list,
- *                                which is only looked at.
+ * @param {Object}  props.page      The landing page.
+ * @param {boolean} props.isThumb   Whether it is the small one of the list,
+ *                                  which is only looked at.
+ * @param {boolean} props.asPicture Whether the picture of the page as it was
+ *                                  designed is shown, not the live preview.
+ * @param {number}  props.productId The product chosen for the live preview,
+ *                                  or 0 for the one the site picks.
  * @return {Object} The frame.
  */
-function Preview( { page, isThumb = false } ) {
-	// A page this site does not have is shown by its picture.
-	if ( page.isLocked ) {
+export function Preview( {
+	page,
+	isThumb = false,
+	asPicture = false,
+	productId = 0,
+} ) {
+	// A page this site does not have is shown by its picture, and so are one
+	// of the templates server not brought yet and one that reads a product,
+	// when it is shown as it was designed.
+	if ( page.isLocked || page.isRemote || asPicture ) {
 		return page.image ? (
 			<img
 				className="wpdefcs-library__picture"
@@ -76,10 +146,34 @@ function Preview( { page, isThumb = false } ) {
 				}
 				loading="lazy"
 			/>
-		) : null;
+		) : (
+			// One that came without a picture keeps the place of it.
+			<span className="wpdefcs-library__picture wpdefcs-library__picture--none">
+				<svg
+					viewBox="0 0 24 24"
+					width="48"
+					height="48"
+					aria-hidden="true"
+					focusable="false"
+				>
+					<path
+						fill="currentColor"
+						d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2Zm.5 16a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5v-2.4l3.6-3.6 2.9 2.9 4.5-4.5 4 4V19Zm0-5.7-4-4-4.5 4.5-2.9-2.9-3.6 3.6V5a.5.5 0 0 1 .5-.5h14a.5.5 0 0 1 .5.5v8.3ZM8.5 7a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"
+					/>
+				</svg>
+				{ ! isThumb && (
+					<span>
+						{ __(
+							'This landing page has no picture yet.',
+							'definitivo-commerce-studio'
+						) }
+					</span>
+				) }
+			</span>
+		);
 	}
 
-	const url = getPreviewUrl( page.slug );
+	const url = getPreviewUrl( page.slug, undefined, productId );
 
 	if ( ! url ) {
 		return null;
@@ -89,6 +183,8 @@ function Preview( { page, isThumb = false } ) {
 		<iframe
 			className="wpdefcs-library__frame"
 			src={ url }
+			// The page is looked at, not used: no script runs in the frame.
+			sandbox="allow-same-origin"
 			loading={ isThumb ? 'lazy' : undefined }
 			tabIndex={ isThumb ? -1 : undefined }
 			aria-hidden={ isThumb ? 'true' : undefined }
@@ -106,7 +202,7 @@ function Preview( { page, isThumb = false } ) {
  *
  * @return {Object} The mark.
  */
-function PaidBadge() {
+export function PaidBadge() {
 	return (
 		<span className="wpdefcs-library__badge">
 			{ __( 'Pro', 'definitivo-commerce-studio' ) }
@@ -115,7 +211,184 @@ function PaidBadge() {
 }
 
 /**
+ * What the library says of the landing pages of the paid plugin, whose list
+ * comes from a server: an invitation to see them, with what turning the list
+ * on does, or where the ones shown come from and the way to stop.
+ *
+ * @return {Object|null} The notice; nothing where the list cannot be turned
+ *                       on or off (in the editor, or for who may not).
+ */
+export function CatalogNotice() {
+	const { isOn, host, connectUrl, disconnectUrl } =
+		getSettings().catalog ?? {};
+
+	if ( isOn && disconnectUrl ) {
+		return (
+			<p className="wpdefcs-library__catalog wpdefcs-library__catalog--on">
+				{ sprintf(
+					/* translators: %s: address of a server, such as templates.example.com. */
+					__(
+						'The landing pages of the online library and the Pro ones shown here are listed by %s.',
+						'definitivo-commerce-studio'
+					),
+					host
+				) }{ ' ' }
+				<a href={ disconnectUrl }>
+					{ __( 'Turn it off', 'definitivo-commerce-studio' ) }
+				</a>
+			</p>
+		);
+	}
+
+	if ( isOn || ! connectUrl ) {
+		return null;
+	}
+
+	return (
+		<div className="wpdefcs-library__catalog">
+			<div className="wpdefcs-library__catalog-text">
+				<strong>
+					{ __(
+						'Get more free landing pages from the online library',
+						'definitivo-commerce-studio'
+					) }
+				</strong>
+				<p>
+					{ sprintf(
+						/* translators: %s: address of a server, such as templates.example.com. */
+						__(
+							'More free landing pages, and the ones of Commerce Studio Pro, are kept on %s. Turning the online library on makes this site ask that server for their list when you open this screen, and for a landing page and its pictures when you use it. Nothing about your site or your store is sent.',
+							'definitivo-commerce-studio'
+						),
+						host
+					) }
+				</p>
+			</div>
+			<Button variant="secondary" href={ connectUrl }>
+				{ __(
+					'Turn the online library on',
+					'definitivo-commerce-studio'
+				) }
+			</Button>
+		</div>
+	);
+}
+
+/**
+ * What a store with no products is told: the previews that read a product are
+ * incomplete, and a sample product may be added, by who may add one. The
+ * library is loaded again after it is, so every preview is drawn with it.
+ *
+ * @return {Object|null} The notice; nothing in a store that has a product.
+ */
+function StoreNotice() {
+	const store = getSettings().store;
+	const [ isAdding, setIsAdding ] = useState( false );
+	const [ hasFailed, setHasFailed ] = useState( false );
+
+	if ( ! store || store.hasProduct ) {
+		return null;
+	}
+
+	const add = () => {
+		setIsAdding( true );
+		setHasFailed( false );
+		apiFetch( { path: store.samplePath, method: 'POST' } )
+			.then( () => window.location.reload() )
+			.catch( () => {
+				setIsAdding( false );
+				setHasFailed( true );
+			} );
+	};
+
+	return (
+		<Notice
+			className="wpdefcs-library__store-notice"
+			status={ hasFailed ? 'error' : 'warning' }
+			isDismissible={ false }
+		>
+			<p>
+				{ hasFailed
+					? __(
+							'The sample product could not be added. Try again, or add a product of your own.',
+							'definitivo-commerce-studio'
+						)
+					: __(
+							'Your store has no products yet, so the templates that read a product are shown incomplete. Add a product to see them whole.',
+							'definitivo-commerce-studio'
+						) }
+			</p>
+			{ store.samplePath && (
+				<Button
+					variant="secondary"
+					isBusy={ isAdding }
+					disabled={ isAdding }
+					accessibleWhenDisabled
+					onClick={ add }
+				>
+					{ __(
+						'Add a sample product',
+						'definitivo-commerce-studio'
+					) }
+				</Button>
+			) }
+		</Notice>
+	);
+}
+
+/**
+ * The colors a page comes in, to choose one: a dot for each, in the color of
+ * the page with a ring in the one of its accent.
+ *
+ * @param {Object}                 props
+ * @param {Object[]}               props.pages     The page in each color.
+ * @param {string}                 props.chosen    Slug of the one in view.
+ * @param {(page: Object) => void} props.onChoose  Called with the page of a dot.
+ * @param {boolean}                props.hasLabels Whether the name of each
+ *                                                 color is written beside
+ *                                                 its dot.
+ * @return {Object} The dots.
+ */
+function Swatches( { pages, chosen, onChoose, hasLabels = false } ) {
+	return (
+		<div
+			className={
+				hasLabels
+					? 'wpdefcs-library__swatches wpdefcs-library__swatches--labeled'
+					: 'wpdefcs-library__swatches'
+			}
+			role="group"
+			aria-label={ __( 'Color', 'definitivo-commerce-studio' ) }
+		>
+			{ pages.map( ( page ) => (
+				<button
+					key={ page.slug }
+					type="button"
+					className="wpdefcs-library__swatch"
+					aria-pressed={ page.slug === chosen }
+					aria-label={ hasLabels ? undefined : page.variant.label }
+					title={ hasLabels ? undefined : page.variant.label }
+					onClick={ () => onChoose( page ) }
+				>
+					<span
+						className="wpdefcs-library__swatch-dot"
+						aria-hidden="true"
+						style={ {
+							'--wpdefcs-swatch': page.variant.color || '#fff',
+							'--wpdefcs-swatch-accent':
+								page.variant.accent || '#0c1530',
+						} }
+					/>
+					{ hasLabels && page.variant.label }
+				</button>
+			) ) }
+		</div>
+	);
+}
+
+/**
  * The list of landing pages: the topics, the search and a card for each page.
+ * The colors of one page are one card, which shows the color chosen on it.
  *
  * @param {Object}                 props
  * @param {Object[]}               props.pages    Landing pages.
@@ -126,8 +399,10 @@ function PaidBadge() {
 function PageList( { pages, topics, onChoose } ) {
 	const [ topic, setTopic ] = useState( '' );
 	const [ search, setSearch ] = useState( '' );
-	const [ onlyFree, setOnlyFree ] = useState( false );
-	const shown = filterPages( pages, topic, search, onlyFree );
+	const [ tier, setTier ] = useState( '' );
+	// The color in view on each card that has more than one, by its key.
+	const [ picked, setPicked ] = useState( {} );
+	const shown = groupVariants( filterPages( pages, topic, search, tier ) );
 	const hasPaid = pages.some( ( page ) => page.isPaid );
 
 	return (
@@ -169,16 +444,50 @@ function PageList( { pages, topics, onChoose } ) {
 					</div>
 				) }
 				{ hasPaid && (
-					<ToggleControl
-						__nextHasNoMarginBottom
-						className="wpdefcs-library__free"
-						label={ __(
-							'Only free',
+					<div
+						className="wpdefcs-library__tiers"
+						role="group"
+						aria-label={ __(
+							'Plan',
 							'definitivo-commerce-studio'
 						) }
-						checked={ onlyFree }
-						onChange={ setOnlyFree }
-					/>
+					>
+						{ [
+							{
+								name: '',
+								label: __(
+									'All',
+									'definitivo-commerce-studio'
+								),
+							},
+							{
+								name: 'free',
+								label: __(
+									'Free',
+									'definitivo-commerce-studio'
+								),
+							},
+							{
+								name: 'pro',
+								label: __(
+									'PRO',
+									'definitivo-commerce-studio'
+								),
+							},
+						].map( ( item ) => (
+							<Button
+								key={ item.name }
+								size="compact"
+								variant={
+									tier === item.name ? 'primary' : 'secondary'
+								}
+								aria-pressed={ tier === item.name }
+								onClick={ () => setTier( item.name ) }
+							>
+								{ item.label }
+							</Button>
+						) ) }
+					</div>
 				) }
 				<SearchControl
 					__nextHasNoMarginBottom
@@ -191,6 +500,7 @@ function PageList( { pages, topics, onChoose } ) {
 					onChange={ setSearch }
 				/>
 			</div>
+			<StoreNotice />
 			<p className="wpdefcs-library__count" role="status">
 				{ sprintf(
 					/* translators: %d: number of landing pages. */
@@ -205,27 +515,68 @@ function PageList( { pages, topics, onChoose } ) {
 			</p>
 			{ shown.length > 0 ? (
 				<ul className="wpdefcs-library__grid">
-					{ shown.map( ( page ) => (
-						<li key={ page.slug } className="wpdefcs-library__item">
-							<button
-								type="button"
-								className={
-									page.isLocked
-										? 'wpdefcs-library__card wpdefcs-library__card--locked'
-										: 'wpdefcs-library__card'
-								}
-								onClick={ () => onChoose( page ) }
+					{ shown.map( ( entry ) => {
+						const page =
+							entry.pages.find(
+								( item ) =>
+									item.slug ===
+									( picked[ entry.key ] ?? entry.first )
+							) ?? entry.pages[ 0 ];
+						const hasColors = entry.pages.length > 1;
+
+						return (
+							<li
+								key={ entry.key }
+								className="wpdefcs-library__item"
 							>
-								<span className="wpdefcs-library__thumb">
-									<Preview page={ page } isThumb />
-								</span>
-								<span className="wpdefcs-library__name">
-									{ page.title }
-									{ page.isPaid && <PaidBadge /> }
-								</span>
-							</button>
-						</li>
-					) ) }
+								<button
+									type="button"
+									className={ [
+										'wpdefcs-library__card',
+										page.isLocked &&
+											'wpdefcs-library__card--locked',
+										hasColors &&
+											'wpdefcs-library__card--colors',
+									]
+										.filter( Boolean )
+										.join( ' ' ) }
+									onClick={ () => onChoose( page ) }
+								>
+									<span className="wpdefcs-library__thumb">
+										<Preview
+											key={ page.slug }
+											page={ page }
+											isThumb
+											asPicture={ hasDesignedPicture(
+												page
+											) }
+										/>
+										{ getKind( page ) && (
+											<span className="wpdefcs-library__kind">
+												{ getKind( page ) }
+											</span>
+										) }
+									</span>
+									<span className="wpdefcs-library__name">
+										{ hasColors ? entry.name : page.title }
+										{ page.isPaid && <PaidBadge /> }
+									</span>
+								</button>
+								{ hasColors && (
+									<Swatches
+										pages={ entry.pages }
+										chosen={ page.slug }
+										onChoose={ ( item ) =>
+											setPicked( ( before ) => ( {
+												...before,
+												[ entry.key ]: item.slug,
+											} ) )
+										}
+									/>
+								) }
+							</li>
+						);
+					} ) }
 				</ul>
 			) : (
 				<p className="wpdefcs-library__none">
@@ -235,6 +586,7 @@ function PageList( { pages, topics, onChoose } ) {
 					) }
 				</p>
 			) }
+			<CatalogNotice />
 		</div>
 	);
 }
@@ -243,18 +595,49 @@ function PageList( { pages, topics, onChoose } ) {
  * One landing page: its preview, large and at the width of each device, and
  * the buttons that use it.
  *
- * @param {Object}                 props
- * @param {Object}                 props.page    The landing page.
- * @param {Object[]}               props.actions What can be done with it: mode,
- *                                               label and variant of a button.
- * @param {boolean}                props.isBusy  Whether an action is under way.
- * @param {() => void}             props.onBack  Goes back to the list.
- * @param {(mode: string) => void} props.onUse   Called with the mode of the
- *                                               button that was pressed.
+ * @param {Object}                    props
+ * @param {Object}                    props.page      The landing page.
+ * @param {Object[]}                  props.colors    The same page in each of its
+ *                                                    colors, when it has more
+ *                                                    than one.
+ * @param {Object[]}                  props.actions   What can be done with it: mode,
+ *                                                    label and variant of a button.
+ * @param {boolean}                   props.isBusy    Whether an action is under way.
+ * @param {() => void}                props.onBack    Goes back to the list.
+ * @param {(mode: string) => void}    props.onUse     Called with the mode of the
+ *                                                    button that was pressed.
+ * @param {(page: Object) => void}    props.onSwitch  Called with the page in
+ *                                                    the color that was chosen.
+ * @param {?Object}                   props.product   The product chosen for the
+ *                                                    preview: ID and title.
+ * @param {(product: Object) => void} props.onProduct Called with the product
+ *                                                    chosen for the preview.
  * @return {Object} The view.
  */
-function PageDetails( { page, actions, isBusy, onBack, onUse } ) {
+function PageDetails( {
+	page,
+	colors = [],
+	actions,
+	isBusy,
+	onBack,
+	onUse,
+	onSwitch,
+	product = null,
+	onProduct = () => {},
+} ) {
 	const [ device, setDevice ] = useState( 'desktop' );
+	// Whether the list of products to choose from, for the preview, is open.
+	const [ isChoosing, setIsChoosing ] = useState( false );
+	// A page that reads a product is shown first as it was designed, and then,
+	// when asked, with a product of this store.
+	const hasPicture = hasDesignedPicture( page );
+	const [ view, setView ] = useState( 'designed' );
+	const asPicture = hasPicture && 'designed' === view;
+	// What a page this site does not have asks for, when it is not the plugin.
+	const { locked, store } = getSettings();
+	// What the card of the product of the preview shows: the one chosen or,
+	// with none, the one the site picks, which the server names.
+	const inPreview = product ?? store?.example ?? null;
 	const width = DEVICES.find( ( item ) => item.name === device ).width;
 	const screen = useRef( null );
 	const [ room, setRoom ] = useState( { width: 0, height: 0 } );
@@ -282,6 +665,8 @@ function PageDetails( { page, actions, isBusy, onBack, onUse } ) {
 	const scale =
 		'desktop' === device &&
 		! page.isLocked &&
+		! page.isRemote &&
+		! asPicture &&
 		room.width > 0 &&
 		room.width < DESKTOP_WIDTH
 			? room.width / DESKTOP_WIDTH
@@ -309,7 +694,116 @@ function PageDetails( { page, actions, isBusy, onBack, onUse } ) {
 						{ page.description }
 					</p>
 				) }
-				{ ! page.isLocked && (
+				{ colors.length > 1 && (
+					<Swatches
+						pages={ colors }
+						chosen={ page.slug }
+						onChoose={ onSwitch }
+						hasLabels
+					/>
+				) }
+				{ hasPicture && ! page.isCampaign && (
+					<div
+						className="wpdefcs-library__devices wpdefcs-library__views"
+						role="group"
+						aria-label={ __(
+							'What the preview shows',
+							'definitivo-commerce-studio'
+						) }
+					>
+						{ VIEWS.map( ( item ) => (
+							<Button
+								key={ item.name }
+								size="compact"
+								variant={
+									view === item.name ? 'primary' : 'secondary'
+								}
+								aria-pressed={ view === item.name }
+								onClick={ () => setView( item.name ) }
+							>
+								{ item.label }
+							</Button>
+						) ) }
+					</div>
+				) }
+				{ hasPicture &&
+					! asPicture &&
+					! page.isCampaign &&
+					! page.isRemote && (
+						<div className="wpdefcs-library__shown">
+							<div className="wpdefcs-library__shown-row">
+								<span
+									className="wpdefcs-library__shown-photo"
+									aria-hidden="true"
+								>
+									{ inPreview?.image ? (
+										<img src={ inPreview.image } alt="" />
+									) : (
+										<svg
+											viewBox="0 0 24 24"
+											width="22"
+											height="22"
+											focusable="false"
+										>
+											<path
+												fill="none"
+												stroke="currentColor"
+												strokeWidth="1.6"
+												strokeLinecap="round"
+												strokeLinejoin="round"
+												d="M6 8h12l-1 12H7L6 8Zm3 0V6.5a3 3 0 0 1 6 0V8"
+											/>
+										</svg>
+									) }
+								</span>
+								<p className="wpdefcs-library__shown-text">
+									<span className="wpdefcs-library__shown-label">
+										{ __(
+											'In the preview',
+											'definitivo-commerce-studio'
+										) }
+									</span>
+									<strong>
+										{ inPreview
+											? inPreview.title
+											: __(
+													'A product picked from your store',
+													'definitivo-commerce-studio'
+												) }
+									</strong>
+								</p>
+								<Button
+									className="wpdefcs-library__shown-button"
+									size="compact"
+									variant="secondary"
+									aria-expanded={ isChoosing }
+									onClick={ () =>
+										setIsChoosing( ! isChoosing )
+									}
+								>
+									{ isChoosing
+										? __(
+												'Close',
+												'definitivo-commerce-studio'
+											)
+										: __(
+												'Change',
+												'definitivo-commerce-studio'
+											) }
+								</Button>
+							</div>
+							{ isChoosing && (
+								<ProductChoice
+									productId={ inPreview?.id ?? 0 }
+									onChange={ ( id, chosen ) => {
+										onProduct( chosen );
+										setIsChoosing( false );
+									} }
+								/>
+							) }
+						</div>
+					) }
+				{ ! page.isLocked && ! page.isRemote && ! asPicture && (
 					<div
 						className="wpdefcs-library__devices"
 						role="group"
@@ -338,12 +832,20 @@ function PageDetails( { page, actions, isBusy, onBack, onUse } ) {
 				{ page.isLocked ? (
 					<>
 						<p className="wpdefcs-library__locked">
-							{ __(
-								'This landing page comes with Commerce Studio Pro.',
-								'definitivo-commerce-studio'
-							) }
+							{ locked?.message ||
+								__(
+									'This landing page comes with Commerce Studio Pro.',
+									'definitivo-commerce-studio'
+								) }
 						</p>
-						{ getSettings().proUrl && (
+						{ locked?.url && (
+							<div className="wpdefcs-library__actions">
+								<Button variant="primary" href={ locked.url }>
+									{ locked.label }
+								</Button>
+							</div>
+						) }
+						{ ! locked && getSettings().proUrl && (
 							<div className="wpdefcs-library__actions">
 								<Button
 									variant="primary"
@@ -380,17 +882,60 @@ function PageDetails( { page, actions, isBusy, onBack, onUse } ) {
 								</Button>
 							) ) }
 						</div>
+						{ page.isRemote && (
+							<p className="wpdefcs-library__note">
+								{ __(
+									'This landing page is in the online library: it is brought to your site, with its pictures, when you use it.',
+									'definitivo-commerce-studio'
+								) }
+							</p>
+						) }
 						<p className="wpdefcs-library__note">
-							{ __(
-								'The preview shows the products of your store. After it is on the page, every text, photo and color is changed in the sidebar of each block.',
-								'definitivo-commerce-studio'
-							) }
+							{ asPicture &&
+								! page.isCampaign &&
+								__(
+									'The picture shows it as it was designed, with a sample product. Choose “With my product” to see it with a product of your store.',
+									'definitivo-commerce-studio'
+								) }
+							{ asPicture &&
+								page.isCampaign &&
+								__(
+									'The picture shows it as it was designed, with sample products. On your page the blocks of products come empty: choose the products of each one in the editor.',
+									'definitivo-commerce-studio'
+								) }
+							{ ! asPicture &&
+								page.isRemote &&
+								( page.readsProduct
+									? __(
+											'The picture shows it as it was designed, with a sample product. On your page it is drawn with the product you choose.',
+											'definitivo-commerce-studio'
+										)
+									: __(
+											'The picture shows it as it was designed. After it is on the page, every text, photo and color is changed in the sidebar of each block.',
+											'definitivo-commerce-studio'
+										) ) }
+							{ ! asPicture &&
+								! page.isRemote &&
+								( isTemplate( page )
+									? __(
+											'The preview shows a product of your store. After it is used, the template is changed in the editor of the site, in Appearance.',
+											'definitivo-commerce-studio'
+										)
+									: __(
+											'The preview shows the products of your store. After it is on the page, every text, photo and color is changed in the sidebar of each block.',
+											'definitivo-commerce-studio'
+										) ) }
 						</p>
 					</>
 				) }
 			</div>
 			<div className="wpdefcs-library__stage">
-				<div className="wpdefcs-library__window" style={ { width } }>
+				<div
+					className="wpdefcs-library__window"
+					style={ {
+						width: asPicture || page.isRemote ? '100%' : width,
+					} }
+				>
 					<div className="wpdefcs-library__chrome" aria-hidden="true">
 						<span />
 						<span />
@@ -400,7 +945,7 @@ function PageDetails( { page, actions, isBusy, onBack, onUse } ) {
 						ref={ screen }
 						className={ [
 							'wpdefcs-library__screen',
-							page.isLocked
+							page.isLocked || page.isRemote || asPicture
 								? 'wpdefcs-library__screen--picture'
 								: '',
 							scale < 1 ? 'wpdefcs-library__screen--scaled' : '',
@@ -419,7 +964,11 @@ function PageDetails( { page, actions, isBusy, onBack, onUse } ) {
 								: undefined
 						}
 					>
-						<Preview page={ page } />
+						<Preview
+							page={ page }
+							asPicture={ asPicture }
+							productId={ product?.id ?? 0 }
+						/>
 					</div>
 				</div>
 			</div>
@@ -439,17 +988,54 @@ function PageDetails( { page, actions, isBusy, onBack, onUse } ) {
  * @param {() => void}                  props.onBack   Goes back to the page.
  * @param {(productId: number) => void} props.onChoose Called with the product,
  *                                                     or 0 to leave it for later.
+ * @param {number}                      props.initial  The product chosen for
+ *                                                     the preview, or 0.
  * @return {Object} The step.
  */
-function ProductStep( { page, isBusy, onBack, onChoose } ) {
-	const [ productId, setProductId ] = useState( 0 );
+function ProductStep( { page, isBusy, onBack, onChoose, initial = 0 } ) {
+	// It starts with the product chosen for the preview, when there was one.
+	const [ productId, setProductId ] = useState( initial );
+	// What the product chosen has, as the server says it.
+	const [ summary, setSummary ] = useState( null );
+	const needs = useMemo(
+		() => getProductNeeds( page.content ),
+		[ page.content ]
+	);
+
+	useEffect( () => {
+		let isCurrent = true;
+
+		setSummary( null );
+
+		if ( ! productId || 0 === Object.keys( needs ).length ) {
+			return undefined;
+		}
+
+		apiFetch( { path: `/wpdefcs/v1/product-content/${ productId }` } )
+			.then( ( answer ) => {
+				if ( isCurrent ) {
+					setSummary( answer );
+				}
+			} )
+			.catch( () => {} );
+
+		return () => {
+			isCurrent = false;
+		};
+	}, [ productId, needs ] );
+
+	const missing = summary ? getMissingParts( needs, summary ) : [];
 
 	return (
 		<div className="wpdefcs-library__step">
 			<div className="wpdefcs-library__step-card">
 				<div className="wpdefcs-library__step-page" aria-hidden="true">
 					<span className="wpdefcs-library__thumb">
-						<Preview page={ page } isThumb />
+						<Preview
+							page={ page }
+							isThumb
+							asPicture={ hasDesignedPicture( page ) }
+						/>
 					</span>
 					<span className="wpdefcs-library__step-name">
 						{ page.title }
@@ -482,19 +1068,47 @@ function ProductStep( { page, isBusy, onBack, onChoose } ) {
 							'definitivo-commerce-studio'
 						) }
 					</p>
-					<ProductPicker
-						max={ 1 }
-						productIds={ productId ? [ productId ] : [] }
-						onChange={ ( ids ) => setProductId( ids[ 0 ] ?? 0 ) }
-						label={ __(
-							'Choose a product',
-							'definitivo-commerce-studio'
-						) }
-						help={ __(
-							'Type to search the catalog.',
-							'definitivo-commerce-studio'
-						) }
+					<ProductChoice
+						productId={ productId }
+						onChange={ setProductId }
 					/>
+					{ missing.length > 0 && (
+						<Notice status="warning" isDismissible={ false }>
+							<p className="wpdefcs-library__missing-title">
+								{ __(
+									'This product does not have everything this page shows:',
+									'definitivo-commerce-studio'
+								) }
+							</p>
+							<ul className="wpdefcs-library__missing">
+								{ missing.map( ( part ) => (
+									<li key={ part }>
+										{ MISSING_LABELS[ part ] ?? part }
+									</li>
+								) ) }
+							</ul>
+							<p>
+								{ __(
+									'The sections that show them are left out of the page until the product has them. You can go on and fill them in later.',
+									'definitivo-commerce-studio'
+								) }
+							</p>
+							{ summary?.editUrl && (
+								<p>
+									<a
+										href={ summary.editUrl }
+										target="_blank"
+										rel="noopener noreferrer"
+									>
+										{ __(
+											'Open the product in the store ↗',
+											'definitivo-commerce-studio'
+										) }
+									</a>
+								</p>
+							) }
+						</Notice>
+					) }
 					<div className="wpdefcs-library__actions">
 						<Button
 							variant="primary"
@@ -544,6 +1158,8 @@ export default function Library( { actions, isBusy = false, onUse } ) {
 	const [ chosen, setChosen ] = useState( null );
 	// The way the page is to be used, while its product is being asked.
 	const [ asking, setAsking ] = useState( null );
+	// Whether the content of a page is being made ready to be used.
+	const [ isPreparing, setIsPreparing ] = useState( false );
 	const { patterns, isLoading } = useSelect( ( select ) => {
 		const core = select( coreStore );
 
@@ -554,6 +1170,9 @@ export default function Library( { actions, isBusy = false, onUse } ) {
 	}, [] );
 	const pages = useMemo( () => getLandingPages( patterns ), [ patterns ] );
 	const topics = useMemo( () => getTopics( pages ), [ pages ] );
+	// The product chosen for the preview: it is kept from one page to the
+	// next, and it is the one the page is first offered with when used.
+	const [ shown, setShown ] = useState( null );
 
 	if ( isLoading ) {
 		return (
@@ -563,21 +1182,73 @@ export default function Library( { actions, isBusy = false, onUse } ) {
 		);
 	}
 
+	// A page may have something to do before it is used, such as bringing its
+	// pictures to the media library: who has it gives the address that does it, and
+	// answers with the content to use. Without an answer, the page is used as
+	// it is. The product is put in the content after that.
+	const use = ( page, mode, productId = 0 ) => {
+		const finish = ( content ) =>
+			onUse(
+				{ ...page, content: applyProduct( content, productId ) },
+				mode
+			);
+		const settings = getSettings();
+		const own = settings.ownPrepare ?? {};
+		// A page of this plugin that comes with pictures is made ready by
+		// the plugin itself; a paid one, by the plugin that brought it.
+		let path = '';
+
+		if ( ( own.slugs ?? [] ).includes( page.slug ) ) {
+			path = own.path;
+		} else if ( page.isPaid ) {
+			path = settings.preparePath;
+		}
+
+		if ( ! path ) {
+			finish( page.content );
+			return;
+		}
+
+		setIsPreparing( true );
+		apiFetch( { path, method: 'POST', data: { slug: page.slug } } )
+			.then( ( answer ) =>
+				'string' === typeof answer?.content && answer.content
+					? answer.content
+					: page.content
+			)
+			.catch( () => page.content )
+			.then( ( content ) => {
+				setIsPreparing( false );
+				finish( content );
+			} );
+	};
+
+	// A template of the store is not put on a page: it is saved as a template
+	// of the site, after it is said which products it is for.
+	if ( chosen && asking && isTemplate( chosen ) ) {
+		return (
+			<TemplateStep
+				page={ chosen }
+				thumb={
+					<Preview
+						page={ chosen }
+						isThumb
+						asPicture={ hasDesignedPicture( chosen ) }
+					/>
+				}
+				onBack={ () => setAsking( null ) }
+			/>
+		);
+	}
+
 	if ( chosen && asking ) {
 		return (
 			<ProductStep
 				page={ chosen }
-				isBusy={ isBusy }
+				isBusy={ isBusy || isPreparing }
+				initial={ shown?.id ?? 0 }
 				onBack={ () => setAsking( null ) }
-				onChoose={ ( productId ) =>
-					onUse(
-						{
-							...chosen,
-							content: applyProduct( chosen.content, productId ),
-						},
-						asking
-					)
-				}
+				onChoose={ ( productId ) => use( chosen, asking, productId ) }
 			/>
 		);
 	}
@@ -586,13 +1257,24 @@ export default function Library( { actions, isBusy = false, onUse } ) {
 		return (
 			<PageDetails
 				page={ chosen }
-				actions={ actions }
-				isBusy={ isBusy }
+				// The same page in its other colors, to change to.
+				colors={
+					groupVariants( pages ).find( ( entry ) =>
+						entry.pages.some(
+							( item ) => item.slug === chosen.slug
+						)
+					)?.pages ?? []
+				}
+				onSwitch={ setChosen }
+				product={ shown }
+				onProduct={ setShown }
+				actions={ isTemplate( chosen ) ? TEMPLATE_ACTIONS : actions }
+				isBusy={ isBusy || isPreparing }
 				onBack={ () => setChosen( null ) }
 				onUse={ ( mode ) =>
-					hasProductBlocks( chosen.content )
+					isTemplate( chosen ) || asksForProduct( chosen )
 						? setAsking( mode )
-						: onUse( chosen, mode )
+						: use( chosen, mode )
 				}
 			/>
 		);

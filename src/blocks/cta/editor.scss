@@ -1,0 +1,106 @@
+// Preview: links are not followed inside the editor.
+.wpdefcs-cta-editor a {
+	pointer-events: none;
+}
+
+// What the server says in the place of a block with nothing to show.
+.wpdefcs-cta__notice {
+	padding: 1rem 1.25rem;
+	color: #1e1e1e;
+	font-size: 13px;
+	line-height: 1.5;
+	background: #f6f7f7;
+	border-left: 4px solid #757575;
+}
+
+.wpdefcs-cta__notice p {
+	margin: 0;
+}
+
+// The sidebar: the fields of a panel, one under the other.
+.wpdefcs-cta-fields {
+	display: grid;
+	gap: 1rem;
+}
+
+.wpdefcs-cta-fields > * {
+	margin: 0;
+}
+
+// One note of the list of the sidebar.
+.wpdefcs-cta-item {
+	display: grid;
+	gap: 0.5rem;
+	padding: 0.75rem;
+	border: 1px solid #e0e0e0;
+	border-radius: 4px;
+}
+
+.wpdefcs-cta-actions {
+	display: flex;
+	gap: 0.25rem;
+	justify-content: flex-end;
+}
+
+// The block with nothing written: a drawing of the layout, in soft shapes,
+// and one line that says where the content is written.
+.wpdefcs-cta-empty {
+	display: grid;
+	gap: 1rem;
+	padding: 1.5rem;
+	background: #f4f6fb;
+	border: 1px dashed #b9c4d8;
+	border-radius: 8px;
+}
+
+.wpdefcs-cta-empty__drawing {
+	display: grid;
+	grid-template-columns: 3fr 1fr;
+	gap: 2rem;
+	align-items: center;
+}
+
+.wpdefcs-cta-empty__text {
+	display: grid;
+	gap: 0.75rem;
+}
+
+.wpdefcs-cta-empty__text span {
+	height: 0.6rem;
+	background: #cfd8e6;
+	border-radius: 999px;
+}
+
+.wpdefcs-cta-empty__text span:nth-child(1) {
+	width: 25%;
+}
+
+.wpdefcs-cta-empty__text span:nth-child(2) {
+	width: 80%;
+	height: 2rem;
+	background: #9fb0c9;
+}
+
+.wpdefcs-cta-empty__text span:nth-child(3) {
+	width: 30%;
+	height: 1.5rem;
+	background: #9fb0c9;
+}
+
+.wpdefcs-cta-empty__photo {
+	aspect-ratio: 4 / 5;
+	background: #cfd8e6;
+	border-radius: 4px;
+	transform: rotate(4deg);
+}
+
+.wpdefcs-cta-empty__hint {
+	margin: 0;
+	color: #1e1e1e;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.wpdefcs-cta-empty__hint strong {
+	display: block;
+}

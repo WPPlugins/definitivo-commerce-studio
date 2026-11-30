@@ -6,6 +6,6 @@ return array(
 	'dependencies' => array(
 		
 	),
-	'version' => 'be5dca5135318a863368',
+	'version' => 'b9600fa8bec084f38013',
 	'type' => 'module'
 );

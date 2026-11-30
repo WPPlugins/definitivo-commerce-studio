@@ -8,6 +8,7 @@
 namespace WPDef\CommerceStudio\Blocks\ProductScrolling;
 
 use WPDef\CommerceStudio\Blocks\ProductScrolling;
+use WPDef\CommerceStudio\Design\Design;
 use WPDef\CommerceStudio\Design\ProductList;
 use WPDef\CommerceStudio\ProductQuery;
 
@@ -137,8 +138,8 @@ final class Header {
 	 */
 	public static function render( array $attributes, string $controls, bool $is_preview ): string {
 		$root     = ProductScrolling::ROOT;
-		$title    = $is_preview ? '' : self::get_rich_text( $attributes, 'title' );
-		$subtitle = $is_preview ? '' : self::get_rich_text( $attributes, 'subtitle' );
+		$title    = $is_preview || ! Design::is_shown( $attributes, 'showTitle' ) ? '' : self::get_rich_text( $attributes, 'title' );
+		$subtitle = $is_preview || ! Design::is_shown( $attributes, 'showSubtitle' ) ? '' : self::get_rich_text( $attributes, 'subtitle' );
 		$view_all = $is_preview ? null : self::get_view_all( $attributes );
 		$label    = $is_preview ? '' : ProductList::render_label( $attributes, $root );
 

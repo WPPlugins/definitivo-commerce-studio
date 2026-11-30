@@ -11,8 +11,11 @@ use WPDef\CommerceStudio\Design\Backdrop;
 use WPDef\CommerceStudio\Design\BlockWidth;
 use WPDef\CommerceStudio\Design\CssValue;
 use WPDef\CommerceStudio\Design\Design;
+use WPDef\CommerceStudio\Design\Picture;
 use WPDef\CommerceStudio\Design\Scheme;
+use WPDef\CommerceStudio\Design\Spacing;
 use WPDef\CommerceStudio\EditorPreview;
+use WPDef\CommerceStudio\Fonts;
 use WPDef\CommerceStudio\Icons;
 use WPDef\CommerceStudio\ProductMarkup;
 
@@ -46,6 +49,12 @@ final class Header {
 	const ROOT = 'wpdefcs-header';
 
 	/**
+	 * The elements with a font of their own: the attribute and the name of the
+	 * element in the classes and the variables.
+	 */
+	const FONTS = array( 'brandFont' => 'brand' );
+
+	/**
 	 * Allowed values for the enumerated design attributes, default first.
 	 */
 	const DESIGN_CHOICES = array(
@@ -56,7 +65,7 @@ final class Header {
 	 * What is shown unless the block turns it off, and what is off unless it
 	 * turns it on.
 	 */
-	const SWITCHES     = array( 'showLine' );
+	const SWITCHES     = array( 'showLine', 'smoothScroll' );
 	const SWITCHES_OFF = array( 'sticky' );
 
 	/**
@@ -184,6 +193,8 @@ final class Header {
 
 		$design['colorScheme']  = Scheme::get( $attributes );
 		$design['backdrop']     = Backdrop::get_variables( $attributes );
+		$design['spacing']      = Spacing::get_variables( $attributes, self::ROOT );
+		$design['fonts']        = Fonts::get( $attributes, self::FONTS );
 		$design['hasBackdrop']  = Backdrop::get_image_id( $attributes ) > 0;
 		$design['blockWidth']   = BlockWidth::get_block_width( $attributes['blockWidth'] ?? '' );
 		$design['contentWidth'] = BlockWidth::get_content_width( $attributes['contentWidth'] ?? '' );
@@ -244,6 +255,7 @@ final class Header {
 		$flags = array(
 			'sticky'            => $design['sticky'],
 			'has-line'          => $design['showLine'],
+			'smooth'            => $design['smoothScroll'],
 			'has-backdrop'      => $design['hasBackdrop'],
 			'scheme-dark'       => Scheme::is_dark( $design ),
 			'block-capped'      => $design['blockWidth'] > 0,
@@ -259,7 +271,7 @@ final class Header {
 			}
 		}
 
-		return implode( ' ', $classes );
+		return implode( ' ', array_merge( $classes, Fonts::classes( $design['fonts'], self::ROOT ) ) );
 	}
 
 	/**
@@ -311,7 +323,9 @@ final class Header {
 			$variables['--wpdefcs-header-content-width'] = $design['contentWidth'] . 'px';
 		}
 
-		return CssValue::declarations( $variables + $design['backdrop'] );
+		$variables = array_merge( $variables, Fonts::variables( $design['fonts'], self::ROOT ) );
+
+		return CssValue::declarations( $variables + $design['backdrop'] + $design['spacing'] );
 	}
 
 	/**
@@ -327,10 +341,10 @@ final class Header {
 		$image_id = absint( $brand['imageId'] ?? 0 );
 		$logo     = '';
 
-		if ( $image_id && wp_attachment_is_image( $image_id ) ) {
+		if ( $image_id && Picture::is_image( $image_id ) ) {
 			// The logo says the name when the name is not written beside it.
 			$logo = wp_kses(
-				wp_get_attachment_image(
+				Picture::get_image(
 					$image_id,
 					'medium',
 					false,

@@ -5,6 +5,8 @@
  * the page, the photo in view is marked and the next two come beside it.
  */
 
+import { enhanceZoom } from '../../zoom/zoom';
+
 const ROOT = 'wpdefcs-gallery';
 
 function enhance( viewer ) {
@@ -143,3 +145,6 @@ function enhance( viewer ) {
 document
 	.querySelectorAll( '[data-wpdefcs-gallery]' )
 	.forEach( ( viewer ) => enhance( viewer ) );
+
+// The photos that open large when they are clicked, where the block has them.
+enhanceZoom();

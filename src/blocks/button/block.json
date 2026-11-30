@@ -1,0 +1,243 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wpdefcs/button",
+	"version": "1.1.0",
+	"title": "Button",
+	"category": "definitivo-commerce-studio",
+	"icon": "button",
+	"description": "A button with its own colors under the pointer, hover effects, an icon and sizes. It leads to any address, or to a product: its page, the cart or the checkout.",
+	"keywords": [
+		"button",
+		"link",
+		"call to action",
+		"buy",
+		"cart",
+		"checkout",
+		"hover"
+	],
+	"textdomain": "definitivo-commerce-studio",
+	"attributes": {
+		"text": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"url": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"opensInNewTab": {
+			"type": "boolean",
+			"default": false,
+			"wpdefcsGroup": "content"
+		},
+		"noFollow": {
+			"type": "boolean",
+			"default": false,
+			"wpdefcsGroup": "content"
+		},
+		"productSource": {
+			"type": "string",
+			"enum": [
+				"none",
+				"manual",
+				"page"
+			],
+			"default": "none",
+			"wpdefcsGroup": "content"
+		},
+		"productId": {
+			"type": "integer",
+			"default": 0,
+			"wpdefcsGroup": "content"
+		},
+		"productAction": {
+			"type": "string",
+			"enum": [
+				"product",
+				"cart",
+				"checkout"
+			],
+			"default": "product",
+			"wpdefcsGroup": "content"
+		},
+		"showPrice": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "content"
+		},
+		"icon": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"iconPosition": {
+			"type": "string",
+			"enum": [
+				"after",
+				"before"
+			],
+			"default": "after",
+			"wpdefcsGroup": "layout"
+		},
+		"variant": {
+			"type": "string",
+			"enum": [
+				"fill",
+				"outline",
+				"ghost",
+				"link"
+			],
+			"default": "fill",
+			"wpdefcsGroup": "layout"
+		},
+		"size": {
+			"type": "string",
+			"enum": [
+				"medium",
+				"small",
+				"large"
+			],
+			"default": "medium",
+			"wpdefcsGroup": "layout"
+		},
+		"buttonAlign": {
+			"type": "string",
+			"enum": [
+				"start",
+				"center",
+				"end"
+			],
+			"default": "start",
+			"wpdefcsGroup": "layout"
+		},
+		"fullWidth": {
+			"type": "boolean",
+			"default": false,
+			"wpdefcsGroup": "layout"
+		},
+		"hoverEffect": {
+			"type": "string",
+			"enum": [
+				"lift",
+				"none",
+				"grow",
+				"sweep",
+				"icon"
+			],
+			"default": "lift",
+			"wpdefcsGroup": "layout"
+		},
+		"uppercase": {
+			"type": "boolean",
+			"default": false,
+			"wpdefcsGroup": "layout"
+		},
+		"shadow": {
+			"type": "boolean",
+			"default": false,
+			"wpdefcsGroup": "layout"
+		},
+		"fontWeight": {
+			"type": "string",
+			"enum": [
+				"",
+				"400",
+				"500",
+				"600",
+				"700",
+				"800",
+				"900"
+			],
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"textSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"radius": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"paddingY": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"paddingX": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"lineWidth": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"letterSpacing": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"iconSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"inkColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"fillColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"lineColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"hoverInkColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"hoverFillColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"hoverLineColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"textFont": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"spacing": {
+			"margin": true,
+			"padding": false,
+			"__experimentalDefaultControls": {
+				"margin": false
+			}
+		}
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

@@ -2,7 +2,7 @@
   "$schema": "https://schemas.wp.org/trunk/block.json",
   "apiVersion": 3,
   "name": "wpdefcs/footer",
-  "version": "1.0.1",
+  "version": "1.0.0",
   "title": "Page Footer",
   "category": "definitivo-commerce-studio",
   "icon": "align-full-width",
@@ -60,6 +60,11 @@
       "default": "",
       "wpdefcsGroup": "content"
     },
+    "showDescription": {
+      "type": "boolean",
+      "default": true,
+      "wpdefcsGroup": "content"
+    },
     "newsletter": {
       "type": "object",
       "default": {
@@ -102,6 +107,11 @@
       "default": "",
       "wpdefcsGroup": "content"
     },
+    "showCopyright": {
+      "type": "boolean",
+      "default": true,
+      "wpdefcsGroup": "content"
+    },
     "payments": {
       "type": "object",
       "default": {
@@ -126,6 +136,11 @@
     "social": {
       "type": "array",
       "default": [],
+      "wpdefcsGroup": "content"
+    },
+    "showSocial": {
+      "type": "boolean",
+      "default": true,
       "wpdefcsGroup": "content"
     },
     "backgroundImageId": {
@@ -158,12 +173,22 @@
       "default": "",
       "wpdefcsGroup": "layout"
     },
+    "brandFont": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "layout"
+    },
     "logoHeight": {
       "type": "string",
       "default": "",
       "wpdefcsGroup": "layout"
     },
     "headingSize": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "layout"
+    },
+    "headingFont": {
       "type": "string",
       "default": "",
       "wpdefcsGroup": "layout"
@@ -276,6 +301,16 @@
       ],
       "default": "light",
       "wpdefcsGroup": "color"
+    },
+    "paddingY": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "layout"
+    },
+    "paddingX": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "layout"
     }
   },
   "supports": {
@@ -290,6 +325,12 @@
       "padding": false,
       "__experimentalDefaultControls": {
         "margin": false
+      }
+    },
+    "typography": {
+      "__experimentalFontFamily": true,
+      "__experimentalDefaultControls": {
+        "fontFamily": true
       }
     }
   },

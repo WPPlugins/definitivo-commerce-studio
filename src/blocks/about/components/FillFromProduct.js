@@ -13,12 +13,15 @@ import ProductPicker from '../../../editor/ProductPicker';
  * @return {string} Its text, with the spaces between its parts as one.
  */
 export function toPlainText( html ) {
-	const holder = document.createElement( 'div' );
-
-	holder.innerHTML = String( html ?? '' ).replace(
-		/<\/(p|li|h[1-6]|div)>|<br\s*\/?>/gi,
-		'$& '
-	);
+	// Read in a document of its own, which runs nothing of what it is given:
+	// the description of a product may carry markup that would run here.
+	const holder = new window.DOMParser().parseFromString(
+		String( html ?? '' ).replace(
+			/<\/(p|li|h[1-6]|div)>|<br\s*\/?>/gi,
+			'$& '
+		),
+		'text/html'
+	).body;
 
 	return decodeEntities( holder.textContent ?? '' )
 		.replace( /\s+/g, ' ' )

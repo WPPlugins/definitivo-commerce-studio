@@ -10,6 +10,7 @@ namespace WPDef\CommerceStudio\Design;
 
 use WC_Product;
 use WPDef\CommerceStudio\Blocks\About;
+use WPDef\CommerceStudio\Fonts;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -47,6 +48,26 @@ final class ProductList {
 	const MAX_LABEL_LENGTH = 60;
 
 	/**
+	 * The elements of the heading of a list with a font of their own: the
+	 * attribute and the name of the element in the class and the variable.
+	 */
+	const FONTS = array( 'headerTitleFont' => 'header-title' );
+
+	/**
+	 * The classes that say which elements of the heading have a font of their
+	 * own, to add to the ones of the root.
+	 *
+	 * @param array  $attributes Block attributes.
+	 * @param string $root       Root class of the block.
+	 * @return string Empty, or the classes after a space.
+	 */
+	public static function get_font_classes( array $attributes, string $root ): string {
+		$classes = Fonts::classes( Fonts::get( $attributes, self::FONTS ), $root );
+
+		return $classes ? ' ' . implode( ' ', $classes ) : '';
+	}
+
+	/**
 	 * The colors the list is drawn with: the accent the owner chose, or the
 	 * one of the scheme, the text that is read over it, and the background of
 	 * the scheme, which the cards are made from.
@@ -60,11 +81,20 @@ final class ProductList {
 
 		$accent = '' !== $accent ? $accent : Scheme::get_accent( $attributes );
 
-		return array(
+		$variables = array(
 			'--wpdefcs-accent'    => $accent,
 			'--wpdefcs-on-accent' => About::get_on_accent( $accent ),
 			'--wpdefcs-paper'     => $theme['paper'],
 		);
+
+		// The soft light of the accent at the top of the block, until it is turned off.
+		if ( false === ( $attributes['showGlow'] ?? true ) ) {
+			$variables['--wpdefcs-glow'] = 'none';
+		}
+
+		$variables = array_merge( $variables, Fonts::variables( Fonts::get( $attributes, self::FONTS ), 'wpdefcs' ) );
+
+		return $variables;
 	}
 
 	/**
@@ -88,7 +118,7 @@ final class ProductList {
 	 * @return string Empty when the block has none.
 	 */
 	public static function render_label( array $attributes, string $root ): string {
-		$label = self::clean_text( $attributes['headerLabel'] ?? '', self::MAX_LABEL_LENGTH );
+		$label = Design::is_shown( $attributes, 'showHeaderLabel' ) ? self::clean_text( $attributes['headerLabel'] ?? '', self::MAX_LABEL_LENGTH ) : '';
 
 		return '' !== $label
 			? sprintf( '<p class="%1$s__header-label">%2$s</p>', esc_attr( $root ), esc_html( $label ) )

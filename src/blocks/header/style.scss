@@ -1,4 +1,5 @@
 @use "../../styles/backdrop" as *;
+@use "../../styles/font" as *;
 
 // The Page Header block: the bar at the top of a landing page, with the
 // brand, the links to the sections of the page and a button.
@@ -46,6 +47,15 @@ html:has(.wpdefcs-header--sticky) {
 	scroll-padding-block-start: 6rem;
 }
 
+// A link of the bar to a section of the page scrolls to it instead of jumping
+// there. Not for who asked the system for less motion.
+@media (prefers-reduced-motion: no-preference) {
+
+	html:has(.wpdefcs-header--smooth) {
+		scroll-behavior: smooth;
+	}
+}
+
 // What is said to a screen reader and not shown.
 .wpdefcs-header__reader {
 	position: absolute;
@@ -90,7 +100,7 @@ html:has(.wpdefcs-header--sticky) {
 .wpdefcs-header__shell {
 	// The room at the sides of the content, which is outside its width: the
 	// content starts where the content of the other blocks of the page does.
-	--wpdefcs-header-side: clamp(1.25rem, 4cqi, 2.5rem);
+	--wpdefcs-header-side: var(--wpdefcs-header-pad-x, clamp(1.25rem, 4cqi, 2.5rem));
 
 	position: relative;
 	display: flex;
@@ -102,7 +112,7 @@ html:has(.wpdefcs-header--sticky) {
 	width: 100%;
 	min-height: 4.5rem;
 	margin-inline: auto;
-	padding: 0.75rem var(--wpdefcs-header-side);
+	padding: var(--wpdefcs-header-pad-y, 0.75rem) var(--wpdefcs-header-side);
 }
 
 .wpdefcs-header--content-capped .wpdefcs-header__shell {
@@ -419,4 +429,12 @@ html:has(.wpdefcs-header--sticky) {
 // block are placed by the block.
 .wpdefcs-header.wpdefcs-header.wpdefcs-header .wp-block-button {
 	margin-block-end: 0;
+}
+
+@include block-font("wpdefcs-header");
+
+// An element in a font of its own, when the owner chose one. The root is
+// repeated to win over the font of the block.
+.wpdefcs-header.wpdefcs-header.wpdefcs-header--has-brand-font .wpdefcs-header__brand {
+	font-family: var(--wpdefcs-header-brand-font);
 }

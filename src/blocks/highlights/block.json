@@ -1,0 +1,437 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "wpdefcs/highlights",
+	"version": "1.1.0",
+	"title": "Product Highlights",
+	"category": "definitivo-commerce-studio",
+	"icon": "star-filled",
+	"description": "What makes a product worth buying, as a mosaic: a tall photo with a figure over it, the highlights in numbered cards and a second photo, written by you or taken from the product.",
+	"keywords": [
+		"highlights",
+		"features",
+		"benefits",
+		"mosaic",
+		"product",
+		"landing"
+	],
+	"textdomain": "definitivo-commerce-studio",
+	"attributes": {
+		"align": {
+			"type": "string",
+			"default": "full",
+			"wpdefcsGroup": "content"
+		},
+		"blockWidth": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"blockRadius": {
+			"type": "string",
+			"enum": [
+				"",
+				"none",
+				"small",
+				"medium",
+				"large"
+			],
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"contentWidth": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"label": {
+			"type": "object",
+			"default": {
+				"show": true,
+				"icon": "",
+				"text": ""
+			},
+			"wpdefcsGroup": "content"
+		},
+		"heading": {
+			"type": "object",
+			"default": {
+				"text": "",
+				"level": 2,
+				"highlight": ""
+			},
+			"wpdefcsGroup": "content"
+		},
+		"description": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"showTitle": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "content"
+		},
+		"showDescription": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "content"
+		},
+		"productSource": {
+			"type": "string",
+			"enum": [
+				"none",
+				"manual",
+				"page"
+			],
+			"default": "none",
+			"wpdefcsGroup": "content"
+		},
+		"productId": {
+			"type": "integer",
+			"default": 0,
+			"wpdefcsGroup": "content"
+		},
+		"labelAlign": {
+			"type": "string",
+			"enum": [
+				"start",
+				"center",
+				"end"
+			],
+			"default": "start",
+			"wpdefcsGroup": "layout"
+		},
+		"titleAlign": {
+			"type": "string",
+			"enum": [
+				"start",
+				"center",
+				"end"
+			],
+			"default": "start",
+			"wpdefcsGroup": "layout"
+		},
+		"descriptionAlign": {
+			"type": "string",
+			"enum": [
+				"start",
+				"center",
+				"end"
+			],
+			"default": "start",
+			"wpdefcsGroup": "layout"
+		},
+		"labelStyle": {
+			"type": "string",
+			"enum": [
+				"pill",
+				"plain"
+			],
+			"default": "pill",
+			"wpdefcsGroup": "layout"
+		},
+		"titleUppercase": {
+			"type": "boolean",
+			"default": false,
+			"wpdefcsGroup": "layout"
+		},
+		"titleWeight": {
+			"type": "string",
+			"enum": [
+				"",
+				"400",
+				"500",
+				"600",
+				"700",
+				"800",
+				"900"
+			],
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"titleFont": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"labelFont": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"accentColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"surfaceColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"inkColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"labelColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"labelBackgroundColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"titleColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"highlightColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"descriptionColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"labelSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"titleSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"descriptionSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"labelRadius": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"colorScheme": {
+			"type": "string",
+			"enum": [
+				"light",
+				"dark"
+			],
+			"default": "light",
+			"wpdefcsGroup": "color"
+		},
+		"backgroundImageId": {
+			"type": "integer",
+			"default": 0,
+			"wpdefcsGroup": "content"
+		},
+		"backgroundFocalX": {
+			"type": "number",
+			"default": 0.5,
+			"wpdefcsGroup": "content"
+		},
+		"backgroundFocalY": {
+			"type": "number",
+			"default": 0.5,
+			"wpdefcsGroup": "content"
+		},
+		"backgroundOverlayStrength": {
+			"type": "integer",
+			"default": 0,
+			"wpdefcsGroup": "layout"
+		},
+		"backgroundOverlayColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"items": {
+			"type": "array",
+			"default": [],
+			"wpdefcsGroup": "content"
+		},
+		"figure": {
+			"type": "object",
+			"default": {
+				"show": true,
+				"value": "",
+				"text": ""
+			},
+			"wpdefcsGroup": "content"
+		},
+		"showImage": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "content"
+		},
+		"imageId": {
+			"type": "integer",
+			"default": 0,
+			"wpdefcsGroup": "content"
+		},
+		"imageAlt": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"secondImageId": {
+			"type": "integer",
+			"default": 0,
+			"wpdefcsGroup": "content"
+		},
+		"secondImageAlt": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"galleryStart": {
+			"type": "integer",
+			"default": 1,
+			"wpdefcsGroup": "content"
+		},
+		"itemTitleUppercase": {
+			"type": "boolean",
+			"default": false,
+			"wpdefcsGroup": "layout"
+		},
+		"numberFont": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"itemTitleFont": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"figureFont": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"numberSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"itemTitleSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"itemTextSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"figureSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"figureTextSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"cardRadius": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"cardGap": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"cardBackgroundColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"cardTextColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"firstCardBackgroundColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"firstCardTextColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"numberColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"lineColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"figureColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"overlayColor": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "color"
+		},
+		"overlayStrength": {
+			"type": "integer",
+			"default": 70,
+			"wpdefcsGroup": "color"
+		},
+		"paddingY": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"paddingX": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		}
+	},
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true,
+			"padding": false,
+			"__experimentalDefaultControls": {
+				"margin": false
+			}
+		},
+		"typography": {
+			"__experimentalFontFamily": true,
+			"__experimentalDefaultControls": {
+				"fontFamily": true
+			}
+		}
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

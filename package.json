@@ -1,6 +1,6 @@
 {
 	"name": "definitivo-commerce-studio",
-	"version": "1.0.1",
+	"version": "1.2.0",
 	"description": "Blocks with ready-made layouts and landing pages for WooCommerce and Gutenberg.",
 	"private": true,
 	"author": "WP Definitivo",
@@ -14,16 +14,16 @@
 		"patterns",
 		"src",
 		"!src/**/test",
+		"!src/patterns",
 		"webpack.config.js",
 		"guard-build-php.js"
 	],
 	"scripts": {
 		"build": "wp-scripts build --blocks-manifest --experimental-modules && node guard-build-php.js",
 		"start": "wp-scripts start --blocks-manifest --experimental-modules",
-		"plugin-zip": "wp-scripts plugin-zip",
+		"plugin-zip": "wp-scripts plugin-zip && python3 -I dev-env/bin/zip-lockfile.py",
 		"lint:js": "wp-scripts lint-js src tests includes/assets vitest.config.mjs",
 		"lint:css": "wp-scripts lint-style \"src/**/*.scss\"",
-		"test:e2e": "playwright test",
 		"test:js": "wp-scripts test-unit-js"
 	},
 	"devDependencies": {

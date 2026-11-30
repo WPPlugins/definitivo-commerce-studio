@@ -1,5 +1,6 @@
 @use "../../styles/backdrop" as *;
 @use "../../styles/placeholder" as *;
+@use "../../styles/font" as *;
 
 // The Features block: a heading over a grid of cards, each one a photo behind
 // a detail of a product.
@@ -55,6 +56,12 @@
 		var(--wpdefcs-features-surface);
 }
 
+// With the light turned off the background is one flat color: no seam under
+// a title of the page or inside a column.
+.wpdefcs-features--no-glow > .wpdefcs-features__panel {
+	background: var(--wpdefcs-features-surface);
+}
+
 @include backdrop("wpdefcs-features", "wpdefcs-features__panel", var(--wpdefcs-features-surface));
 
 // A block with a width of its own: as wide as that at most, centered, with
@@ -83,9 +90,9 @@
 	// The room at the sides of the content, which is outside its width: the
 	// content is as wide as the owner says, and starts where the content of the
 	// other blocks of the page does.
-	--wpdefcs-features-side: clamp(1.25rem, 4cqi, 2.5rem);
+	--wpdefcs-features-side: var(--wpdefcs-features-pad-x, clamp(1.25rem, 4cqi, 2.5rem));
 
-	padding: clamp(2.5rem, 6cqi, 5rem) var(--wpdefcs-features-side);
+	padding: var(--wpdefcs-features-pad-y, clamp(2.5rem, 6cqi, 5rem)) var(--wpdefcs-features-side);
 }
 
 .wpdefcs-features--content-capped .wpdefcs-features__shell {
@@ -129,7 +136,9 @@
 	align-self: stretch;
 	margin-block-start: 1rem;
 	color: var(--wpdefcs-features-title-color, var(--wpdefcs-features-ink));
-	font-size: var(--wpdefcs-features-title-size, clamp(1.9rem, 4.2cqi, 3.25rem));
+	// Never so large that the longest word of the title does not fit in a
+	// line: a word is never broken in the middle (Words on the server).
+	font-size: min(var(--wpdefcs-features-title-size, clamp(1.9rem, 4.2cqi, 3.25rem)), calc(var(--wpdefcs-features-title-room, 92cqi) / (var(--wpdefcs-longest, 8) * 0.58)));
 	font-weight: 700;
 	line-height: 1.12;
 	letter-spacing: -0.02em;
@@ -498,7 +507,7 @@
 	}
 
 	.wpdefcs-features .wpdefcs-features__title {
-		font-size: min(var(--wpdefcs-features-title-size, 99rem), clamp(1.7rem, 7.6cqi, 2.4rem));
+		font-size: min(var(--wpdefcs-features-title-size, 99rem), clamp(1.7rem, 7.6cqi, 2.4rem), calc(var(--wpdefcs-features-title-room, 92cqi) / (var(--wpdefcs-longest, 8) * 0.58)));
 	}
 }
 
@@ -515,4 +524,11 @@
 .wpdefcs-features .wpdefcs-features__card--featured .wpdefcs-features__card-media > .wpdefcs-placeholder {
 	place-items: start center;
 	padding: 14% 0 0;
+}
+
+@include block-font("wpdefcs-features");
+
+// The title in a font of its own, when the owner chose one.
+.wpdefcs-features.wpdefcs-features--has-title-font .wpdefcs-features__title {
+	font-family: var(--wpdefcs-features-title-font);
 }

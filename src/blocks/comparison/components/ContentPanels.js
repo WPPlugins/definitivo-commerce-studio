@@ -169,54 +169,85 @@ export default function ContentPanels( { attributes, setAttributes } ) {
 				initialOpen
 			>
 				<div className={ FIELDS }>
-					<Text
-						label={ __( 'Title', 'definitivo-commerce-studio' ) }
-						value={ heading?.text }
-						onChange={ ( text ) => setHeading( { text } ) }
-					/>
-					<Text
-						label={ __(
-							'Words to highlight',
-							'definitivo-commerce-studio'
-						) }
-						help={ __(
-							'Words of the title, written as they are in it, that take the accent color.',
-							'definitivo-commerce-studio'
-						) }
-						value={ heading?.highlight }
-						onChange={ ( highlight ) =>
-							setHeading( { highlight } )
-						}
-					/>
-					<SelectControl
-						__next40pxDefaultSize
+					<ToggleControl
 						__nextHasNoMarginBottom
 						label={ __(
-							'Title level',
+							'Show the title',
 							'definitivo-commerce-studio'
 						) }
-						help={ __(
-							'Use H1 only when this is the main title of the page.',
-							'definitivo-commerce-studio'
-						) }
-						value={ String( heading?.level ?? 2 ) }
-						options={ HEADING_LEVELS.map( ( level ) => ( {
-							value: String( level ),
-							label: `H${ level }`,
-						} ) ) }
-						onChange={ ( level ) =>
-							setHeading( { level: Number( level ) } )
+						checked={ false !== attributes.showTitle }
+						onChange={ ( showTitle ) =>
+							setAttributes( { showTitle } )
 						}
 					/>
-					<TextareaControl
+					{ false !== attributes.showTitle && (
+						<>
+							<Text
+								label={ __(
+									'Title',
+									'definitivo-commerce-studio'
+								) }
+								value={ heading?.text }
+								onChange={ ( text ) => setHeading( { text } ) }
+							/>
+							<Text
+								label={ __(
+									'Words to highlight',
+									'definitivo-commerce-studio'
+								) }
+								help={ __(
+									'Words of the title, written as they are in it, that take the accent color.',
+									'definitivo-commerce-studio'
+								) }
+								value={ heading?.highlight }
+								onChange={ ( highlight ) =>
+									setHeading( { highlight } )
+								}
+							/>
+							<SelectControl
+								__next40pxDefaultSize
+								__nextHasNoMarginBottom
+								label={ __(
+									'Title level',
+									'definitivo-commerce-studio'
+								) }
+								help={ __(
+									'Use H1 only when this is the main title of the page.',
+									'definitivo-commerce-studio'
+								) }
+								value={ String( heading?.level ?? 2 ) }
+								options={ HEADING_LEVELS.map( ( level ) => ( {
+									value: String( level ),
+									label: `H${ level }`,
+								} ) ) }
+								onChange={ ( level ) =>
+									setHeading( { level: Number( level ) } )
+								}
+							/>
+						</>
+					) }
+					<ToggleControl
 						__nextHasNoMarginBottom
-						label={ __( 'Text', 'definitivo-commerce-studio' ) }
-						rows={ 3 }
-						value={ description ?? '' }
-						onChange={ ( text ) =>
-							setAttributes( { description: text } )
+						label={ __(
+							'Show the text',
+							'definitivo-commerce-studio'
+						) }
+						checked={ false !== attributes.showDescription }
+						onChange={ ( showDescription ) =>
+							setAttributes( { showDescription } )
 						}
 					/>
+					{ false !== attributes.showDescription && (
+						<TextareaControl
+							__nextHasNoMarginBottom
+							label={ __( 'Text', 'definitivo-commerce-studio' ) }
+							rows={ 3 }
+							value={ description ?? '' }
+							onChange={ ( text ) =>
+								setAttributes( { description: text } )
+							}
+						/>
+					) }
 				</div>
 			</PanelBody>
 

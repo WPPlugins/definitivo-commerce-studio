@@ -1424,13 +1424,18 @@ function MediaFields( { attributes, setAttributes, layout, product } ) {
 	const [ device, setDevice ] = useDevice();
 	const own = 'campaign' === attributes.imageSource && attributes.imageId > 0;
 	const launch = 'split' === layout;
+	// The Immersive has the photo behind the text: it is never cut out nor
+	// sized.
+	const cover = 'immersive' === layout;
 	const noPhoto = false === product?.media?.hasPhoto && ! own;
 	const presentation = attributes.imagePresentation ?? 'auto';
 	// Automatic follows what the server found in the photo.
 	const fills = launch && 'fill' === presentation;
 	const framed =
 		fills ||
+		cover ||
 		'frame' === presentation ||
+		( ! launch && 'fill' === presentation ) ||
 		( 'auto' === presentation && false === product?.media?.cutout );
 
 	return (
@@ -1438,7 +1443,7 @@ function MediaFields( { attributes, setAttributes, layout, product } ) {
 			{ noPhoto && (
 				<Notice status="info" isDismissible={ false }>
 					{ __(
-						'This product has no image. The Launch shows as a centered column.',
+						'This product has no image. The Hero shows as a column of text.',
 						'definitivo-commerce-studio'
 					) }
 				</Notice>
@@ -1476,23 +1481,32 @@ function MediaFields( { attributes, setAttributes, layout, product } ) {
 					) }
 				</Button>
 			) }
-			{ ! ( launch && noPhoto ) && (
+			{ ! noPhoto && ! cover && (
 				<SelectControl
 					__next40pxDefaultSize
 					__nextHasNoMarginBottom
 					label={ __( 'Presentation', 'definitivo-commerce-studio' ) }
 					value={ presentation }
-					options={ LAUNCH_PRESENTATIONS() }
-					help={ __(
-						'Cut out: the product with no background, on the podium. Framed: the photo with its background, in a frame with a shadow. Fill the column: the photo takes its whole half of the block, from edge to edge.',
-						'definitivo-commerce-studio'
-					) }
+					options={
+						launch ? LAUNCH_PRESENTATIONS() : PRESENTATIONS()
+					}
+					help={
+						launch
+							? __(
+									'Cut out: the product with no background, on the podium. Framed: the photo with its background, in a frame with a shadow. Fill the column: the photo takes its whole half of the block, from edge to edge.',
+									'definitivo-commerce-studio'
+								)
+							: __(
+									'Cut out: the product with no background, on its glow. Framed: the photo with its background, in a wide frame with a shadow.',
+									'definitivo-commerce-studio'
+								)
+					}
 					onChange={ ( imagePresentation ) =>
 						setAttributes( { imagePresentation } )
 					}
 				/>
 			) }
-			{ launch && ! noPhoto && ! fills && (
+			{ ! cover && ! noPhoto && ! fills && (
 				<RangeControl
 					__next40pxDefaultSize
 					__nextHasNoMarginBottom
@@ -1517,7 +1531,7 @@ function MediaFields( { attributes, setAttributes, layout, product } ) {
 					}
 				/>
 			) }
-			{ launch && ! noPhoto && framed && (
+			{ ! noPhoto && framed && (
 				<FocalFields
 					attributes={ attributes }
 					setAttributes={ setAttributes }

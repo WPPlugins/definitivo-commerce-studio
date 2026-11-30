@@ -2,7 +2,7 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "wpdefcs/product-hero",
-	"version": "1.0.1",
+	"version": "1.0.0",
 	"title": "Product Hero",
 	"category": "definitivo-commerce-studio",
 	"icon": "cover-image",
@@ -25,7 +25,9 @@
 		"layoutName": {
 			"type": "string",
 			"enum": [
-				"split"
+				"split",
+				"spotlight",
+				"immersive"
 			],
 			"default": "split"
 		},
@@ -376,6 +378,11 @@
 			"wpdefcsGroup": "content"
 		},
 		"labelSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"titleFont": {
 			"type": "string",
 			"default": "",
 			"wpdefcsGroup": "layout"
@@ -734,13 +741,17 @@
 			"lineHeight": true,
 			"__experimentalDefaultControls": {
 				"fontSize": false,
-				"lineHeight": false
-			}
+				"lineHeight": false,
+				"fontFamily": true
+			},
+			"__experimentalFontFamily": true
 		}
 	},
 	"editorScript": "file:./index.js",
 	"editorStyle": [
 		"file:./layout-split.css",
+		"file:./layout-spotlight.css",
+		"file:./layout-immersive.css",
 		"file:./index.css"
 	],
 	"style": "file:./style-index.css",

@@ -63,6 +63,12 @@ final class Plugin {
 		ProductContext::register_hooks();
 		RecentlyViewed::register_hooks( $this->file );
 		EditorPreview::register_hooks();
+		( new Fonts( $this->file ) )->register_hooks();
+		TemplateCatalog::register_hooks();
+		Templates\Store::register_hooks( $this->file );
+		Templates\Importer::register_hooks( $this->file );
+		SampleProduct::register_hooks();
+		( new ProductContent( $this->file ) )->register_hooks();
 	}
 
 	/**
@@ -178,8 +184,9 @@ final class Plugin {
 		// WordPress would load the view script of these blocks on every page with
 		// them. The Product Grid needs it only when shopper controls are on or a
 		// button buys without reloading, and the Product Hero only when its button
-		// does: each one's render() enqueues it on demand instead.
-		foreach ( array( 'wpdefcs/product-grid', 'wpdefcs/product-hero' ) as $name ) {
+		// does, and the Grid Gallery only when its photos open large: each
+		// one's render() enqueues it on demand instead.
+		foreach ( array( 'wpdefcs/product-grid', 'wpdefcs/product-hero', 'wpdefcs/gallery-grid' ) as $name ) {
 			$block_type = \WP_Block_Type_Registry::get_instance()->get_registered( $name );
 
 			if ( $block_type ) {

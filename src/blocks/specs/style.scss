@@ -1,0 +1,342 @@
+@use "../../styles/backdrop" as *;
+@use "../../styles/font" as *;
+
+// The Product Specs block: a heading with a row of short options under it,
+// and beside them the specifications, each a name and its value over a line.
+
+// Three boxes, one inside the other, as in the blocks of the free plugin:
+// - the root is the room the block has (full by its alignment);
+// - the panel is the block as it is seen: the full width, or as wide as the
+//   owner says, centered. The background fills it;
+// - the shell is how wide the content is, centered in the panel.
+
+// The colors run on CSS variables the server sets on the root: the accent,
+// the theme's background (paper) and text (ink), and the background of the
+// block (surface) when the owner chose one.
+.wpdefcs-specs {
+	--wpdefcs-specs-paper: #fff;
+	--wpdefcs-specs-ink: currentcolor;
+	--wpdefcs-specs-accent: currentcolor;
+	--wpdefcs-specs-surface: var(--wpdefcs-specs-paper);
+	--wpdefcs-specs-muted: color-mix(in srgb, var(--wpdefcs-specs-ink) 62%, var(--wpdefcs-specs-surface));
+	// The accent as a text over the background of the block: a step toward the
+	// text, so a light accent is still read.
+	--wpdefcs-specs-accent-text: color-mix(in srgb, var(--wpdefcs-specs-accent) 82%, var(--wpdefcs-specs-ink));
+	--wpdefcs-specs-line: color-mix(in srgb, var(--wpdefcs-specs-ink) 14%, transparent);
+	--wpdefcs-specs-row-gap: clamp(0.9rem, 1.8cqi, 1.25rem);
+
+	box-sizing: border-box;
+	container-type: inline-size;
+	color: var(--wpdefcs-specs-ink);
+}
+
+// The block never grows past its parent, except when it is full or wide.
+.wpdefcs-specs:where(:not(.alignfull, .alignwide)) {
+	max-width: 100%;
+}
+
+.wpdefcs-specs__panel {
+	box-sizing: border-box;
+	overflow: clip;
+	background: var(--wpdefcs-specs-surface);
+}
+
+@include backdrop("wpdefcs-specs", "wpdefcs-specs__panel", var(--wpdefcs-specs-surface));
+
+// A block with a width of its own: as wide as that at most, centered, with
+// corners where it does not touch the edge of its room.
+.wpdefcs-specs--block-capped > .wpdefcs-specs__panel {
+	max-inline-size: min(100%, var(--wpdefcs-specs-block-width));
+	margin-inline: auto;
+	border-radius: max(clamp(0px, calc((100cqi - var(--wpdefcs-specs-block-width)) * 999), var(--wpdefcs-specs-block-radius, 1.5rem)), min(var(--wpdefcs-specs-block-radius, 1.5rem), max(0px, calc((100vw - 100cqi - 1.5rem) * 4))));
+}
+
+// The full width with the corners its owner chose, for a block with room at
+// its sides.
+.wpdefcs-specs--block-rounded,
+.wpdefcs-specs--block-rounded > .wpdefcs-specs__panel {
+	border-radius: var(--wpdefcs-specs-block-radius);
+}
+
+// The content, as wide as the owner says, centered in the panel. It is a
+// container: what changes on a narrow screen follows it. Its widths are in
+// rem, so they do not change with the size of the text of the theme.
+.wpdefcs-specs__shell {
+	// The room at the sides of the content, which is outside its width.
+	--wpdefcs-specs-side: var(--wpdefcs-specs-pad-x, clamp(1.25rem, 4cqi, 2.5rem));
+
+	box-sizing: border-box;
+	container-type: inline-size;
+	container-name: wpdefcs-specs-shell;
+	width: 100%;
+	margin-inline: auto;
+	padding: var(--wpdefcs-specs-pad-y, clamp(2.5rem, 6cqi, 4.5rem)) var(--wpdefcs-specs-side);
+}
+
+.wpdefcs-specs--content-capped .wpdefcs-specs__shell {
+	max-inline-size: calc(var(--wpdefcs-specs-content-width) + 2 * var(--wpdefcs-specs-side));
+}
+
+// The heading and, beside it on a wide block, the specifications.
+.wpdefcs-specs__grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: clamp(2rem, 5cqi, 4.5rem);
+	align-items: start;
+}
+
+@container wpdefcs-specs-shell (min-width: 50rem) {
+
+	.wpdefcs-specs--columns-2 .wpdefcs-specs__grid {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	}
+}
+
+.wpdefcs-specs__side,
+.wpdefcs-specs__header {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	min-width: 0;
+}
+
+// The column of the heading is a container: the title, the text and the
+// options are measured against it.
+.wpdefcs-specs__side {
+	container-type: inline-size;
+	align-items: stretch;
+}
+
+// The selectors have the root, so the heading and the text of a theme (their
+// margins, their sizes) do not reach them.
+.wpdefcs-specs .wpdefcs-specs__label,
+.wpdefcs-specs .wpdefcs-specs__title,
+.wpdefcs-specs .wpdefcs-specs__description {
+	margin: 0;
+	padding: 0;
+}
+
+.wpdefcs-specs .wpdefcs-specs__label {
+	display: inline-flex;
+	gap: 0.5rem;
+	align-items: center;
+	max-width: 100%;
+	padding: 0.45em 1.1em;
+	color: var(--wpdefcs-specs-label-color, color-mix(in srgb, var(--wpdefcs-specs-accent) 70%, var(--wpdefcs-specs-ink)));
+	font-weight: 600;
+	font-size: var(--wpdefcs-specs-label-size, 0.85rem);
+	line-height: 1.3;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	background: var(--wpdefcs-specs-label-bg, color-mix(in srgb, var(--wpdefcs-specs-accent) 14%, var(--wpdefcs-specs-surface)));
+	border-radius: var(--wpdefcs-specs-label-radius, 999px);
+}
+
+.wpdefcs-specs__label-icon {
+	flex: none;
+	font-size: 1.25em;
+}
+
+.wpdefcs-specs .wpdefcs-specs__title {
+	align-self: stretch;
+	margin-block-start: 1rem;
+	color: var(--wpdefcs-specs-title-color, var(--wpdefcs-specs-ink));
+	font-weight: 700;
+	// The size chosen, or the one of the block, and never so large that the
+	// longest word of the title does not fit in a line: a word is never
+	// broken in the middle. A letter of this weight is 0.5em wide on average;
+	// the count leaves room for the wide ones.
+	font-size: min(var(--wpdefcs-specs-title-size, clamp(1.9rem, 10cqi, 3.25rem)), calc(100cqi / (var(--wpdefcs-specs-longest, 8) * var(--wpdefcs-specs-letter, 0.58))));
+	line-height: 1.12;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+	overflow-wrap: break-word;
+}
+
+.wpdefcs-specs__header > .wpdefcs-specs__title:first-child {
+	margin-block-start: 0;
+}
+
+// The words of the title that take the accent.
+.wpdefcs-specs__highlight {
+	color: var(--wpdefcs-specs-highlight-color, var(--wpdefcs-specs-accent-text));
+	font-style: inherit;
+}
+
+.wpdefcs-specs .wpdefcs-specs__description {
+	max-width: min(100%, 34rem);
+	margin-block-start: 0.85rem;
+	color: var(--wpdefcs-specs-description-color, var(--wpdefcs-specs-muted));
+	font-size: var(--wpdefcs-specs-description-size, clamp(1rem, 3.6cqi, 1.125rem));
+	line-height: 1.6;
+	overflow-wrap: break-word;
+}
+
+// The label as plain text: no box, in the monospace font of the system, as a
+// small line above the title.
+.wpdefcs-specs--label-plain .wpdefcs-specs__label {
+	padding: 0;
+	font-weight: 500;
+	font-size: var(--wpdefcs-specs-label-size, 0.875rem);
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+	letter-spacing: 0.12em;
+	background: none;
+	border-radius: 0;
+}
+
+// The title in capital letters, which are wider: the count that keeps a word
+// in one line takes more room for each letter.
+.wpdefcs-specs--title-uppercase .wpdefcs-specs__title {
+	--wpdefcs-specs-letter: var(--wpdefcs-specs-letter-upper, 0.7);
+
+	// Capital letters fill the line: a little more room between two lines.
+	line-height: 1.02;
+	letter-spacing: -0.03em;
+	text-transform: uppercase;
+}
+
+.wpdefcs-specs--has-title-weight .wpdefcs-specs__title {
+	font-weight: var(--wpdefcs-specs-title-weight);
+}
+
+// The alignment of each element of the heading.
+.wpdefcs-specs--label-center .wpdefcs-specs__label {
+	align-self: center;
+}
+
+.wpdefcs-specs--label-end .wpdefcs-specs__label {
+	align-self: flex-end;
+}
+
+.wpdefcs-specs--title-center .wpdefcs-specs__title {
+	text-align: center;
+}
+
+.wpdefcs-specs--title-end .wpdefcs-specs__title {
+	text-align: end;
+}
+
+.wpdefcs-specs--description-center .wpdefcs-specs__description {
+	align-self: center;
+	text-align: center;
+}
+
+.wpdefcs-specs--description-end .wpdefcs-specs__description {
+	align-self: flex-end;
+	text-align: end;
+}
+
+// The options: short words, each in its own box.
+.wpdefcs-specs .wpdefcs-specs__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: clamp(1.25rem, 6cqi, 1.75rem) 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wpdefcs-specs__side > .wpdefcs-specs__chips:first-child {
+	margin-block-start: 0;
+}
+
+.wpdefcs-specs--chips-center .wpdefcs-specs__chips {
+	justify-content: center;
+}
+
+.wpdefcs-specs--chips-end .wpdefcs-specs__chips {
+	justify-content: flex-end;
+}
+
+.wpdefcs-specs .wpdefcs-specs__chip {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-width: 2.75em;
+	min-height: 2.75em;
+	margin: 0;
+	padding: 0.35em 0.85em;
+	color: var(--wpdefcs-specs-chip-color, var(--wpdefcs-specs-ink));
+	font-weight: 600;
+	font-size: var(--wpdefcs-specs-chip-size, 0.875rem);
+	line-height: 1.2;
+	letter-spacing: 0.04em;
+	background: var(--wpdefcs-specs-chip-bg, transparent);
+	border: 1px solid var(--wpdefcs-specs-chip-line, color-mix(in srgb, var(--wpdefcs-specs-ink) 28%, transparent));
+	border-radius: var(--wpdefcs-specs-chip-radius, 999px);
+}
+
+// The specifications: a name and its value, side by side, over a line.
+.wpdefcs-specs .wpdefcs-specs__rows {
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border-block-start: 1px solid var(--wpdefcs-specs-line);
+}
+
+.wpdefcs-specs__row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem 1.5rem;
+	align-items: baseline;
+	justify-content: space-between;
+	padding-block: var(--wpdefcs-specs-row-gap);
+	border-block-end: 1px solid var(--wpdefcs-specs-line);
+}
+
+.wpdefcs-specs .wpdefcs-specs__name {
+	flex: 0 1 auto;
+	margin: 0;
+	color: var(--wpdefcs-specs-name-color, var(--wpdefcs-specs-muted));
+	font-weight: 600;
+	font-size: var(--wpdefcs-specs-name-size, 0.875rem);
+	line-height: 1.4;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	overflow-wrap: break-word;
+}
+
+.wpdefcs-specs .wpdefcs-specs__value {
+	flex: 1 1 12rem;
+	min-width: 0;
+	margin: 0;
+	color: var(--wpdefcs-specs-value-color, var(--wpdefcs-specs-ink));
+	font-weight: 500;
+	font-size: var(--wpdefcs-specs-value-size, clamp(1rem, 1.6cqi, 1.125rem));
+	line-height: 1.45;
+	text-align: end;
+	overflow-wrap: break-word;
+}
+
+// What the theme gives a color of its own (the headings) follows the light
+// text of a dark block, until the owner chooses a color for it.
+.wpdefcs-specs--scheme-dark :where(h1, h2, h3, h4, h5, h6) {
+	color: inherit;
+}
+
+// The font of the block, for what has no font of its own.
+@include block-font("wpdefcs-specs");
+
+// The font chosen for an element (Fonts on the server): one of the fonts of
+// the site, which wins over the font of the block. A weight the font does not
+// have is not faked by the browser.
+.wpdefcs-specs.wpdefcs-specs--has-title-font .wpdefcs-specs__title {
+	font-family: var(--wpdefcs-specs-title-font);
+	font-synthesis: none;
+}
+
+.wpdefcs-specs--has-label-font .wpdefcs-specs__label {
+	font-family: var(--wpdefcs-specs-label-font);
+	font-synthesis: none;
+}
+
+.wpdefcs-specs--has-chip-font .wpdefcs-specs__chip {
+	font-family: var(--wpdefcs-specs-chip-font);
+	font-synthesis: none;
+}
+
+.wpdefcs-specs--has-name-font .wpdefcs-specs__name {
+	font-family: var(--wpdefcs-specs-name-font);
+	font-synthesis: none;
+}

@@ -1,0 +1,243 @@
+// Immersive: its own sheet, layout-immersive.css, which loads when the
+// content has one. The photo runs from one edge of the block to the other,
+// behind the text, and the color of the block rises over it from the side of
+// the text, strong behind the words and gone before the product. On a narrow
+// block the photo is above the text, from edge to edge, with nothing over it.
+@use "vars" as *;
+
+$s: "#{$b}.wpdefcs-product-hero--immersive";
+
+// With a photo the text is over it; with none the Immersive is a column.
+$p: "#{$s}:not(.wpdefcs-product-hero--no-photo)";
+
+$zone: ".wpdefcs-product-hero__zone";
+$image: ".wpdefcs-product-hero__image";
+
+// ---------------------------------------------------------------------------
+// The box.
+#{$s} {
+	--wpdefcs-hero-side: max(var(--wpdefcs-hero-pad-inline), calc((100cqw - var(--wpdefcs-hero-content-width, 100cqw)) / 2));
+	// The color that rises over the photo: the background of the block.
+	--wpdefcs-hero-veil: var(--wpdefcs-hero-paper, #fff);
+
+	position: relative;
+	isolation: isolate;
+	grid-template-columns: minmax(0, 1fr);
+	grid-template-areas: "media" "content" "zone";
+	row-gap: calc(2rem * var(--wpdefcs-hero-space, 1));
+	padding-inline: var(--wpdefcs-hero-side);
+	overflow: clip;
+	// The Immersive paints its own background: a plain Hero has none, and the text
+	// is read over this color wherever the photo is not behind it.
+	background-color: var(--wpdefcs-hero-veil);
+}
+
+#{$s}.wpdefcs-product-hero--no-photo {
+	grid-template-areas: "content" "zone";
+}
+
+#{$s} > .wpdefcs-product-hero__content {
+	grid-area: content;
+	column-gap: 1rem;
+	max-width: 36rem;
+}
+
+#{$s} > #{$zone} {
+	grid-area: zone;
+}
+
+// The photo is the stage itself: nothing is drawn behind it.
+#{$s} .wpdefcs-product-hero__decor {
+	display: none;
+}
+
+// From edge to edge, above the text, while the block is narrow.
+#{$p} > .wpdefcs-product-hero__media {
+	grid-area: media;
+	align-self: stretch;
+	min-height: 0;
+	margin: calc(var(--wpdefcs-hero-pad-block) * -1) calc(var(--wpdefcs-hero-side) * -1) 0;
+	padding: 0;
+}
+
+#{$p} #{$image},
+#{$p}.wpdefcs-product-hero--presentation-cutout #{$image},
+#{$p}.wpdefcs-product-hero--presentation-frame #{$image} {
+	width: 100%;
+	max-width: none;
+	height: 100%;
+	min-height: 0;
+	max-height: none;
+	aspect-ratio: 4 / 3;
+	border-radius: 0;
+	object-fit: cover;
+	object-position: var(--wpdefcs-hero-focal, 50% 50%);
+	box-shadow: none;
+	outline: 0;
+	filter: none;
+}
+
+// ---------------------------------------------------------------------------
+// The text.
+#{$s} .wpdefcs-product-hero__title {
+	font-size: clamp(2.5rem, 1.5rem + 3.4cqi, 4.75rem);
+	letter-spacing: -0.025em;
+	line-height: 1.02;
+}
+
+.wpdefcs-product-hero--blocks.wpdefcs-product-hero--long-title .wpdefcs-product-hero__inner.wpdefcs-product-hero--immersive .wpdefcs-product-hero__title {
+	font-size: clamp(2.25rem, 1.4rem + 2.4cqi, 3.5rem);
+	line-height: 1.06;
+}
+
+.wpdefcs-product-hero--blocks.wpdefcs-product-hero--longer-title .wpdefcs-product-hero__inner.wpdefcs-product-hero--immersive .wpdefcs-product-hero__title {
+	font-size: clamp(2rem, 1.3rem + 1.6cqi, 2.75rem);
+	line-height: 1.08;
+}
+
+.wpdefcs-product-hero--blocks:not(.has-text-color, .has-background) .wpdefcs-product-hero__inner.wpdefcs-product-hero--immersive .wpdefcs-hero-subtitle:not(.has-text-color) {
+	color: var(--wpdefcs-hero-ink);
+}
+
+#{$s} .wpdefcs-product-hero__description--product {
+	/* stylelint-disable-next-line value-no-vendor-prefix -- for line-clamp */
+	display: -webkit-box;
+	overflow: hidden;
+	/* stylelint-disable-next-line property-no-vendor-prefix -- for line-clamp */
+	-webkit-box-orient: vertical;
+	/* stylelint-disable-next-line property-no-vendor-prefix -- for line-clamp */
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+}
+
+#{$s} > .wpdefcs-product-hero__content > .wp-block-wpdefcs-hero-social-proof + .wpdefcs-hero-badge--trust {
+	margin-inline-start: 0;
+	padding-inline-start: 0;
+	border-inline-start: 0;
+}
+
+#{$s} > #{$zone} .wpdefcs-hero-feature {
+	gap: 0.75rem;
+}
+
+@container (max-width: 599px) {
+
+	#{$s} > #{$zone} > .wpdefcs-hero-features:not(.wpdefcs-hero-features--end-row) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.75rem;
+	}
+
+	#{$s} > #{$zone} > .wpdefcs-hero-features:not(.wpdefcs-hero-features--end-row) > .wpdefcs-hero-feature:last-child:nth-child(odd) {
+		grid-column: 1 / -1;
+	}
+}
+
+@container (min-width: 600px) {
+
+	#{$p} #{$image},
+	#{$p}.wpdefcs-product-hero--presentation-cutout #{$image},
+	#{$p}.wpdefcs-product-hero--presentation-frame #{$image} {
+		aspect-ratio: 16 / 9;
+	}
+
+	#{$s} > .wpdefcs-product-hero__content > .wpdefcs-product-hero__buttons {
+		flex: 0 0 auto;
+		margin-inline-end: 100%;
+	}
+
+	#{$s} > #{$zone} > .wpdefcs-hero-features {
+		display: flex;
+		flex-flow: row wrap;
+		gap: 0.75rem;
+	}
+}
+
+// ---------------------------------------------------------------------------
+// Wide: the photo behind everything, and the text over the side the color of
+// the block covers. The block is tall enough for the photo to be seen.
+@container (min-width: 880px) {
+
+	#{$p} {
+		grid-template-rows: minmax(0, 1fr) auto;
+		grid-template-areas: "content" "zone";
+		align-items: center;
+		row-gap: 0;
+		min-height: clamp(34rem, 46cqw, 48rem);
+	}
+
+	#{$p}.wpdefcs-product-hero--height-large {
+		min-height: 80svh;
+	}
+
+	#{$p}.wpdefcs-product-hero--height-full {
+		min-height: 100svh;
+	}
+
+	#{$p} > .wpdefcs-product-hero__media {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		grid-area: auto;
+		margin: 0;
+	}
+
+	#{$p} #{$image},
+	#{$p}.wpdefcs-product-hero--presentation-cutout #{$image},
+	#{$p}.wpdefcs-product-hero--presentation-frame #{$image} {
+		position: absolute;
+		inset: 0;
+		aspect-ratio: auto;
+	}
+
+	// The color of the block over the photo, in steps: all of it at the edge of
+	// the text, most of it behind the words, none past the middle. The last
+	// step is the word, not a mix of 0%: the build writes 0% as 0, which a
+	// color-mix() does not read.
+	#{$p} > .wpdefcs-product-hero__media::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		background: linear-gradient(90deg, color-mix(in srgb, var(--wpdefcs-hero-veil) 97%, transparent) 0%, color-mix(in srgb, var(--wpdefcs-hero-veil) 92%, transparent) 26%, color-mix(in srgb, var(--wpdefcs-hero-veil) 62%, transparent) 44%, transparent 66%);
+		pointer-events: none;
+	}
+
+	// The text at the end: the color rises from the other side.
+	#{$p}.wpdefcs-product-hero--side-start > .wpdefcs-product-hero__media::after {
+		background: linear-gradient(270deg, color-mix(in srgb, var(--wpdefcs-hero-veil) 97%, transparent) 0%, color-mix(in srgb, var(--wpdefcs-hero-veil) 92%, transparent) 26%, color-mix(in srgb, var(--wpdefcs-hero-veil) 62%, transparent) 44%, transparent 66%);
+	}
+
+	#{$p} > .wpdefcs-product-hero__content {
+		align-content: center;
+		max-width: min(36rem, 46%);
+	}
+
+	#{$p}.wpdefcs-product-hero--side-start > :is(.wpdefcs-product-hero__content, #{$zone}) {
+		justify-self: end;
+	}
+
+	// The lists under the text are as wide as it, and start where it starts.
+	#{$p} > #{$zone} {
+		width: 100%;
+		max-width: min(36rem, 46%);
+	}
+
+	#{$p} > .wpdefcs-product-hero__content {
+		width: 100%;
+	}
+
+	#{$p} > #{$zone} > .wpdefcs-hero-features {
+		margin-block-start: 1.5rem;
+	}
+
+	// The row at the end is a pane of the color of the block over the photo.
+	#{$p} > .wpdefcs-product-hero__end-row {
+		margin-block-start: 2rem;
+		padding: 1rem 1.25rem;
+		border: 1px solid color-mix(in srgb, var(--wpdefcs-hero-ink) 10%, transparent);
+		border-radius: 1rem;
+		background: color-mix(in srgb, var(--wpdefcs-hero-veil) 82%, transparent);
+		-webkit-backdrop-filter: blur(14px);
+		backdrop-filter: blur(14px);
+	}
+}

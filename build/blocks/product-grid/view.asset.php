@@ -10,6 +10,6 @@ return array(
 			'import' => 'dynamic'
 		)
 	),
-	'version' => 'df45a09c8e0e624916ae',
+	'version' => '85632f6f06b33141ccc5',
 	'type' => 'module'
 );

@@ -11,6 +11,9 @@ import { __, sprintf } from '@wordpress/i18n';
 import IconPicker from '../../../editor/IconPicker';
 import PhotoField from '../../../editor/PhotoField';
 import PlaceholderNotice from '../../../editor/PlaceholderNotice';
+import ProductSourceField, {
+	hasProductSource,
+} from '../../../editor/ProductSourceField';
 import { MAX_FACTS, MAX_ITEMS, toItem } from '../content';
 
 const HEADING_LEVELS = [ 1, 2, 3, 4, 5, 6 ];
@@ -105,7 +108,9 @@ const moved = ( list, from, to ) => {
  */
 export default function ContentPanels( { attributes, setAttributes } ) {
 	const { label, heading, description, strip } = attributes;
-	const items = attributes.items ?? [];
+	const fromProduct = hasProductSource( attributes );
+	// With a product the questions are the ones of the product, not these.
+	const items = fromProduct ? [] : ( attributes.items ?? [] );
 	const facts = strip?.items ?? [];
 
 	// An element is an object: a change replaces the object, with the rest of
@@ -138,54 +143,85 @@ export default function ContentPanels( { attributes, setAttributes } ) {
 				initialOpen
 			>
 				<div className={ FIELDS }>
-					<Text
-						label={ __( 'Title', 'definitivo-commerce-studio' ) }
-						value={ heading?.text }
-						onChange={ ( text ) => setHeading( { text } ) }
-					/>
-					<Text
-						label={ __(
-							'Words to highlight',
-							'definitivo-commerce-studio'
-						) }
-						help={ __(
-							'Words of the title, written as they are in it, that take the accent color.',
-							'definitivo-commerce-studio'
-						) }
-						value={ heading?.highlight }
-						onChange={ ( highlight ) =>
-							setHeading( { highlight } )
-						}
-					/>
-					<SelectControl
-						__next40pxDefaultSize
+					<ToggleControl
 						__nextHasNoMarginBottom
 						label={ __(
-							'Title level',
+							'Show the title',
 							'definitivo-commerce-studio'
 						) }
-						help={ __(
-							'Use H1 only when this is the main title of the page.',
-							'definitivo-commerce-studio'
-						) }
-						value={ String( heading?.level ?? 2 ) }
-						options={ HEADING_LEVELS.map( ( level ) => ( {
-							value: String( level ),
-							label: `H${ level }`,
-						} ) ) }
-						onChange={ ( level ) =>
-							setHeading( { level: Number( level ) } )
+						checked={ false !== attributes.showTitle }
+						onChange={ ( showTitle ) =>
+							setAttributes( { showTitle } )
 						}
 					/>
-					<TextareaControl
+					{ false !== attributes.showTitle && (
+						<>
+							<Text
+								label={ __(
+									'Title',
+									'definitivo-commerce-studio'
+								) }
+								value={ heading?.text }
+								onChange={ ( text ) => setHeading( { text } ) }
+							/>
+							<Text
+								label={ __(
+									'Words to highlight',
+									'definitivo-commerce-studio'
+								) }
+								help={ __(
+									'Words of the title, written as they are in it, that take the accent color.',
+									'definitivo-commerce-studio'
+								) }
+								value={ heading?.highlight }
+								onChange={ ( highlight ) =>
+									setHeading( { highlight } )
+								}
+							/>
+							<SelectControl
+								__next40pxDefaultSize
+								__nextHasNoMarginBottom
+								label={ __(
+									'Title level',
+									'definitivo-commerce-studio'
+								) }
+								help={ __(
+									'Use H1 only when this is the main title of the page.',
+									'definitivo-commerce-studio'
+								) }
+								value={ String( heading?.level ?? 2 ) }
+								options={ HEADING_LEVELS.map( ( level ) => ( {
+									value: String( level ),
+									label: `H${ level }`,
+								} ) ) }
+								onChange={ ( level ) =>
+									setHeading( { level: Number( level ) } )
+								}
+							/>
+						</>
+					) }
+					<ToggleControl
 						__nextHasNoMarginBottom
-						label={ __( 'Text', 'definitivo-commerce-studio' ) }
-						rows={ 3 }
-						value={ description ?? '' }
-						onChange={ ( text ) =>
-							setAttributes( { description: text } )
+						label={ __(
+							'Show the text',
+							'definitivo-commerce-studio'
+						) }
+						checked={ false !== attributes.showDescription }
+						onChange={ ( showDescription ) =>
+							setAttributes( { showDescription } )
 						}
 					/>
+					{ false !== attributes.showDescription && (
+						<TextareaControl
+							__nextHasNoMarginBottom
+							label={ __( 'Text', 'definitivo-commerce-studio' ) }
+							rows={ 3 }
+							value={ description ?? '' }
+							onChange={ ( text ) =>
+								setAttributes( { description: text } )
+							}
+						/>
+					) }
 				</div>
 			</PanelBody>
 
@@ -283,19 +319,55 @@ export default function ContentPanels( { attributes, setAttributes } ) {
 				initialOpen
 			>
 				<div className={ FIELDS }>
-					<p className="components-base-control__help">
-						{ __(
-							'Each question has a panel of its own below: the question, its answer and whether it starts open.',
+					<ProductSourceField
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						label={ __(
+							'Where the questions come from',
 							'definitivo-commerce-studio'
 						) }
-					</p>
-					<Button
-						variant="secondary"
-						disabled={ items.length >= MAX_ITEMS }
-						onClick={ () => setItems( [ ...items, toItem() ] ) }
-					>
-						{ __( 'Add a question', 'definitivo-commerce-studio' ) }
-					</Button>
+						noneLabel={ __(
+							'Questions I write',
+							'definitivo-commerce-studio'
+						) }
+						productLabel={ __(
+							'The questions of a product I choose',
+							'definitivo-commerce-studio'
+						) }
+						pageLabel={ __(
+							'The questions of the product of the page',
+							'definitivo-commerce-studio'
+						) }
+					/>
+					{ fromProduct ? (
+						<p className="components-base-control__help">
+							{ __(
+								'The block shows the questions written in the Commerce Studio tab of the product, in the store. The first one starts open.',
+								'definitivo-commerce-studio'
+							) }
+						</p>
+					) : (
+						<>
+							<p className="components-base-control__help">
+								{ __(
+									'Each question has a panel of its own below: the question, its answer and whether it starts open.',
+									'definitivo-commerce-studio'
+								) }
+							</p>
+							<Button
+								variant="secondary"
+								disabled={ items.length >= MAX_ITEMS }
+								onClick={ () =>
+									setItems( [ ...items, toItem() ] )
+								}
+							>
+								{ __(
+									'Add a question',
+									'definitivo-commerce-studio'
+								) }
+							</Button>
+						</>
+					) }
 					<ToggleControl
 						__nextHasNoMarginBottom
 						label={ __(

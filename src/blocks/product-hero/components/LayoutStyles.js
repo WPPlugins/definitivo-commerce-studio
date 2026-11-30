@@ -67,7 +67,8 @@ export default function LayoutStyles( {
 } ) {
 	const { colorList } = useDesignControls( attributes, setAttributes );
 	const [ device, onDevice ] = useDevice();
-	const launch = 'split' === attributes.layoutName;
+	// The Spotlight has its product in the middle: it has no side.
+	const hasSide = 'spotlight' !== attributes.layoutName;
 	const select = ( name, label, options, value ) => (
 		<SelectControl
 			__next40pxDefaultSize
@@ -97,14 +98,12 @@ export default function LayoutStyles( {
 						</Button>
 					</>
 				) }
-				{ launch && (
-					<HeightField
-						attributes={ attributes }
-						setAttributes={ setAttributes }
-						device={ device }
-						onDevice={ onDevice }
-					/>
-				) }
+				<HeightField
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					device={ device }
+					onDevice={ onDevice }
+				/>
 				{ select(
 					'toneStrength',
 					__( 'Background strength', 'definitivo-commerce-studio' ),
@@ -113,18 +112,17 @@ export default function LayoutStyles( {
 						LAYOUT_TONE[ attributes.layoutName ] ||
 						'strong'
 				) }
-				{ launch &&
+				{ hasSide &&
 					select(
 						'imageSide',
 						__( 'Image side', 'definitivo-commerce-studio' ),
 						SIDES()
 					) }
-				{ launch &&
-					select(
-						'spacingScale',
-						__( 'Spacing', 'definitivo-commerce-studio' ),
-						SPACINGS()
-					) }
+				{ select(
+					'spacingScale',
+					__( 'Spacing', 'definitivo-commerce-studio' ),
+					SPACINGS()
+				) }
 			</PanelBody>
 			<PanelBody
 				title={ __( 'Width', 'definitivo-commerce-studio' ) }

@@ -9,11 +9,19 @@ import { __ } from '@wordpress/i18n';
  * @param {Object} props.controls From useDesignControls().
  */
 export default function AccentPanel( { controls } ) {
-	const { panel, colorList, help } = controls;
+	const { panel, colorList, help, toggle } = controls;
 
 	return panel(
 		__( 'General colors', 'definitivo-commerce-studio' ),
 		<>
+			{ toggle(
+				'showGlow',
+				__( 'Soft light at the top', 'definitivo-commerce-studio' ),
+				__(
+					'A light of the accent color at the top of the block. Turned off, the background is one flat color, with no seam under a title or inside a column.',
+					'definitivo-commerce-studio'
+				)
+			) }
 			{ colorList( [
 				[ 'accentColor', __( 'Accent', 'definitivo-commerce-studio' ) ],
 			] ) }

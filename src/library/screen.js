@@ -1,15 +1,17 @@
 /**
- * The library of landing pages in the dashboard: the same list and preview
- * the editor has in a window, where using a page creates a new page with it
- * and opens that page in the editor.
+ * The screen of the plugin in the dashboard. Its first tab is the library of
+ * landing pages, the same list and preview the editor has in a window, where
+ * using a page creates a new page with it and opens that page in the editor.
+ * The other tabs present the sections and the blocks of the plugin.
  */
 import apiFetch from '@wordpress/api-fetch';
-import { Notice } from '@wordpress/components';
+import { Button, Notice } from '@wordpress/components';
 import { createRoot, useState } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 
 import Library from './Library';
 import { getSettings } from './patterns';
+import { BlockList, SectionGallery } from './Showroom';
 import './library.scss';
 
 const ACTIONS = [
@@ -24,14 +26,51 @@ const ACTIONS = [
 ];
 
 /**
- * The screen: the library, and what went wrong when a page could not be
- * created.
+ * The tabs of the screen: a tab with nothing to show is left out.
+ *
+ * @return {Object[]} Name and label of each.
+ */
+function getTabs() {
+	const { sections = [], blocks = [], catalog = {} } = getSettings();
+
+	return [
+		{
+			name: 'pages',
+			label: __( 'Landing pages', 'definitivo-commerce-studio' ),
+		},
+		// The sections of the paid plugin are listed once their list is on:
+		// until then the tab is where it is turned on.
+		( sections.length > 0 || catalog.connectUrl ) && {
+			name: 'sections',
+			label: sprintf(
+				/* translators: %d: number of sections. */
+				__( 'Sections (%d)', 'definitivo-commerce-studio' ),
+				sections.length
+			),
+		},
+		blocks.length > 0 && {
+			name: 'blocks',
+			label: sprintf(
+				/* translators: %d: number of blocks. */
+				__( 'Blocks (%d)', 'definitivo-commerce-studio' ),
+				blocks.length
+			),
+		},
+	].filter( Boolean );
+}
+
+const TABS = getTabs();
+
+/**
+ * The screen: the tabs, the library, and what went wrong when a page could
+ * not be created.
  *
  * @return {Object} The screen.
  */
 function LibraryScreen() {
 	const [ isBusy, setIsBusy ] = useState( false );
 	const [ error, setError ] = useState( '' );
+	const [ tab, setTab ] = useState( 'pages' );
 
 	// The page is created as a draft, with the title of the landing page, and
 	// the editor opens it: nothing is published by this screen.
@@ -73,11 +112,38 @@ function LibraryScreen() {
 				</Notice>
 			) }
 			<div className="wpdefcs-library wpdefcs-library--screen">
-				<Library
-					actions={ ACTIONS }
-					isBusy={ isBusy }
-					onUse={ create }
-				/>
+				{ TABS.length > 1 && (
+					<div
+						className="wpdefcs-library__tabs"
+						role="group"
+						aria-label={ __(
+							'What to see',
+							'definitivo-commerce-studio'
+						) }
+					>
+						{ TABS.map( ( item ) => (
+							<Button
+								key={ item.name }
+								className="wpdefcs-library__tab"
+								aria-current={
+									item.name === tab ? 'true' : undefined
+								}
+								onClick={ () => setTab( item.name ) }
+							>
+								{ item.label }
+							</Button>
+						) ) }
+					</div>
+				) }
+				{ 'pages' === tab && (
+					<Library
+						actions={ ACTIONS }
+						isBusy={ isBusy }
+						onUse={ create }
+					/>
+				) }
+				{ 'sections' === tab && <SectionGallery /> }
+				{ 'blocks' === tab && <BlockList /> }
 			</div>
 		</>
 	);

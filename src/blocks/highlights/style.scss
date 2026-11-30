@@ -1,0 +1,456 @@
+@use "../../styles/backdrop" as *;
+@use "../../styles/font" as *;
+@use "../../styles/placeholder" as *;
+
+// The Product Highlights block: a heading and, under it, a mosaic: a tall
+// photo with a figure over it, the highlights in numbered cards and a second
+// photo among them.
+
+// Three boxes, one inside the other, as in the blocks of the free plugin:
+// - the root is the room the block has (full by its alignment);
+// - the panel is the block as it is seen: the full width, or as wide as the
+//   owner says, centered. The background fills it;
+// - the shell is how wide the content is, centered in the panel.
+
+// The colors run on CSS variables the server sets on the root: the accent,
+// the theme's background (paper) and text (ink), and the background of the
+// block (surface) when the owner chose one.
+.wpdefcs-highlights {
+	--wpdefcs-highlights-paper: #fff;
+	--wpdefcs-highlights-ink: currentcolor;
+	--wpdefcs-highlights-accent: currentcolor;
+	--wpdefcs-highlights-surface: var(--wpdefcs-highlights-paper);
+	--wpdefcs-highlights-muted: color-mix(in srgb, var(--wpdefcs-highlights-ink) 62%, var(--wpdefcs-highlights-surface));
+	// The accent as a text over the background of the block: a step toward the
+	// text, so a light accent is still read.
+	--wpdefcs-highlights-accent-text: color-mix(in srgb, var(--wpdefcs-highlights-accent) 82%, var(--wpdefcs-highlights-ink));
+	--wpdefcs-highlights-line: color-mix(in srgb, var(--wpdefcs-highlights-ink) 14%, transparent);
+	--wpdefcs-highlights-gap: clamp(0.75rem, 1.4cqi, 1rem);
+	--wpdefcs-highlights-card-radius: 1.125rem;
+
+	box-sizing: border-box;
+	container-type: inline-size;
+	color: var(--wpdefcs-highlights-ink);
+}
+
+// The block never grows past its parent, except when it is full or wide.
+.wpdefcs-highlights:where(:not(.alignfull, .alignwide)) {
+	max-width: 100%;
+}
+
+.wpdefcs-highlights__panel {
+	box-sizing: border-box;
+	overflow: clip;
+	background: var(--wpdefcs-highlights-surface);
+}
+
+@include backdrop("wpdefcs-highlights", "wpdefcs-highlights__panel", var(--wpdefcs-highlights-surface));
+
+// A block with a width of its own: as wide as that at most, centered, with
+// corners where it does not touch the edge of its room.
+.wpdefcs-highlights--block-capped > .wpdefcs-highlights__panel {
+	max-inline-size: min(100%, var(--wpdefcs-highlights-block-width));
+	margin-inline: auto;
+	border-radius: max(clamp(0px, calc((100cqi - var(--wpdefcs-highlights-block-width)) * 999), var(--wpdefcs-highlights-block-radius, 1.5rem)), min(var(--wpdefcs-highlights-block-radius, 1.5rem), max(0px, calc((100vw - 100cqi - 1.5rem) * 4))));
+}
+
+// The full width with the corners its owner chose, for a block with room at
+// its sides.
+.wpdefcs-highlights--block-rounded,
+.wpdefcs-highlights--block-rounded > .wpdefcs-highlights__panel {
+	border-radius: var(--wpdefcs-highlights-block-radius);
+}
+
+// The content, as wide as the owner says, centered in the panel. It is a
+// container: what changes on a narrow screen follows it. Its widths are in
+// rem, so they do not change with the size of the text of the theme.
+.wpdefcs-highlights__shell {
+	// The room at the sides of the content, which is outside its width.
+	--wpdefcs-highlights-side: var(--wpdefcs-highlights-pad-x, clamp(1.25rem, 4cqi, 2.5rem));
+
+	box-sizing: border-box;
+	container-type: inline-size;
+	container-name: wpdefcs-highlights-shell;
+	width: 100%;
+	margin-inline: auto;
+	padding: var(--wpdefcs-highlights-pad-y, clamp(2.5rem, 6cqi, 4.5rem)) var(--wpdefcs-highlights-side);
+}
+
+.wpdefcs-highlights--content-capped .wpdefcs-highlights__shell {
+	max-inline-size: calc(var(--wpdefcs-highlights-content-width) + 2 * var(--wpdefcs-highlights-side));
+}
+
+// The heading: the label and the title and, beside them on a wide block, the
+// text.
+.wpdefcs-highlights__header {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: clamp(1rem, 3cqi, 2rem);
+	align-items: end;
+	margin-block-end: clamp(1.75rem, 4cqi, 3rem);
+}
+
+.wpdefcs-highlights__lead {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	min-width: 0;
+	container-type: inline-size;
+}
+
+@container wpdefcs-highlights-shell (min-width: 50rem) {
+
+	.wpdefcs-highlights__header--split {
+		grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+	}
+}
+
+// The selectors have the root, so the heading and the text of a theme (their
+// margins, their sizes) do not reach them.
+.wpdefcs-highlights .wpdefcs-highlights__label,
+.wpdefcs-highlights .wpdefcs-highlights__title,
+.wpdefcs-highlights .wpdefcs-highlights__description {
+	margin: 0;
+	padding: 0;
+}
+
+.wpdefcs-highlights .wpdefcs-highlights__label {
+	display: inline-flex;
+	gap: 0.5rem;
+	align-items: center;
+	max-width: 100%;
+	padding: 0.45em 1.1em;
+	color: var(--wpdefcs-highlights-label-color, color-mix(in srgb, var(--wpdefcs-highlights-accent) 70%, var(--wpdefcs-highlights-ink)));
+	font-weight: 600;
+	font-size: var(--wpdefcs-highlights-label-size, 0.85rem);
+	line-height: 1.3;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	background: var(--wpdefcs-highlights-label-bg, color-mix(in srgb, var(--wpdefcs-highlights-accent) 14%, var(--wpdefcs-highlights-surface)));
+	border-radius: var(--wpdefcs-highlights-label-radius, 999px);
+}
+
+.wpdefcs-highlights__label-icon {
+	flex: none;
+	font-size: 1.25em;
+}
+
+.wpdefcs-highlights .wpdefcs-highlights__title {
+	align-self: stretch;
+	margin-block-start: 1rem;
+	color: var(--wpdefcs-highlights-title-color, var(--wpdefcs-highlights-ink));
+	font-weight: 700;
+	// The size chosen, or the one of the block, and never so large that the
+	// longest word of the title does not fit in a line: a word is never
+	// broken in the middle. A letter of this weight is 0.5em wide on average;
+	// the count leaves room for the wide ones.
+	font-size: min(var(--wpdefcs-highlights-title-size, clamp(1.9rem, 10cqi, 3.25rem)), calc(100cqi / (var(--wpdefcs-highlights-longest, 8) * var(--wpdefcs-highlights-letter, 0.58))));
+	line-height: 1.12;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+	overflow-wrap: break-word;
+}
+
+.wpdefcs-highlights__lead > .wpdefcs-highlights__title:first-child {
+	margin-block-start: 0;
+}
+
+// The words of the title that take the accent.
+.wpdefcs-highlights__highlight {
+	color: var(--wpdefcs-highlights-highlight-color, var(--wpdefcs-highlights-accent-text));
+	font-style: inherit;
+}
+
+.wpdefcs-highlights .wpdefcs-highlights__description {
+	max-width: min(100%, 34rem);
+	margin-block-start: 0;
+	color: var(--wpdefcs-highlights-description-color, var(--wpdefcs-highlights-muted));
+	font-size: var(--wpdefcs-highlights-description-size, 1.0625rem);
+	line-height: 1.6;
+	overflow-wrap: break-word;
+}
+
+// The label as plain text: no box, in the monospace font of the system, as a
+// small line above the title.
+.wpdefcs-highlights--label-plain .wpdefcs-highlights__label {
+	padding: 0;
+	font-weight: 500;
+	font-size: var(--wpdefcs-highlights-label-size, 0.875rem);
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+	letter-spacing: 0.12em;
+	background: none;
+	border-radius: 0;
+}
+
+// The title in capital letters, which are wider: the count that keeps a word
+// in one line takes more room for each letter.
+.wpdefcs-highlights--title-uppercase .wpdefcs-highlights__title {
+	--wpdefcs-highlights-letter: var(--wpdefcs-highlights-letter-upper, 0.7);
+
+	// Capital letters fill the line: a little more room between two lines.
+	line-height: 1.02;
+	letter-spacing: -0.03em;
+	text-transform: uppercase;
+}
+
+.wpdefcs-highlights--has-title-weight .wpdefcs-highlights__title {
+	font-weight: var(--wpdefcs-highlights-title-weight);
+}
+
+// The alignment of each element of the heading.
+.wpdefcs-highlights--label-center .wpdefcs-highlights__label {
+	align-self: center;
+}
+
+.wpdefcs-highlights--label-end .wpdefcs-highlights__label {
+	align-self: flex-end;
+}
+
+.wpdefcs-highlights--title-center .wpdefcs-highlights__title {
+	text-align: center;
+}
+
+.wpdefcs-highlights--title-end .wpdefcs-highlights__title {
+	text-align: end;
+}
+
+.wpdefcs-highlights--description-center .wpdefcs-highlights__description {
+	justify-self: center;
+	text-align: center;
+}
+
+.wpdefcs-highlights--description-end .wpdefcs-highlights__description {
+	justify-self: end;
+	text-align: end;
+}
+
+// The mosaic. On a narrow block everything is one under the other; on a
+// wider one the cards are in two columns, and on a wide one the tall photo is
+// beside them, as tall as all their rows.
+.wpdefcs-highlights__mosaic {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--wpdefcs-highlights-gap);
+}
+
+.wpdefcs-highlights__tall,
+.wpdefcs-highlights__small,
+.wpdefcs-highlights__card {
+	box-sizing: border-box;
+	min-width: 0;
+	overflow: hidden;
+	border-radius: var(--wpdefcs-highlights-card-radius);
+}
+
+// The photos fill their cell.
+.wpdefcs-highlights__tall,
+.wpdefcs-highlights__small {
+	position: relative;
+	min-height: clamp(14rem, 60cqi, 22rem);
+	color: var(--wpdefcs-highlights-ink);
+}
+
+.wpdefcs-highlights .wpdefcs-highlights__photo {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+@include placeholder("wpdefcs-highlights");
+
+// With no photo, the figure is on a surface in the accent.
+.wpdefcs-highlights__tall--plain {
+	min-height: clamp(10rem, 40cqi, 16rem);
+	background: var(--wpdefcs-highlights-accent);
+}
+
+// The figure, at the foot of the tall photo, over a color that fades toward
+// the top so the photo is seen and the text is read.
+.wpdefcs-highlights .wpdefcs-highlights__figure {
+	position: absolute;
+	inset-inline: 0;
+	inset-block-end: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	margin: 0;
+	padding: clamp(3rem, 16cqi, 6rem) clamp(1.25rem, 5cqi, 2rem) clamp(1.25rem, 5cqi, 2rem);
+	color: var(--wpdefcs-highlights-figure-color, #fff);
+	background: linear-gradient(to top, color-mix(in srgb, var(--wpdefcs-highlights-overlay-color, #000) var(--wpdefcs-highlights-overlay, 70%), transparent), transparent);
+}
+
+.wpdefcs-highlights__tall--plain .wpdefcs-highlights__figure {
+	background: none;
+}
+
+.wpdefcs-highlights__figure-value {
+	font-size: var(--wpdefcs-highlights-figure-size, clamp(2.75rem, 9cqi, 5rem));
+	font-weight: 700;
+	line-height: 0.95;
+	letter-spacing: 0.01em;
+	overflow-wrap: break-word;
+}
+
+.wpdefcs-highlights__figure-text {
+	max-width: 26rem;
+	font-size: var(--wpdefcs-highlights-figure-text-size, 1rem);
+	line-height: 1.5;
+	overflow-wrap: break-word;
+}
+
+// A card: its number above, its title and its text at the foot. The cards
+// take turns: a dark one, a soft one and an outlined one.
+.wpdefcs-highlights__card {
+	display: flex;
+	flex-direction: column;
+	gap: clamp(1.5rem, 6cqi, 2.5rem);
+	justify-content: space-between;
+	padding: clamp(1.25rem, 3cqi, 1.75rem);
+	color: var(--wpdefcs-highlights-card-ink, var(--wpdefcs-highlights-ink));
+	background: var(--wpdefcs-highlights-card-bg, color-mix(in srgb, var(--wpdefcs-highlights-ink) 9%, var(--wpdefcs-highlights-surface)));
+}
+
+.wpdefcs-highlights__card--1 {
+	color: var(--wpdefcs-highlights-first-ink, var(--wpdefcs-highlights-surface));
+	background: var(--wpdefcs-highlights-first-bg, var(--wpdefcs-highlights-ink));
+}
+
+.wpdefcs-highlights__card--3 {
+	background: none;
+	border: 1.5px solid var(--wpdefcs-highlights-line, color-mix(in srgb, var(--wpdefcs-highlights-ink) 55%, transparent));
+}
+
+.wpdefcs-highlights .wpdefcs-highlights__number,
+.wpdefcs-highlights .wpdefcs-highlights__card-title,
+.wpdefcs-highlights .wpdefcs-highlights__card-text {
+	margin: 0;
+	padding: 0;
+}
+
+.wpdefcs-highlights .wpdefcs-highlights__number {
+	color: var(--wpdefcs-highlights-number-color, color-mix(in srgb, var(--wpdefcs-highlights-accent) 82%, currentcolor));
+	font-size: var(--wpdefcs-highlights-number-size, 0.875rem);
+	font-weight: 500;
+	line-height: 1.5;
+	letter-spacing: 0.12em;
+}
+
+// Over the dark card the number takes the color of the text of the card, a
+// little lighter, so it is read whatever the accent is.
+.wpdefcs-highlights .wpdefcs-highlights__card--1 .wpdefcs-highlights__number {
+	color: var(--wpdefcs-highlights-number-color, color-mix(in srgb, var(--wpdefcs-highlights-accent) 45%, currentcolor));
+}
+
+.wpdefcs-highlights__card-body {
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+}
+
+.wpdefcs-highlights .wpdefcs-highlights__card-title {
+	color: inherit;
+	font-size: var(--wpdefcs-highlights-item-title-size, clamp(1.25rem, 2.2cqi, 1.6rem));
+	font-weight: 700;
+	line-height: 1.1;
+	overflow-wrap: break-word;
+}
+
+.wpdefcs-highlights--item-title-uppercase .wpdefcs-highlights__card-title {
+	letter-spacing: 0.01em;
+	text-transform: uppercase;
+}
+
+.wpdefcs-highlights .wpdefcs-highlights__card-text {
+	color: inherit;
+	font-size: var(--wpdefcs-highlights-item-text-size, 1rem);
+	line-height: 1.5;
+	opacity: 0.86;
+	overflow-wrap: break-word;
+}
+
+@container wpdefcs-highlights-shell (min-width: 36rem) {
+
+	.wpdefcs-highlights__mosaic {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	// The tall photo over the cards, and a last cell with no pair, take the
+	// two columns.
+	.wpdefcs-highlights__tall,
+	.wpdefcs-highlights__mosaic--odd > :last-child {
+		grid-column: 1 / -1;
+	}
+
+	.wpdefcs-highlights__small {
+		min-height: 12rem;
+	}
+}
+
+@container wpdefcs-highlights-shell (min-width: 60rem) {
+
+	.wpdefcs-highlights--has-tall .wpdefcs-highlights__mosaic {
+		grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+		grid-auto-rows: minmax(13rem, auto);
+	}
+
+	.wpdefcs-highlights--has-tall .wpdefcs-highlights__tall {
+		grid-row: 1 / span var(--wpdefcs-highlights-rows, 2);
+		grid-column: 1;
+		min-height: 0;
+	}
+
+	.wpdefcs-highlights--has-tall .wpdefcs-highlights__mosaic--odd > :last-child {
+		grid-column: 2 / -1;
+	}
+
+	.wpdefcs-highlights__small {
+		min-height: 0;
+	}
+}
+
+// What the theme gives a color of its own (the headings) follows the light
+// text of a dark block, until the owner chooses a color for it.
+.wpdefcs-highlights--scheme-dark :where(h1, h2, h3, h4, h5, h6) {
+	color: inherit;
+}
+
+// The font of the block, for what has no font of its own.
+@include block-font("wpdefcs-highlights");
+
+// The font chosen for an element (Fonts on the server): one of the fonts of
+// the site, which wins over the font of the block. A weight the font does not
+// have is not faked by the browser.
+.wpdefcs-highlights.wpdefcs-highlights--has-title-font .wpdefcs-highlights__title {
+	font-family: var(--wpdefcs-highlights-title-font);
+	font-synthesis: none;
+}
+
+.wpdefcs-highlights--has-label-font .wpdefcs-highlights__label {
+	font-family: var(--wpdefcs-highlights-label-font);
+	font-synthesis: none;
+}
+
+.wpdefcs-highlights--has-number-font .wpdefcs-highlights__number {
+	font-family: var(--wpdefcs-highlights-number-font);
+	font-synthesis: none;
+}
+
+.wpdefcs-highlights.wpdefcs-highlights--has-item-title-font .wpdefcs-highlights__card-title {
+	font-family: var(--wpdefcs-highlights-item-title-font);
+	font-synthesis: none;
+}
+
+.wpdefcs-highlights--has-figure-font .wpdefcs-highlights__figure-value {
+	font-family: var(--wpdefcs-highlights-figure-font);
+	font-synthesis: none;
+}
+
+@media (forced-colors: active) {
+
+	.wpdefcs-highlights__card {
+		border: 1px solid CanvasText;
+	}
+}

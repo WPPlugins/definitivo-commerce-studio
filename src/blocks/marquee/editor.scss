@@ -1,0 +1,85 @@
+// Preview: nothing in it is followed or pressed inside the editor.
+.wpdefcs-marquee-editor .wpdefcs-marquee__pause,
+.wpdefcs-marquee-editor .wpdefcs-marquee__pause-button {
+	display: none;
+}
+
+// What the server says in the place of a block with nothing to show.
+.wpdefcs-marquee__notice {
+	padding: 1rem 1.25rem;
+	color: #1e1e1e;
+	font-size: 13px;
+	line-height: 1.5;
+	background: #f6f7f7;
+	border-left: 4px solid #757575;
+}
+
+.wpdefcs-marquee__notice p {
+	margin: 0;
+}
+
+// The sidebar: the fields of a panel, one under the other.
+.wpdefcs-marquee-fields {
+	display: grid;
+	gap: 1rem;
+}
+
+.wpdefcs-marquee-fields > * {
+	margin: 0;
+}
+
+// One phrase of the list of the sidebar.
+.wpdefcs-marquee-item {
+	display: grid;
+	gap: 0.5rem;
+	padding: 0.75rem;
+	border: 1px solid #e0e0e0;
+	border-radius: 4px;
+}
+
+.wpdefcs-marquee-actions {
+	display: flex;
+	gap: 0.25rem;
+	justify-content: flex-end;
+}
+
+// The block with no phrase: a drawing of the band, in soft shapes, and one
+// line that says where the phrases are written.
+.wpdefcs-marquee-empty {
+	display: grid;
+	gap: 0.75rem;
+	padding: 1.25rem;
+	background: #f4f6fb;
+	border: 1px dashed #b9c4d8;
+	border-radius: 8px;
+}
+
+.wpdefcs-marquee-empty__band {
+	display: flex;
+	gap: 1rem;
+	align-items: center;
+	padding: 0.75rem 1rem;
+	overflow: hidden;
+	background: #9fb0c9;
+	border-radius: 4px;
+}
+
+.wpdefcs-marquee-empty__band span {
+	flex: none;
+	width: 7rem;
+	height: 0.5rem;
+	background: #fff;
+	border-radius: 999px;
+	opacity: 0.85;
+}
+
+.wpdefcs-marquee-empty__hint {
+	margin: 0;
+	color: #1e1e1e;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.wpdefcs-marquee-empty__hint strong {
+	display: block;
+}

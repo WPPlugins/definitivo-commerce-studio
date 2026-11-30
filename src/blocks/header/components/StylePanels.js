@@ -3,7 +3,9 @@ import { __ } from '@wordpress/i18n';
 import { alignCenter, alignLeft, alignRight, Icon } from '@wordpress/icons';
 
 import BackdropPanel from '../../../editor/BackdropPanel';
+import FontField from '../../../editor/FontField';
 import SchemePanel from '../../../editor/SchemePanel';
+import SpacingPanel from '../../../editor/SpacingPanel';
 import { useDesignControls } from '../../../editor/design-controls';
 import {
 	BlockWidthField,
@@ -152,6 +154,21 @@ export default function StylePanels( { attributes, setAttributes } ) {
 							setAttributes( { showLine } )
 						}
 					/>
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __(
+							'Scroll smoothly to the sections',
+							'definitivo-commerce-studio'
+						) }
+						help={ __(
+							'A link to a section of the page scrolls to it instead of jumping there. Visitors who asked their system for less motion still jump.',
+							'definitivo-commerce-studio'
+						) }
+						checked={ false !== attributes.smoothScroll }
+						onChange={ ( smoothScroll ) =>
+							setAttributes( { smoothScroll } )
+						}
+					/>
 				</div>
 			</PanelBody>
 			<PanelBody
@@ -173,6 +190,10 @@ export default function StylePanels( { attributes, setAttributes } ) {
 					)
 				) }
 			</PanelBody>
+			<SpacingPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+			/>
 			<BackdropPanel
 				attributes={ attributes }
 				setAttributes={ setAttributes }
@@ -186,10 +207,22 @@ export default function StylePanels( { attributes, setAttributes } ) {
 					[ 'brandIconColor', ICON ],
 				],
 				size: 'brandSize',
-				more: length(
-					'logoHeight',
-					__( 'Height of the logo', 'definitivo-commerce-studio' ),
-					[]
+				more: (
+					<>
+						{ length(
+							'logoHeight',
+							__(
+								'Height of the logo',
+								'definitivo-commerce-studio'
+							),
+							[]
+						) }
+						<FontField
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							name="brandFont"
+						/>
+					</>
 				),
 			} ) }
 			{ element( __( 'Links', 'definitivo-commerce-studio' ), {

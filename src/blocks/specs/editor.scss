@@ -1,0 +1,103 @@
+// Preview: links are not followed inside the editor.
+.wpdefcs-specs-editor a {
+	pointer-events: none;
+}
+
+// What the server says in the place of what is missing.
+.wpdefcs-specs__notice {
+	padding: 1rem 1.25rem;
+	color: #1e1e1e;
+	font-size: 13px;
+	line-height: 1.5;
+	background: #f6f7f7;
+	border-left: 4px solid #757575;
+}
+
+.wpdefcs-specs__notice p {
+	margin: 0;
+}
+
+// The sidebar: the fields of a panel, one under the other.
+.wpdefcs-specs-fields {
+	display: grid;
+	gap: 1rem;
+}
+
+.wpdefcs-specs-fields > * {
+	margin: 0;
+}
+
+// One option, or one specification, of a list of the sidebar.
+.wpdefcs-specs-item {
+	display: grid;
+	gap: 0.5rem;
+	padding: 0.75rem;
+	border: 1px solid #e0e0e0;
+	border-radius: 4px;
+}
+
+.wpdefcs-specs-actions {
+	display: flex;
+	gap: 0.25rem;
+	justify-content: flex-end;
+}
+
+// The block with nothing written: a drawing of the layout, in soft shapes,
+// and one line that says where the content is written.
+.wpdefcs-specs-empty {
+	display: grid;
+	gap: 1rem;
+	padding: 1.5rem;
+	background: #f4f6fb;
+	border: 1px dashed #b9c4d8;
+	border-radius: 8px;
+}
+
+.wpdefcs-specs-empty__drawing {
+	display: grid;
+	grid-template-columns: 2fr 3fr;
+	gap: 2rem;
+}
+
+.wpdefcs-specs-empty__side,
+.wpdefcs-specs-empty__rows {
+	display: grid;
+	gap: 0.75rem;
+	align-content: start;
+}
+
+.wpdefcs-specs-empty__side span {
+	height: 0.6rem;
+	background: #cfd8e6;
+	border-radius: 999px;
+}
+
+.wpdefcs-specs-empty__side span:nth-child(1) {
+	width: 30%;
+}
+
+.wpdefcs-specs-empty__side span:nth-child(2) {
+	width: 85%;
+	height: 1.4rem;
+	background: #9fb0c9;
+}
+
+.wpdefcs-specs-empty__side span:nth-child(3) {
+	width: 65%;
+}
+
+.wpdefcs-specs-empty__rows span {
+	height: 1.5rem;
+	border-block-end: 2px solid #cfd8e6;
+}
+
+.wpdefcs-specs-empty__hint {
+	margin: 0;
+	color: #1e1e1e;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.wpdefcs-specs-empty__hint strong {
+	display: block;
+}

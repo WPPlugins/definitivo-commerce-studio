@@ -2,7 +2,7 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "wpdefcs/faq",
-	"version": "1.0.1",
+	"version": "1.0.0",
 	"title": "FAQ",
 	"category": "definitivo-commerce-studio",
 	"icon": "editor-help",
@@ -67,6 +67,16 @@
 			"default": "",
 			"wpdefcsGroup": "content"
 		},
+		"showTitle": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "content"
+		},
+		"showDescription": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "content"
+		},
 		"imageId": {
 			"type": "integer",
 			"default": 0,
@@ -80,6 +90,21 @@
 		"imageAlt": {
 			"type": "string",
 			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"productSource": {
+			"type": "string",
+			"enum": [
+				"none",
+				"manual",
+				"page"
+			],
+			"default": "none",
+			"wpdefcsGroup": "content"
+		},
+		"productId": {
+			"type": "integer",
+			"default": 0,
 			"wpdefcsGroup": "content"
 		},
 		"items": {
@@ -140,6 +165,25 @@
 			"wpdefcsGroup": "layout"
 		},
 		"titleSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"titleWeight": {
+			"type": "string",
+			"enum": [
+				"",
+				"400",
+				"500",
+				"600",
+				"700",
+				"800",
+				"900"
+			],
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"titleFont": {
 			"type": "string",
 			"default": "",
 			"wpdefcsGroup": "layout"
@@ -205,6 +249,16 @@
 			"wpdefcsGroup": "layout"
 		},
 		"descriptionAlign": {
+			"type": "string",
+			"default": "start",
+			"enum": [
+				"start",
+				"center",
+				"end"
+			],
+			"wpdefcsGroup": "layout"
+		},
+		"stripAlign": {
 			"type": "string",
 			"default": "start",
 			"enum": [
@@ -307,6 +361,21 @@
 			],
 			"default": "light",
 			"wpdefcsGroup": "color"
+		},
+		"showGlow": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "layout"
+		},
+		"paddingY": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"paddingX": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
 		}
 	},
 	"supports": {
@@ -321,6 +390,12 @@
 			"padding": false,
 			"__experimentalDefaultControls": {
 				"margin": false
+			}
+		},
+		"typography": {
+			"__experimentalFontFamily": true,
+			"__experimentalDefaultControls": {
+				"fontFamily": true
 			}
 		}
 	},

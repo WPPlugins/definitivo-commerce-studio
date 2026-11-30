@@ -18,12 +18,16 @@ export const CONTENT_WIDTH_DEFAULT = '1280px';
 // The layouts that have a width of the content for now (they are redone one at
 // a time, HERO-004), and the width each has while the attribute is empty (0
 // would be no limit).
-export const WIDTH_LAYOUTS = [ 'split' ];
+export const WIDTH_LAYOUTS = [ 'split', 'spotlight', 'immersive' ];
 
 // The width of the block as a card, in pixels; empty is the full width.
 export const BLOCK_WIDTH_MIN = 480;
 export const BLOCK_WIDTH_MAX = 2560;
-export const CONTENT_WIDTH_OF_LAYOUT = { split: 1280 };
+export const CONTENT_WIDTH_OF_LAYOUT = {
+	split: 1280,
+	spotlight: 1280,
+	immersive: 1280,
+};
 
 /**
  * @param {string|number|boolean|null|undefined} value  The attribute.

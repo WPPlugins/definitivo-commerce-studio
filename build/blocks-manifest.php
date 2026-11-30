@@ -8,7 +8,7 @@ return array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'wpdefcs/about',
-		'version' => '1.0.1',
+		'version' => '1.0.0',
 		'title' => 'About the Product',
 		'category' => 'definitivo-commerce-studio',
 		'icon' => 'info',
@@ -79,6 +79,16 @@ return array(
 				'default' => '',
 				'wpdefcsGroup' => 'content'
 			),
+			'showTitle' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'showDescription' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
 			'features' => array(
 				'type' => 'object',
 				'default' => array(
@@ -103,12 +113,14 @@ return array(
 				'type' => 'array',
 				'default' => array(
 					array(
+						'show' => true,
 						'text' => '',
 						'url' => '',
 						'opensInNewTab' => false,
 						'icon' => 'arrow-right'
 					),
 					array(
+						'show' => true,
 						'text' => '',
 						'url' => '',
 						'opensInNewTab' => false,
@@ -177,6 +189,11 @@ return array(
 				'wpdefcsGroup' => 'layout'
 			),
 			'titleSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleFont' => array(
 				'type' => 'string',
 				'default' => '',
 				'wpdefcsGroup' => 'layout'
@@ -394,6 +411,16 @@ return array(
 				),
 				'default' => 'light',
 				'wpdefcsGroup' => 'color'
+			),
+			'paddingY' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'paddingX' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
 			)
 		),
 		'supports' => array(
@@ -409,6 +436,12 @@ return array(
 				'__experimentalDefaultControls' => array(
 					'margin' => false
 				)
+			),
+			'typography' => array(
+				'__experimentalFontFamily' => true,
+				'__experimentalDefaultControls' => array(
+					'fontFamily' => true
+				)
 			)
 		),
 		'editorScript' => 'file:./index.js',
@@ -416,11 +449,401 @@ return array(
 		'style' => 'file:./style-index.css',
 		'render' => 'file:./render.php'
 	),
+	'button' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'wpdefcs/button',
+		'version' => '1.1.0',
+		'title' => 'Button',
+		'category' => 'definitivo-commerce-studio',
+		'icon' => 'button',
+		'description' => 'A button with its own colors under the pointer, hover effects, an icon and sizes. It leads to any address, or to a product: its page, the cart or the checkout.',
+		'keywords' => array(
+			'button',
+			'link',
+			'call to action',
+			'buy',
+			'cart',
+			'checkout',
+			'hover'
+		),
+		'textdomain' => 'definitivo-commerce-studio',
+		'attributes' => array(
+			'text' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'url' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'opensInNewTab' => array(
+				'type' => 'boolean',
+				'default' => false,
+				'wpdefcsGroup' => 'content'
+			),
+			'noFollow' => array(
+				'type' => 'boolean',
+				'default' => false,
+				'wpdefcsGroup' => 'content'
+			),
+			'productSource' => array(
+				'type' => 'string',
+				'enum' => array(
+					'none',
+					'manual',
+					'page'
+				),
+				'default' => 'none',
+				'wpdefcsGroup' => 'content'
+			),
+			'productId' => array(
+				'type' => 'integer',
+				'default' => 0,
+				'wpdefcsGroup' => 'content'
+			),
+			'productAction' => array(
+				'type' => 'string',
+				'enum' => array(
+					'product',
+					'cart',
+					'checkout'
+				),
+				'default' => 'product',
+				'wpdefcsGroup' => 'content'
+			),
+			'showPrice' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'icon' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'iconPosition' => array(
+				'type' => 'string',
+				'enum' => array(
+					'after',
+					'before'
+				),
+				'default' => 'after',
+				'wpdefcsGroup' => 'layout'
+			),
+			'variant' => array(
+				'type' => 'string',
+				'enum' => array(
+					'fill',
+					'outline',
+					'ghost',
+					'link'
+				),
+				'default' => 'fill',
+				'wpdefcsGroup' => 'layout'
+			),
+			'size' => array(
+				'type' => 'string',
+				'enum' => array(
+					'medium',
+					'small',
+					'large'
+				),
+				'default' => 'medium',
+				'wpdefcsGroup' => 'layout'
+			),
+			'buttonAlign' => array(
+				'type' => 'string',
+				'enum' => array(
+					'start',
+					'center',
+					'end'
+				),
+				'default' => 'start',
+				'wpdefcsGroup' => 'layout'
+			),
+			'fullWidth' => array(
+				'type' => 'boolean',
+				'default' => false,
+				'wpdefcsGroup' => 'layout'
+			),
+			'hoverEffect' => array(
+				'type' => 'string',
+				'enum' => array(
+					'lift',
+					'none',
+					'grow',
+					'sweep',
+					'icon'
+				),
+				'default' => 'lift',
+				'wpdefcsGroup' => 'layout'
+			),
+			'uppercase' => array(
+				'type' => 'boolean',
+				'default' => false,
+				'wpdefcsGroup' => 'layout'
+			),
+			'shadow' => array(
+				'type' => 'boolean',
+				'default' => false,
+				'wpdefcsGroup' => 'layout'
+			),
+			'fontWeight' => array(
+				'type' => 'string',
+				'enum' => array(
+					'',
+					'400',
+					'500',
+					'600',
+					'700',
+					'800',
+					'900'
+				),
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'textSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'radius' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'paddingY' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'paddingX' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'lineWidth' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'letterSpacing' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'iconSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'inkColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'fillColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'lineColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'hoverInkColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'hoverFillColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'hoverLineColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'textFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			)
+		),
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'spacing' => array(
+				'margin' => true,
+				'padding' => false,
+				'__experimentalDefaultControls' => array(
+					'margin' => false
+				)
+			)
+		),
+		'editorScript' => 'file:./index.js',
+		'editorStyle' => 'file:./index.css',
+		'style' => 'file:./style-index.css',
+		'render' => 'file:./render.php'
+	),
+	'buy-bar' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'wpdefcs/buy-bar',
+		'version' => '1.2.0',
+		'title' => 'Buy Bar',
+		'category' => 'definitivo-commerce-studio',
+		'icon' => 'cart',
+		'description' => 'A bar that stays at the foot of the screen with the photo, the name and the price of a product and one button to buy it, so the way to buy is always at hand in a long page.',
+		'keywords' => array(
+			'buy',
+			'sticky',
+			'bar',
+			'cart',
+			'product',
+			'mobile'
+		),
+		'textdomain' => 'definitivo-commerce-studio',
+		'attributes' => array(
+			'productSource' => array(
+				'type' => 'string',
+				'enum' => array(
+					'manual',
+					'page'
+				),
+				'default' => 'manual',
+				'wpdefcsGroup' => 'content'
+			),
+			'productId' => array(
+				'type' => 'integer',
+				'default' => 0,
+				'wpdefcsGroup' => 'content'
+			),
+			'buttonText' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'targetAnchor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'showPhoto' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'showName' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'showPrice' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'devices' => array(
+				'type' => 'string',
+				'enum' => array(
+					'mobile',
+					'all'
+				),
+				'default' => 'mobile',
+				'wpdefcsGroup' => 'layout'
+			),
+			'nameFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'buttonFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'nameSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'priceSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'buttonSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'buttonRadius' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'photoRadius' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'colorScheme' => array(
+				'type' => 'string',
+				'enum' => array(
+					'light',
+					'dark'
+				),
+				'default' => 'light',
+				'wpdefcsGroup' => 'color'
+			),
+			'surfaceColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'inkColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'priceColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'buttonTextColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'buttonBackgroundColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			)
+		),
+		'supports' => array(
+			'html' => false,
+			'multiple' => false
+		),
+		'editorScript' => 'file:./index.js',
+		'editorStyle' => 'file:./index.css',
+		'style' => 'file:./style-index.css',
+		'viewScriptModule' => 'file:./view.js',
+		'render' => 'file:./render.php'
+	),
 	'comparison' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'wpdefcs/comparison',
-		'version' => '1.0.1',
+		'version' => '1.0.0',
 		'title' => 'Comparison Table',
 		'category' => 'definitivo-commerce-studio',
 		'icon' => 'editor-table',
@@ -483,6 +906,16 @@ return array(
 			'description' => array(
 				'type' => 'string',
 				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'showTitle' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'showDescription' => array(
+				'type' => 'boolean',
+				'default' => true,
 				'wpdefcsGroup' => 'content'
 			),
 			'featuresTitle' => array(
@@ -561,6 +994,11 @@ return array(
 				'wpdefcsGroup' => 'layout'
 			),
 			'titleSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleFont' => array(
 				'type' => 'string',
 				'default' => '',
 				'wpdefcsGroup' => 'layout'
@@ -803,6 +1241,21 @@ return array(
 				),
 				'default' => 'light',
 				'wpdefcsGroup' => 'color'
+			),
+			'showGlow' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'layout'
+			),
+			'paddingY' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'paddingX' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
 			)
 		),
 		'supports' => array(
@@ -818,6 +1271,1148 @@ return array(
 				'__experimentalDefaultControls' => array(
 					'margin' => false
 				)
+			),
+			'typography' => array(
+				'__experimentalFontFamily' => true,
+				'__experimentalDefaultControls' => array(
+					'fontFamily' => true
+				)
+			)
+		),
+		'editorScript' => 'file:./index.js',
+		'editorStyle' => 'file:./index.css',
+		'style' => 'file:./style-index.css',
+		'render' => 'file:./render.php'
+	),
+	'countdown' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'wpdefcs/countdown',
+		'version' => '1.1.0',
+		'title' => 'Countdown',
+		'category' => 'definitivo-commerce-studio',
+		'icon' => 'clock',
+		'description' => 'The time that is left until an offer ends: a date, the end of the sale of a product, a time that repeats every day, or a time counted for each visitor. In boxes, flip cards, rings, plain numbers or a bar, with what happens when it ends.',
+		'keywords' => array(
+			'countdown',
+			'timer',
+			'deadline',
+			'sale',
+			'offer',
+			'urgency',
+			'clock'
+		),
+		'textdomain' => 'definitivo-commerce-studio',
+		'attributes' => array(
+			'align' => array(
+				'type' => 'string',
+				'default' => 'full',
+				'wpdefcsGroup' => 'content'
+			),
+			'blockWidth' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'blockRadius' => array(
+				'type' => 'string',
+				'enum' => array(
+					'',
+					'none',
+					'small',
+					'medium',
+					'large'
+				),
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'contentWidth' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'timerOnly' => array(
+				'type' => 'boolean',
+				'default' => false,
+				'wpdefcsGroup' => 'content'
+			),
+			'label' => array(
+				'type' => 'object',
+				'default' => array(
+					'show' => true,
+					'icon' => '',
+					'text' => ''
+				),
+				'wpdefcsGroup' => 'content'
+			),
+			'heading' => array(
+				'type' => 'object',
+				'default' => array(
+					'text' => '',
+					'level' => 2,
+					'highlight' => ''
+				),
+				'wpdefcsGroup' => 'content'
+			),
+			'description' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'button' => array(
+				'type' => 'object',
+				'default' => array(
+					'text' => '',
+					'url' => '',
+					'opensInNewTab' => false,
+					'icon' => ''
+				),
+				'wpdefcsGroup' => 'content'
+			),
+			'showTitle' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'showDescription' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'showButton' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'mode' => array(
+				'type' => 'string',
+				'enum' => array(
+					'date',
+					'sale',
+					'recurring',
+					'visitor'
+				),
+				'default' => 'date',
+				'wpdefcsGroup' => 'content'
+			),
+			'endDate' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'productSource' => array(
+				'type' => 'string',
+				'enum' => array(
+					'manual',
+					'page'
+				),
+				'default' => 'manual',
+				'wpdefcsGroup' => 'content'
+			),
+			'productId' => array(
+				'type' => 'integer',
+				'default' => 0,
+				'wpdefcsGroup' => 'content'
+			),
+			'recurTime' => array(
+				'type' => 'string',
+				'default' => '16:00',
+				'wpdefcsGroup' => 'content'
+			),
+			'recurDays' => array(
+				'type' => 'array',
+				'items' => array(
+					'type' => 'integer'
+				),
+				'default' => array(
+					0,
+					1,
+					2,
+					3,
+					4,
+					5,
+					6
+				),
+				'wpdefcsGroup' => 'content'
+			),
+			'visitorMinutes' => array(
+				'type' => 'integer',
+				'default' => 15,
+				'wpdefcsGroup' => 'content'
+			),
+			'visitorRestart' => array(
+				'type' => 'string',
+				'enum' => array(
+					'never',
+					'visit'
+				),
+				'default' => 'never',
+				'wpdefcsGroup' => 'content'
+			),
+			'offerName' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'onEnd' => array(
+				'type' => 'string',
+				'enum' => array(
+					'message',
+					'hide',
+					'zeros',
+					'redirect'
+				),
+				'default' => 'message',
+				'wpdefcsGroup' => 'content'
+			),
+			'endMessage' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'endUrl' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'showDays' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'showHours' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'showMinutes' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'showSeconds' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'unitLabels' => array(
+				'type' => 'object',
+				'default' => array(
+					'days' => '',
+					'hours' => '',
+					'minutes' => '',
+					'seconds' => ''
+				),
+				'wpdefcsGroup' => 'content'
+			),
+			'urgentMinutes' => array(
+				'type' => 'integer',
+				'default' => 0,
+				'wpdefcsGroup' => 'content'
+			),
+			'spanDays' => array(
+				'type' => 'integer',
+				'default' => 7,
+				'wpdefcsGroup' => 'content'
+			),
+			'backgroundImageId' => array(
+				'type' => 'integer',
+				'default' => 0,
+				'wpdefcsGroup' => 'content'
+			),
+			'backgroundFocalX' => array(
+				'type' => 'number',
+				'default' => 0.5,
+				'wpdefcsGroup' => 'content'
+			),
+			'backgroundFocalY' => array(
+				'type' => 'number',
+				'default' => 0.5,
+				'wpdefcsGroup' => 'content'
+			),
+			'layoutName' => array(
+				'type' => 'string',
+				'enum' => array(
+					'boxes',
+					'cards',
+					'rings',
+					'plain',
+					'bar'
+				),
+				'default' => 'boxes',
+				'wpdefcsGroup' => 'layout'
+			),
+			'timerPlace' => array(
+				'type' => 'string',
+				'enum' => array(
+					'below',
+					'side'
+				),
+				'default' => 'below',
+				'wpdefcsGroup' => 'layout'
+			),
+			'showUnitLabels' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'layout'
+			),
+			'unitLabelPlace' => array(
+				'type' => 'string',
+				'enum' => array(
+					'below',
+					'above'
+				),
+				'default' => 'below',
+				'wpdefcsGroup' => 'layout'
+			),
+			'leadingZeros' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'layout'
+			),
+			'separator' => array(
+				'type' => 'string',
+				'enum' => array(
+					'none',
+					'colon',
+					'dot',
+					'line'
+				),
+				'default' => 'none',
+				'wpdefcsGroup' => 'layout'
+			),
+			'unitShadow' => array(
+				'type' => 'boolean',
+				'default' => false,
+				'wpdefcsGroup' => 'layout'
+			),
+			'ringWidth' => array(
+				'type' => 'string',
+				'enum' => array(
+					'regular',
+					'thin',
+					'thick'
+				),
+				'default' => 'regular',
+				'wpdefcsGroup' => 'layout'
+			),
+			'numberWeight' => array(
+				'type' => 'string',
+				'enum' => array(
+					'',
+					'400',
+					'500',
+					'600',
+					'700',
+					'800',
+					'900'
+				),
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'backgroundOverlayStrength' => array(
+				'type' => 'integer',
+				'default' => 0,
+				'wpdefcsGroup' => 'layout'
+			),
+			'labelAlign' => array(
+				'type' => 'string',
+				'enum' => array(
+					'start',
+					'center',
+					'end'
+				),
+				'default' => 'center',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleAlign' => array(
+				'type' => 'string',
+				'enum' => array(
+					'start',
+					'center',
+					'end'
+				),
+				'default' => 'center',
+				'wpdefcsGroup' => 'layout'
+			),
+			'descriptionAlign' => array(
+				'type' => 'string',
+				'enum' => array(
+					'start',
+					'center',
+					'end'
+				),
+				'default' => 'center',
+				'wpdefcsGroup' => 'layout'
+			),
+			'timerAlign' => array(
+				'type' => 'string',
+				'enum' => array(
+					'start',
+					'center',
+					'end'
+				),
+				'default' => 'center',
+				'wpdefcsGroup' => 'layout'
+			),
+			'buttonAlign' => array(
+				'type' => 'string',
+				'enum' => array(
+					'start',
+					'center',
+					'end'
+				),
+				'default' => 'center',
+				'wpdefcsGroup' => 'layout'
+			),
+			'labelStyle' => array(
+				'type' => 'string',
+				'enum' => array(
+					'pill',
+					'plain'
+				),
+				'default' => 'pill',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleUppercase' => array(
+				'type' => 'boolean',
+				'default' => false,
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleWeight' => array(
+				'type' => 'string',
+				'enum' => array(
+					'',
+					'400',
+					'500',
+					'600',
+					'700',
+					'800',
+					'900'
+				),
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'labelFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'numberFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'unitLabelFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'buttonFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'labelSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'descriptionSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'numberSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'unitLabelSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'messageSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'buttonSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'unitGap' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'unitPadding' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'paddingY' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'paddingX' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'labelRadius' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'unitRadius' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'buttonRadius' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'accentColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'surfaceColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'inkColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'labelColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'labelBackgroundColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'titleColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'highlightColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'descriptionColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'numberColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'unitBackgroundColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'unitBorderColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'unitLabelColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'separatorColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'trackColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'progressColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'urgentColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'messageColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'buttonTextColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'buttonBackgroundColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'backgroundOverlayColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'colorScheme' => array(
+				'type' => 'string',
+				'enum' => array(
+					'light',
+					'dark'
+				),
+				'default' => 'light',
+				'wpdefcsGroup' => 'color'
+			)
+		),
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'align' => array(
+				'wide',
+				'full'
+			),
+			'spacing' => array(
+				'margin' => true,
+				'padding' => false,
+				'__experimentalDefaultControls' => array(
+					'margin' => false
+				)
+			),
+			'typography' => array(
+				'__experimentalFontFamily' => true,
+				'__experimentalDefaultControls' => array(
+					'fontFamily' => true
+				)
+			)
+		),
+		'editorScript' => 'file:./index.js',
+		'editorStyle' => 'file:./index.css',
+		'style' => 'file:./style-index.css',
+		'render' => 'file:./render.php',
+		'viewScriptModule' => 'file:./view.js'
+	),
+	'cta' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'wpdefcs/cta',
+		'version' => '1.1.0',
+		'title' => 'Call to Action',
+		'category' => 'definitivo-commerce-studio',
+		'icon' => 'megaphone',
+		'description' => 'The call that closes a page: a large title, one button with short notes beside it and a photo in a frame, straight or tilted.',
+		'keywords' => array(
+			'call to action',
+			'cta',
+			'closing',
+			'buy',
+			'banner',
+			'landing'
+		),
+		'textdomain' => 'definitivo-commerce-studio',
+		'attributes' => array(
+			'align' => array(
+				'type' => 'string',
+				'default' => 'full',
+				'wpdefcsGroup' => 'content'
+			),
+			'blockWidth' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'blockRadius' => array(
+				'type' => 'string',
+				'enum' => array(
+					'',
+					'none',
+					'small',
+					'medium',
+					'large'
+				),
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'contentWidth' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'label' => array(
+				'type' => 'object',
+				'default' => array(
+					'show' => true,
+					'icon' => '',
+					'text' => ''
+				),
+				'wpdefcsGroup' => 'content'
+			),
+			'heading' => array(
+				'type' => 'object',
+				'default' => array(
+					'text' => '',
+					'level' => 2,
+					'highlight' => ''
+				),
+				'wpdefcsGroup' => 'content'
+			),
+			'description' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'showTitle' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'showDescription' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'button' => array(
+				'type' => 'object',
+				'default' => array(
+					'text' => '',
+					'url' => '',
+					'opensInNewTab' => false,
+					'icon' => ''
+				),
+				'wpdefcsGroup' => 'content'
+			),
+			'showButton' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'showPrice' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'notes' => array(
+				'type' => 'array',
+				'default' => array(
+					
+				),
+				'wpdefcsGroup' => 'content'
+			),
+			'showNotes' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'showImage' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'imageId' => array(
+				'type' => 'integer',
+				'default' => 0,
+				'wpdefcsGroup' => 'content'
+			),
+			'imageAlt' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'sampleImage' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'sampleAlt' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'imageFocalX' => array(
+				'type' => 'number',
+				'default' => 0.5,
+				'wpdefcsGroup' => 'content'
+			),
+			'imageFocalY' => array(
+				'type' => 'number',
+				'default' => 0.5,
+				'wpdefcsGroup' => 'content'
+			),
+			'caption' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'showCaption' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'productSource' => array(
+				'type' => 'string',
+				'enum' => array(
+					'none',
+					'manual',
+					'page'
+				),
+				'default' => 'none',
+				'wpdefcsGroup' => 'content'
+			),
+			'productId' => array(
+				'type' => 'integer',
+				'default' => 0,
+				'wpdefcsGroup' => 'content'
+			),
+			'backgroundImageId' => array(
+				'type' => 'integer',
+				'default' => 0,
+				'wpdefcsGroup' => 'content'
+			),
+			'backgroundFocalX' => array(
+				'type' => 'number',
+				'default' => 0.5,
+				'wpdefcsGroup' => 'content'
+			),
+			'backgroundFocalY' => array(
+				'type' => 'number',
+				'default' => 0.5,
+				'wpdefcsGroup' => 'content'
+			),
+			'layoutName' => array(
+				'type' => 'string',
+				'enum' => array(
+					'framed',
+					'statement',
+					'cover',
+					'split'
+				),
+				'default' => 'framed',
+				'wpdefcsGroup' => 'layout'
+			),
+			'photoStyle' => array(
+				'type' => 'string',
+				'enum' => array(
+					'tilted',
+					'frame',
+					'plain'
+				),
+				'default' => 'tilted',
+				'wpdefcsGroup' => 'layout'
+			),
+			'photoSize' => array(
+				'type' => 'string',
+				'enum' => array(
+					'medium',
+					'large',
+					'xlarge'
+				),
+				'default' => 'medium',
+				'wpdefcsGroup' => 'layout'
+			),
+			'coverHeight' => array(
+				'type' => 'string',
+				'enum' => array(
+					'short',
+					'medium',
+					'tall'
+				),
+				'default' => 'medium',
+				'wpdefcsGroup' => 'layout'
+			),
+			'photoSide' => array(
+				'type' => 'string',
+				'enum' => array(
+					'end',
+					'start'
+				),
+				'default' => 'end',
+				'wpdefcsGroup' => 'layout'
+			),
+			'backgroundOverlayStrength' => array(
+				'type' => 'integer',
+				'default' => 0,
+				'wpdefcsGroup' => 'layout'
+			),
+			'labelSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'descriptionSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'buttonSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'noteSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'captionSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'labelRadius' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'buttonRadius' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'photoRadius' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'labelAlign' => array(
+				'type' => 'string',
+				'enum' => array(
+					'start',
+					'center',
+					'end'
+				),
+				'default' => 'start',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleAlign' => array(
+				'type' => 'string',
+				'enum' => array(
+					'start',
+					'center',
+					'end'
+				),
+				'default' => 'start',
+				'wpdefcsGroup' => 'layout'
+			),
+			'descriptionAlign' => array(
+				'type' => 'string',
+				'enum' => array(
+					'start',
+					'center',
+					'end'
+				),
+				'default' => 'start',
+				'wpdefcsGroup' => 'layout'
+			),
+			'buttonAlign' => array(
+				'type' => 'string',
+				'enum' => array(
+					'start',
+					'center',
+					'end'
+				),
+				'default' => 'start',
+				'wpdefcsGroup' => 'layout'
+			),
+			'surfaceColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'inkColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'labelColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'labelBackgroundColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'titleColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'highlightColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'descriptionColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'buttonTextColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'buttonBackgroundColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'noteColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'frameColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'captionColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'backgroundOverlayColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'labelStyle' => array(
+				'type' => 'string',
+				'enum' => array(
+					'pill',
+					'plain'
+				),
+				'default' => 'pill',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleUppercase' => array(
+				'type' => 'boolean',
+				'default' => false,
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleWeight' => array(
+				'type' => 'string',
+				'enum' => array(
+					'',
+					'400',
+					'500',
+					'600',
+					'700',
+					'800',
+					'900'
+				),
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'descriptionFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'labelFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'buttonFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'noteFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'captionFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'colorScheme' => array(
+				'type' => 'string',
+				'enum' => array(
+					'light',
+					'dark'
+				),
+				'default' => 'light',
+				'wpdefcsGroup' => 'color'
+			),
+			'paddingY' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'paddingX' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			)
+		),
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'align' => array(
+				'wide',
+				'full'
+			),
+			'spacing' => array(
+				'margin' => true,
+				'padding' => false,
+				'__experimentalDefaultControls' => array(
+					'margin' => false
+				)
+			),
+			'typography' => array(
+				'__experimentalFontFamily' => true,
+				'__experimentalDefaultControls' => array(
+					'fontFamily' => true
+				)
 			)
 		),
 		'editorScript' => 'file:./index.js',
@@ -829,7 +2424,7 @@ return array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'wpdefcs/faq',
-		'version' => '1.0.1',
+		'version' => '1.0.0',
 		'title' => 'FAQ',
 		'category' => 'definitivo-commerce-studio',
 		'icon' => 'editor-help',
@@ -894,6 +2489,16 @@ return array(
 				'default' => '',
 				'wpdefcsGroup' => 'content'
 			),
+			'showTitle' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'showDescription' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
 			'imageId' => array(
 				'type' => 'integer',
 				'default' => 0,
@@ -907,6 +2512,21 @@ return array(
 			'imageAlt' => array(
 				'type' => 'string',
 				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'productSource' => array(
+				'type' => 'string',
+				'enum' => array(
+					'none',
+					'manual',
+					'page'
+				),
+				'default' => 'none',
+				'wpdefcsGroup' => 'content'
+			),
+			'productId' => array(
+				'type' => 'integer',
+				'default' => 0,
 				'wpdefcsGroup' => 'content'
 			),
 			'items' => array(
@@ -975,6 +2595,25 @@ return array(
 				'default' => '',
 				'wpdefcsGroup' => 'layout'
 			),
+			'titleWeight' => array(
+				'type' => 'string',
+				'enum' => array(
+					'',
+					'400',
+					'500',
+					'600',
+					'700',
+					'800',
+					'900'
+				),
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
 			'descriptionSize' => array(
 				'type' => 'string',
 				'default' => '',
@@ -1036,6 +2675,16 @@ return array(
 				'wpdefcsGroup' => 'layout'
 			),
 			'descriptionAlign' => array(
+				'type' => 'string',
+				'default' => 'start',
+				'enum' => array(
+					'start',
+					'center',
+					'end'
+				),
+				'wpdefcsGroup' => 'layout'
+			),
+			'stripAlign' => array(
 				'type' => 'string',
 				'default' => 'start',
 				'enum' => array(
@@ -1138,6 +2787,21 @@ return array(
 				),
 				'default' => 'light',
 				'wpdefcsGroup' => 'color'
+			),
+			'showGlow' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'layout'
+			),
+			'paddingY' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'paddingX' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
 			)
 		),
 		'supports' => array(
@@ -1153,6 +2817,12 @@ return array(
 				'__experimentalDefaultControls' => array(
 					'margin' => false
 				)
+			),
+			'typography' => array(
+				'__experimentalFontFamily' => true,
+				'__experimentalDefaultControls' => array(
+					'fontFamily' => true
+				)
 			)
 		),
 		'editorScript' => 'file:./index.js',
@@ -1164,7 +2834,7 @@ return array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'wpdefcs/features',
-		'version' => '1.0.1',
+		'version' => '1.0.0',
 		'title' => 'Product Features',
 		'category' => 'definitivo-commerce-studio',
 		'icon' => 'grid-view',
@@ -1235,6 +2905,16 @@ return array(
 				'default' => '',
 				'wpdefcsGroup' => 'content'
 			),
+			'showTitle' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'showDescription' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
 			'cards' => array(
 				'type' => 'array',
 				'default' => array(
@@ -1286,6 +2966,11 @@ return array(
 				'wpdefcsGroup' => 'layout'
 			),
 			'titleSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleFont' => array(
 				'type' => 'string',
 				'default' => '',
 				'wpdefcsGroup' => 'layout'
@@ -1478,6 +3163,21 @@ return array(
 				),
 				'default' => 'light',
 				'wpdefcsGroup' => 'color'
+			),
+			'showGlow' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'layout'
+			),
+			'paddingY' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'paddingX' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
 			)
 		),
 		'supports' => array(
@@ -1493,6 +3193,12 @@ return array(
 				'__experimentalDefaultControls' => array(
 					'margin' => false
 				)
+			),
+			'typography' => array(
+				'__experimentalFontFamily' => true,
+				'__experimentalDefaultControls' => array(
+					'fontFamily' => true
+				)
 			)
 		),
 		'editorScript' => 'file:./index.js',
@@ -1504,7 +3210,7 @@ return array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'wpdefcs/footer',
-		'version' => '1.0.1',
+		'version' => '1.0.0',
 		'title' => 'Page Footer',
 		'category' => 'definitivo-commerce-studio',
 		'icon' => 'align-full-width',
@@ -1562,6 +3268,11 @@ return array(
 				'default' => '',
 				'wpdefcsGroup' => 'content'
 			),
+			'showDescription' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
 			'newsletter' => array(
 				'type' => 'object',
 				'default' => array(
@@ -1610,6 +3321,11 @@ return array(
 				'default' => '',
 				'wpdefcsGroup' => 'content'
 			),
+			'showCopyright' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
 			'payments' => array(
 				'type' => 'object',
 				'default' => array(
@@ -1638,6 +3354,11 @@ return array(
 				'default' => array(
 					
 				),
+				'wpdefcsGroup' => 'content'
+			),
+			'showSocial' => array(
+				'type' => 'boolean',
+				'default' => true,
 				'wpdefcsGroup' => 'content'
 			),
 			'backgroundImageId' => array(
@@ -1670,12 +3391,22 @@ return array(
 				'default' => '',
 				'wpdefcsGroup' => 'layout'
 			),
+			'brandFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
 			'logoHeight' => array(
 				'type' => 'string',
 				'default' => '',
 				'wpdefcsGroup' => 'layout'
 			),
 			'headingSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'headingFont' => array(
 				'type' => 'string',
 				'default' => '',
 				'wpdefcsGroup' => 'layout'
@@ -1788,6 +3519,16 @@ return array(
 				),
 				'default' => 'light',
 				'wpdefcsGroup' => 'color'
+			),
+			'paddingY' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'paddingX' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
 			)
 		),
 		'supports' => array(
@@ -1803,6 +3544,12 @@ return array(
 				'__experimentalDefaultControls' => array(
 					'margin' => false
 				)
+			),
+			'typography' => array(
+				'__experimentalFontFamily' => true,
+				'__experimentalDefaultControls' => array(
+					'fontFamily' => true
+				)
 			)
 		),
 		'editorScript' => 'file:./index.js',
@@ -1814,7 +3561,7 @@ return array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'wpdefcs/gallery',
-		'version' => '1.0.1',
+		'version' => '1.0.0',
 		'title' => 'Carousel Gallery',
 		'category' => 'definitivo-commerce-studio',
 		'icon' => 'format-gallery',
@@ -1885,6 +3632,16 @@ return array(
 				'default' => '',
 				'wpdefcsGroup' => 'content'
 			),
+			'showTitle' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'showDescription' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
 			'images' => array(
 				'type' => 'array',
 				'default' => array(
@@ -1931,15 +3688,26 @@ return array(
 				'type' => 'string',
 				'enum' => array(
 					'cover',
-					'contain'
+					'contain',
+					'blur'
 				),
 				'default' => 'cover',
+				'wpdefcsGroup' => 'layout'
+			),
+			'zoom' => array(
+				'type' => 'boolean',
+				'default' => false,
 				'wpdefcsGroup' => 'layout'
 			),
 			'showSide' => array(
 				'type' => 'boolean',
 				'default' => true,
 				'wpdefcsGroup' => 'layout'
+			),
+			'showSurface' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'color'
 			),
 			'showThumbs' => array(
 				'type' => 'boolean',
@@ -1962,6 +3730,11 @@ return array(
 				'wpdefcsGroup' => 'layout'
 			),
 			'titleSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleFont' => array(
 				'type' => 'string',
 				'default' => '',
 				'wpdefcsGroup' => 'layout'
@@ -2110,6 +3883,11 @@ return array(
 				'default' => 'light',
 				'wpdefcsGroup' => 'color'
 			),
+			'showGlow' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'layout'
+			),
 			'productSource' => array(
 				'type' => 'string',
 				'enum' => array(
@@ -2124,6 +3902,16 @@ return array(
 				'type' => 'integer',
 				'default' => 0,
 				'wpdefcsGroup' => 'content'
+			),
+			'paddingY' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'paddingX' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
 			)
 		),
 		'supports' => array(
@@ -2139,6 +3927,12 @@ return array(
 				'__experimentalDefaultControls' => array(
 					'margin' => false
 				)
+			),
+			'typography' => array(
+				'__experimentalFontFamily' => true,
+				'__experimentalDefaultControls' => array(
+					'fontFamily' => true
+				)
 			)
 		),
 		'editorScript' => 'file:./index.js',
@@ -2151,7 +3945,7 @@ return array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'wpdefcs/gallery-grid',
-		'version' => '1.0.1',
+		'version' => '1.0.0',
 		'title' => 'Grid Gallery',
 		'category' => 'definitivo-commerce-studio',
 		'icon' => 'grid-view',
@@ -2216,6 +4010,16 @@ return array(
 				'default' => '',
 				'wpdefcsGroup' => 'content'
 			),
+			'showTitle' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'showDescription' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
 			'images' => array(
 				'type' => 'array',
 				'default' => array(
@@ -2277,12 +4081,22 @@ return array(
 				),
 				'wpdefcsGroup' => 'layout'
 			),
+			'zoom' => array(
+				'type' => 'boolean',
+				'default' => false,
+				'wpdefcsGroup' => 'layout'
+			),
 			'backgroundOverlayStrength' => array(
 				'type' => 'integer',
 				'default' => 0,
 				'wpdefcsGroup' => 'layout'
 			),
 			'labelSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleFont' => array(
 				'type' => 'string',
 				'default' => '',
 				'wpdefcsGroup' => 'layout'
@@ -2440,6 +4254,21 @@ return array(
 				),
 				'default' => 'light',
 				'wpdefcsGroup' => 'color'
+			),
+			'showGlow' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'layout'
+			),
+			'paddingY' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'paddingX' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
 			)
 		),
 		'supports' => array(
@@ -2455,18 +4284,25 @@ return array(
 				'__experimentalDefaultControls' => array(
 					'margin' => false
 				)
+			),
+			'typography' => array(
+				'__experimentalFontFamily' => true,
+				'__experimentalDefaultControls' => array(
+					'fontFamily' => true
+				)
 			)
 		),
 		'editorScript' => 'file:./index.js',
 		'editorStyle' => 'file:./index.css',
 		'style' => 'file:./style-index.css',
+		'viewScriptModule' => 'file:./view.js',
 		'render' => 'file:./render.php'
 	),
 	'header' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'wpdefcs/header',
-		'version' => '1.0.1',
+		'version' => '1.0.0',
 		'title' => 'Page Header',
 		'category' => 'definitivo-commerce-studio',
 		'icon' => 'menu',
@@ -2572,12 +4408,22 @@ return array(
 				'default' => true,
 				'wpdefcsGroup' => 'layout'
 			),
+			'smoothScroll' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'layout'
+			),
 			'backgroundOverlayStrength' => array(
 				'type' => 'integer',
 				'default' => 0,
 				'wpdefcsGroup' => 'layout'
 			),
 			'brandSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'brandFont' => array(
 				'type' => 'string',
 				'default' => '',
 				'wpdefcsGroup' => 'layout'
@@ -2660,6 +4506,16 @@ return array(
 				),
 				'default' => 'light',
 				'wpdefcsGroup' => 'color'
+			),
+			'paddingY' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'paddingX' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
 			)
 		),
 		'supports' => array(
@@ -2675,6 +4531,12 @@ return array(
 				'__experimentalDefaultControls' => array(
 					'margin' => false
 				)
+			),
+			'typography' => array(
+				'__experimentalFontFamily' => true,
+				'__experimentalDefaultControls' => array(
+					'fontFamily' => true
+				)
 			)
 		),
 		'editorScript' => 'file:./index.js',
@@ -2683,11 +4545,450 @@ return array(
 		'render' => 'file:./render.php',
 		'viewScriptModule' => 'file:./view.js'
 	),
+	'highlights' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'wpdefcs/highlights',
+		'version' => '1.1.0',
+		'title' => 'Product Highlights',
+		'category' => 'definitivo-commerce-studio',
+		'icon' => 'star-filled',
+		'description' => 'What makes a product worth buying, as a mosaic: a tall photo with a figure over it, the highlights in numbered cards and a second photo, written by you or taken from the product.',
+		'keywords' => array(
+			'highlights',
+			'features',
+			'benefits',
+			'mosaic',
+			'product',
+			'landing'
+		),
+		'textdomain' => 'definitivo-commerce-studio',
+		'attributes' => array(
+			'align' => array(
+				'type' => 'string',
+				'default' => 'full',
+				'wpdefcsGroup' => 'content'
+			),
+			'blockWidth' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'blockRadius' => array(
+				'type' => 'string',
+				'enum' => array(
+					'',
+					'none',
+					'small',
+					'medium',
+					'large'
+				),
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'contentWidth' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'label' => array(
+				'type' => 'object',
+				'default' => array(
+					'show' => true,
+					'icon' => '',
+					'text' => ''
+				),
+				'wpdefcsGroup' => 'content'
+			),
+			'heading' => array(
+				'type' => 'object',
+				'default' => array(
+					'text' => '',
+					'level' => 2,
+					'highlight' => ''
+				),
+				'wpdefcsGroup' => 'content'
+			),
+			'description' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'showTitle' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'showDescription' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'productSource' => array(
+				'type' => 'string',
+				'enum' => array(
+					'none',
+					'manual',
+					'page'
+				),
+				'default' => 'none',
+				'wpdefcsGroup' => 'content'
+			),
+			'productId' => array(
+				'type' => 'integer',
+				'default' => 0,
+				'wpdefcsGroup' => 'content'
+			),
+			'labelAlign' => array(
+				'type' => 'string',
+				'enum' => array(
+					'start',
+					'center',
+					'end'
+				),
+				'default' => 'start',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleAlign' => array(
+				'type' => 'string',
+				'enum' => array(
+					'start',
+					'center',
+					'end'
+				),
+				'default' => 'start',
+				'wpdefcsGroup' => 'layout'
+			),
+			'descriptionAlign' => array(
+				'type' => 'string',
+				'enum' => array(
+					'start',
+					'center',
+					'end'
+				),
+				'default' => 'start',
+				'wpdefcsGroup' => 'layout'
+			),
+			'labelStyle' => array(
+				'type' => 'string',
+				'enum' => array(
+					'pill',
+					'plain'
+				),
+				'default' => 'pill',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleUppercase' => array(
+				'type' => 'boolean',
+				'default' => false,
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleWeight' => array(
+				'type' => 'string',
+				'enum' => array(
+					'',
+					'400',
+					'500',
+					'600',
+					'700',
+					'800',
+					'900'
+				),
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'labelFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'accentColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'surfaceColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'inkColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'labelColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'labelBackgroundColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'titleColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'highlightColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'descriptionColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'labelSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'descriptionSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'labelRadius' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'colorScheme' => array(
+				'type' => 'string',
+				'enum' => array(
+					'light',
+					'dark'
+				),
+				'default' => 'light',
+				'wpdefcsGroup' => 'color'
+			),
+			'backgroundImageId' => array(
+				'type' => 'integer',
+				'default' => 0,
+				'wpdefcsGroup' => 'content'
+			),
+			'backgroundFocalX' => array(
+				'type' => 'number',
+				'default' => 0.5,
+				'wpdefcsGroup' => 'content'
+			),
+			'backgroundFocalY' => array(
+				'type' => 'number',
+				'default' => 0.5,
+				'wpdefcsGroup' => 'content'
+			),
+			'backgroundOverlayStrength' => array(
+				'type' => 'integer',
+				'default' => 0,
+				'wpdefcsGroup' => 'layout'
+			),
+			'backgroundOverlayColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'items' => array(
+				'type' => 'array',
+				'default' => array(
+					
+				),
+				'wpdefcsGroup' => 'content'
+			),
+			'figure' => array(
+				'type' => 'object',
+				'default' => array(
+					'show' => true,
+					'value' => '',
+					'text' => ''
+				),
+				'wpdefcsGroup' => 'content'
+			),
+			'showImage' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'imageId' => array(
+				'type' => 'integer',
+				'default' => 0,
+				'wpdefcsGroup' => 'content'
+			),
+			'imageAlt' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'secondImageId' => array(
+				'type' => 'integer',
+				'default' => 0,
+				'wpdefcsGroup' => 'content'
+			),
+			'secondImageAlt' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'galleryStart' => array(
+				'type' => 'integer',
+				'default' => 1,
+				'wpdefcsGroup' => 'content'
+			),
+			'itemTitleUppercase' => array(
+				'type' => 'boolean',
+				'default' => false,
+				'wpdefcsGroup' => 'layout'
+			),
+			'numberFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'itemTitleFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'figureFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'numberSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'itemTitleSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'itemTextSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'figureSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'figureTextSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'cardRadius' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'cardGap' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'cardBackgroundColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'cardTextColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'firstCardBackgroundColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'firstCardTextColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'numberColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'lineColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'figureColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'overlayColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'overlayStrength' => array(
+				'type' => 'integer',
+				'default' => 70,
+				'wpdefcsGroup' => 'color'
+			),
+			'paddingY' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'paddingX' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			)
+		),
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'align' => array(
+				'wide',
+				'full'
+			),
+			'spacing' => array(
+				'margin' => true,
+				'padding' => false,
+				'__experimentalDefaultControls' => array(
+					'margin' => false
+				)
+			),
+			'typography' => array(
+				'__experimentalFontFamily' => true,
+				'__experimentalDefaultControls' => array(
+					'fontFamily' => true
+				)
+			)
+		),
+		'editorScript' => 'file:./index.js',
+		'editorStyle' => 'file:./index.css',
+		'style' => 'file:./style-index.css',
+		'render' => 'file:./render.php'
+	),
 	'hotspots' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'wpdefcs/hotspots',
-		'version' => '1.0.1',
+		'version' => '1.0.0',
 		'title' => 'Product Hotspots',
 		'category' => 'definitivo-commerce-studio',
 		'icon' => 'location',
@@ -2752,9 +5053,29 @@ return array(
 				'default' => '',
 				'wpdefcsGroup' => 'content'
 			),
+			'showTitle' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'showDescription' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
 			'imageId' => array(
 				'type' => 'integer',
 				'default' => 0,
+				'wpdefcsGroup' => 'content'
+			),
+			'sampleImage' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'sampleAlt' => array(
+				'type' => 'string',
+				'default' => '',
 				'wpdefcsGroup' => 'content'
 			),
 			'imageAlt' => array(
@@ -2809,6 +5130,11 @@ return array(
 				'wpdefcsGroup' => 'layout'
 			),
 			'labelSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleFont' => array(
 				'type' => 'string',
 				'default' => '',
 				'wpdefcsGroup' => 'layout'
@@ -3006,6 +5332,21 @@ return array(
 				),
 				'default' => 'light',
 				'wpdefcsGroup' => 'color'
+			),
+			'showGlow' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'layout'
+			),
+			'paddingY' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'paddingX' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
 			)
 		),
 		'supports' => array(
@@ -3022,7 +5363,13 @@ return array(
 					'margin' => false
 				)
 			),
-			'interactivity' => true
+			'interactivity' => true,
+			'typography' => array(
+				'__experimentalFontFamily' => true,
+				'__experimentalDefaultControls' => array(
+					'fontFamily' => true
+				)
+			)
 		),
 		'editorScript' => 'file:./index.js',
 		'editorStyle' => 'file:./index.css',
@@ -3030,11 +5377,767 @@ return array(
 		'render' => 'file:./render.php',
 		'viewScriptModule' => 'file:./view.js'
 	),
+	'image-tags' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'wpdefcs/image-tags',
+		'version' => '1.1.0',
+		'title' => 'Tagged Image',
+		'category' => 'definitivo-commerce-studio',
+		'icon' => 'tag',
+		'description' => 'A photo with short tags that float over it, each where you put it, and a round seal: name the parts of a product on its own photo.',
+		'keywords' => array(
+			'image',
+			'photo',
+			'tags',
+			'labels',
+			'callouts',
+			'seal',
+			'badge',
+			'product'
+		),
+		'textdomain' => 'definitivo-commerce-studio',
+		'attributes' => array(
+			'imageId' => array(
+				'type' => 'integer',
+				'default' => 0,
+				'wpdefcsGroup' => 'content'
+			),
+			'imageAlt' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'sampleImage' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'sampleAlt' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'productSource' => array(
+				'type' => 'string',
+				'enum' => array(
+					'none',
+					'manual',
+					'page'
+				),
+				'default' => 'none',
+				'wpdefcsGroup' => 'content'
+			),
+			'productId' => array(
+				'type' => 'integer',
+				'default' => 0,
+				'wpdefcsGroup' => 'content'
+			),
+			'tags' => array(
+				'type' => 'array',
+				'default' => array(
+					
+				),
+				'wpdefcsGroup' => 'content'
+			),
+			'numbered' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'seal' => array(
+				'type' => 'object',
+				'default' => array(
+					'show' => false,
+					'top' => '',
+					'value' => '',
+					'bottom' => '',
+					'x' => 82,
+					'y' => 16
+				),
+				'wpdefcsGroup' => 'content'
+			),
+			'photoRatio' => array(
+				'type' => 'string',
+				'enum' => array(
+					'',
+					'16/9',
+					'4/3',
+					'1/1',
+					'3/4'
+				),
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'photoFit' => array(
+				'type' => 'string',
+				'enum' => array(
+					'cover',
+					'blur'
+				),
+				'default' => 'cover',
+				'wpdefcsGroup' => 'layout'
+			),
+			'photoWidth' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'photoRadius' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'tagSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'tagRadius' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'sealSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'accentColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'lightColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'darkColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'sealColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'tagFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'sealFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			)
+		),
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'align' => array(
+				'wide',
+				'full'
+			),
+			'spacing' => array(
+				'margin' => true,
+				'padding' => false,
+				'__experimentalDefaultControls' => array(
+					'margin' => false
+				)
+			)
+		),
+		'editorScript' => 'file:./index.js',
+		'editorStyle' => 'file:./index.css',
+		'style' => 'file:./style-index.css',
+		'render' => 'file:./render.php'
+	),
+	'marquee' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'wpdefcs/marquee',
+		'version' => '1.1.0',
+		'title' => 'Text Marquee',
+		'category' => 'definitivo-commerce-studio',
+		'icon' => 'slides',
+		'description' => 'A band of short phrases that runs across the page, or stands still: free shipping, a deadline, what makes the product different.',
+		'keywords' => array(
+			'marquee',
+			'ticker',
+			'scrolling text',
+			'announcement',
+			'band',
+			'landing'
+		),
+		'textdomain' => 'definitivo-commerce-studio',
+		'attributes' => array(
+			'align' => array(
+				'type' => 'string',
+				'default' => 'full',
+				'wpdefcsGroup' => 'content'
+			),
+			'blockWidth' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'blockRadius' => array(
+				'type' => 'string',
+				'enum' => array(
+					'',
+					'none',
+					'small',
+					'medium',
+					'large'
+				),
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'contentWidth' => array(
+				'type' => 'string',
+				'default' => 'none',
+				'wpdefcsGroup' => 'content'
+			),
+			'productSource' => array(
+				'type' => 'string',
+				'enum' => array(
+					'none',
+					'manual',
+					'page'
+				),
+				'default' => 'none',
+				'wpdefcsGroup' => 'content'
+			),
+			'productId' => array(
+				'type' => 'integer',
+				'default' => 0,
+				'wpdefcsGroup' => 'content'
+			),
+			'items' => array(
+				'type' => 'array',
+				'default' => array(
+					
+				),
+				'wpdefcsGroup' => 'content'
+			),
+			'icon' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'moving' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'layout'
+			),
+			'direction' => array(
+				'type' => 'string',
+				'enum' => array(
+					'left',
+					'right'
+				),
+				'default' => 'left',
+				'wpdefcsGroup' => 'layout'
+			),
+			'speed' => array(
+				'type' => 'string',
+				'enum' => array(
+					'normal',
+					'slow',
+					'fast'
+				),
+				'default' => 'normal',
+				'wpdefcsGroup' => 'layout'
+			),
+			'uppercase' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'layout'
+			),
+			'textSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'iconSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'itemGap' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'padding' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'surfaceColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'inkColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'separatorColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'textFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'colorScheme' => array(
+				'type' => 'string',
+				'enum' => array(
+					'light',
+					'dark'
+				),
+				'default' => 'light',
+				'wpdefcsGroup' => 'color'
+			)
+		),
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'align' => array(
+				'wide',
+				'full'
+			),
+			'spacing' => array(
+				'margin' => true,
+				'padding' => false,
+				'__experimentalDefaultControls' => array(
+					'margin' => false
+				)
+			)
+		),
+		'editorScript' => 'file:./index.js',
+		'editorStyle' => 'file:./index.css',
+		'style' => 'file:./style-index.css',
+		'render' => 'file:./render.php'
+	),
+	'pricing' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'wpdefcs/pricing',
+		'version' => '1.1.0',
+		'title' => 'Pricing Table',
+		'category' => 'definitivo-commerce-studio',
+		'icon' => 'money-alt',
+		'description' => 'Show the plans of what you sell side by side: each one with its name, its price, what it has and a button, and one of them featured.',
+		'keywords' => array(
+			'pricing',
+			'price',
+			'plans',
+			'table',
+			'subscription',
+			'landing'
+		),
+		'textdomain' => 'definitivo-commerce-studio',
+		'attributes' => array(
+			'align' => array(
+				'type' => 'string',
+				'default' => 'full',
+				'wpdefcsGroup' => 'content'
+			),
+			'blockWidth' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'blockRadius' => array(
+				'type' => 'string',
+				'enum' => array(
+					'',
+					'none',
+					'small',
+					'medium',
+					'large'
+				),
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'contentWidth' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'label' => array(
+				'type' => 'object',
+				'default' => array(
+					'show' => true,
+					'icon' => '',
+					'text' => ''
+				),
+				'wpdefcsGroup' => 'content'
+			),
+			'heading' => array(
+				'type' => 'object',
+				'default' => array(
+					'text' => '',
+					'level' => 2,
+					'highlight' => ''
+				),
+				'wpdefcsGroup' => 'content'
+			),
+			'description' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'showTitle' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'showDescription' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'plans' => array(
+				'type' => 'array',
+				'default' => array(
+					
+				),
+				'wpdefcsGroup' => 'content'
+			),
+			'backgroundImageId' => array(
+				'type' => 'integer',
+				'default' => 0,
+				'wpdefcsGroup' => 'content'
+			),
+			'backgroundFocalX' => array(
+				'type' => 'number',
+				'default' => 0.5,
+				'wpdefcsGroup' => 'content'
+			),
+			'backgroundFocalY' => array(
+				'type' => 'number',
+				'default' => 0.5,
+				'wpdefcsGroup' => 'content'
+			),
+			'backgroundOverlayStrength' => array(
+				'type' => 'integer',
+				'default' => 0,
+				'wpdefcsGroup' => 'layout'
+			),
+			'labelSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'descriptionSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'planNameSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'priceSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'planTextSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'featureSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'badgeSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'buttonSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'noteSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'labelRadius' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'planRadius' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'badgeRadius' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'buttonRadius' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'planGap' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'labelAlign' => array(
+				'type' => 'string',
+				'default' => 'center',
+				'enum' => array(
+					'start',
+					'center',
+					'end'
+				),
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleAlign' => array(
+				'type' => 'string',
+				'default' => 'center',
+				'enum' => array(
+					'start',
+					'center',
+					'end'
+				),
+				'wpdefcsGroup' => 'layout'
+			),
+			'descriptionAlign' => array(
+				'type' => 'string',
+				'default' => 'center',
+				'enum' => array(
+					'start',
+					'center',
+					'end'
+				),
+				'wpdefcsGroup' => 'layout'
+			),
+			'planAlign' => array(
+				'type' => 'string',
+				'default' => 'start',
+				'enum' => array(
+					'start',
+					'center',
+					'end'
+				),
+				'wpdefcsGroup' => 'layout'
+			),
+			'buttonAlign' => array(
+				'type' => 'string',
+				'default' => 'center',
+				'enum' => array(
+					'start',
+					'center',
+					'end'
+				),
+				'wpdefcsGroup' => 'layout'
+			),
+			'accentColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'surfaceColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'inkColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'labelColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'labelBackgroundColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'titleColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'highlightColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'descriptionColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'planBackgroundColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'planLineColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'featuredBackgroundColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'featuredBackgroundEndColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'featuredTextColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'planNameColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'priceColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'planTextColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'featureColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'markColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'badgeColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'badgeBackgroundColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'buttonTextColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'buttonBackgroundColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'noteColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'backgroundOverlayColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'colorScheme' => array(
+				'type' => 'string',
+				'enum' => array(
+					'light',
+					'dark'
+				),
+				'default' => 'light',
+				'wpdefcsGroup' => 'color'
+			),
+			'showGlow' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'layout'
+			),
+			'paddingY' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'paddingX' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			)
+		),
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'align' => array(
+				'wide',
+				'full'
+			),
+			'spacing' => array(
+				'margin' => true,
+				'padding' => false,
+				'__experimentalDefaultControls' => array(
+					'margin' => false
+				)
+			),
+			'typography' => array(
+				'__experimentalFontFamily' => true,
+				'__experimentalDefaultControls' => array(
+					'fontFamily' => true
+				)
+			)
+		),
+		'editorScript' => 'file:./index.js',
+		'editorStyle' => 'file:./index.css',
+		'style' => 'file:./style-index.css',
+		'render' => 'file:./render.php'
+	),
 	'product-grid' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'wpdefcs/product-grid',
-		'version' => '1.0.1',
+		'version' => '1.0.0',
 		'title' => 'Product Grid',
 		'category' => 'definitivo-commerce-studio',
 		'icon' => 'grid-view',
@@ -4047,9 +7150,24 @@ return array(
 				'default' => '',
 				'wpdefcsGroup' => 'color'
 			),
+			'showGlow' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'color'
+			),
+			'headerTitleFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
 			'headerLabel' => array(
 				'type' => 'string',
 				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'showHeaderLabel' => array(
+				'type' => 'boolean',
+				'default' => true,
 				'wpdefcsGroup' => 'content'
 			),
 			'headerLabelColor' => array(
@@ -4082,6 +7200,11 @@ return array(
 				'default' => '',
 				'wpdefcsGroup' => 'content'
 			),
+			'showTitle' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
 			'titleHighlight' => array(
 				'type' => 'string',
 				'default' => '',
@@ -4090,6 +7213,11 @@ return array(
 			'subtitle' => array(
 				'type' => 'string',
 				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'showSubtitle' => array(
+				'type' => 'boolean',
+				'default' => true,
 				'wpdefcsGroup' => 'content'
 			),
 			'headingTag' => array(
@@ -4156,8 +7284,10 @@ return array(
 				'lineHeight' => true,
 				'__experimentalDefaultControls' => array(
 					'fontSize' => false,
-					'lineHeight' => false
-				)
+					'lineHeight' => false,
+					'fontFamily' => true
+				),
+				'__experimentalFontFamily' => true
 			),
 			'interactivity' => true
 		),
@@ -4171,7 +7301,7 @@ return array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'wpdefcs/product-hero',
-		'version' => '1.0.1',
+		'version' => '1.0.0',
 		'title' => 'Product Hero',
 		'category' => 'definitivo-commerce-studio',
 		'icon' => 'cover-image',
@@ -4194,7 +7324,9 @@ return array(
 			'layoutName' => array(
 				'type' => 'string',
 				'enum' => array(
-					'split'
+					'split',
+					'spotlight',
+					'immersive'
 				),
 				'default' => 'split'
 			),
@@ -4555,6 +7687,11 @@ return array(
 				'default' => '',
 				'wpdefcsGroup' => 'layout'
 			),
+			'titleFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
 			'titleSize' => array(
 				'type' => 'string',
 				'default' => '',
@@ -4909,13 +8046,17 @@ return array(
 				'lineHeight' => true,
 				'__experimentalDefaultControls' => array(
 					'fontSize' => false,
-					'lineHeight' => false
-				)
+					'lineHeight' => false,
+					'fontFamily' => true
+				),
+				'__experimentalFontFamily' => true
 			)
 		),
 		'editorScript' => 'file:./index.js',
 		'editorStyle' => array(
 			'file:./layout-split.css',
+			'file:./layout-spotlight.css',
+			'file:./layout-immersive.css',
 			'file:./index.css'
 		),
 		'style' => 'file:./style-index.css',
@@ -4926,7 +8067,7 @@ return array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'wpdefcs/product-scrolling',
-		'version' => '1.0.1',
+		'version' => '1.0.0',
 		'title' => 'Product Carousel',
 		'category' => 'definitivo-commerce-studio',
 		'icon' => 'slides',
@@ -5175,9 +8316,19 @@ return array(
 				'default' => '',
 				'wpdefcsGroup' => 'content'
 			),
+			'showTitle' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
 			'subtitle' => array(
 				'type' => 'string',
 				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'showSubtitle' => array(
+				'type' => 'boolean',
+				'default' => true,
 				'wpdefcsGroup' => 'content'
 			),
 			'headingTag' => array(
@@ -6252,9 +9403,24 @@ return array(
 				'default' => '',
 				'wpdefcsGroup' => 'color'
 			),
+			'showGlow' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'color'
+			),
+			'headerTitleFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
 			'headerLabel' => array(
 				'type' => 'string',
 				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'showHeaderLabel' => array(
+				'type' => 'boolean',
+				'default' => true,
 				'wpdefcsGroup' => 'content'
 			),
 			'headerLabelColor' => array(
@@ -6312,8 +9478,10 @@ return array(
 				'lineHeight' => true,
 				'__experimentalDefaultControls' => array(
 					'fontSize' => false,
-					'lineHeight' => false
-				)
+					'lineHeight' => false,
+					'fontFamily' => true
+				),
+				'__experimentalFontFamily' => true
 			)
 		),
 		'editorScript' => 'file:./index.js',
@@ -6322,11 +9490,525 @@ return array(
 		'viewScriptModule' => 'file:./view.js',
 		'render' => 'file:./render.php'
 	),
+	'product-title' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'wpdefcs/product-title',
+		'version' => '1.1.0',
+		'title' => 'Product Title',
+		'category' => 'definitivo-commerce-studio',
+		'icon' => 'heading',
+		'description' => 'The name of a product as a title that always fits: a long name is written smaller, so no word is broken and the name keeps to its lines.',
+		'keywords' => array(
+			'title',
+			'name',
+			'product',
+			'heading',
+			'landing'
+		),
+		'textdomain' => 'definitivo-commerce-studio',
+		'attributes' => array(
+			'productSource' => array(
+				'type' => 'string',
+				'enum' => array(
+					'manual',
+					'page'
+				),
+				'default' => 'manual',
+				'wpdefcsGroup' => 'content'
+			),
+			'productId' => array(
+				'type' => 'integer',
+				'default' => 0,
+				'wpdefcsGroup' => 'content'
+			),
+			'level' => array(
+				'type' => 'integer',
+				'default' => 2,
+				'wpdefcsGroup' => 'content'
+			),
+			'isLink' => array(
+				'type' => 'boolean',
+				'default' => false,
+				'wpdefcsGroup' => 'content'
+			),
+			'maxLines' => array(
+				'type' => 'integer',
+				'default' => 3,
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleAlign' => array(
+				'type' => 'string',
+				'enum' => array(
+					'start',
+					'center',
+					'end'
+				),
+				'default' => 'start',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleUppercase' => array(
+				'type' => 'boolean',
+				'default' => false,
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleWeight' => array(
+				'type' => 'string',
+				'enum' => array(
+					'',
+					'400',
+					'500',
+					'600',
+					'700',
+					'800',
+					'900'
+				),
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'letterSpacing' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'lineHeight' => array(
+				'type' => 'number',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			)
+		),
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'spacing' => array(
+				'margin' => true,
+				'padding' => false,
+				'__experimentalDefaultControls' => array(
+					'margin' => false
+				)
+			)
+		),
+		'editorScript' => 'file:./index.js',
+		'editorStyle' => 'file:./index.css',
+		'style' => 'file:./style-index.css',
+		'render' => 'file:./render.php'
+	),
+	'specs' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'wpdefcs/specs',
+		'version' => '1.1.0',
+		'title' => 'Product Specs',
+		'category' => 'definitivo-commerce-studio',
+		'icon' => 'list-view',
+		'description' => 'The technical sheet of a product: a heading with its sizes or options, and its specifications, written by you or taken from the attributes of the product.',
+		'keywords' => array(
+			'specs',
+			'specifications',
+			'technical',
+			'attributes',
+			'details',
+			'sizes',
+			'landing'
+		),
+		'textdomain' => 'definitivo-commerce-studio',
+		'attributes' => array(
+			'align' => array(
+				'type' => 'string',
+				'default' => 'full',
+				'wpdefcsGroup' => 'content'
+			),
+			'blockWidth' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'blockRadius' => array(
+				'type' => 'string',
+				'enum' => array(
+					'',
+					'none',
+					'small',
+					'medium',
+					'large'
+				),
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'contentWidth' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'label' => array(
+				'type' => 'object',
+				'default' => array(
+					'show' => true,
+					'icon' => '',
+					'text' => ''
+				),
+				'wpdefcsGroup' => 'content'
+			),
+			'heading' => array(
+				'type' => 'object',
+				'default' => array(
+					'text' => '',
+					'level' => 2,
+					'highlight' => ''
+				),
+				'wpdefcsGroup' => 'content'
+			),
+			'description' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'showTitle' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'showDescription' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'chips' => array(
+				'type' => 'array',
+				'default' => array(
+					
+				),
+				'wpdefcsGroup' => 'content'
+			),
+			'minRows' => array(
+				'type' => 'integer',
+				'default' => 1,
+				'wpdefcsGroup' => 'content'
+			),
+			'rows' => array(
+				'type' => 'array',
+				'default' => array(
+					
+				),
+				'wpdefcsGroup' => 'content'
+			),
+			'productSource' => array(
+				'type' => 'string',
+				'enum' => array(
+					'none',
+					'manual',
+					'page'
+				),
+				'default' => 'none',
+				'wpdefcsGroup' => 'content'
+			),
+			'productId' => array(
+				'type' => 'integer',
+				'default' => 0,
+				'wpdefcsGroup' => 'content'
+			),
+			'backgroundImageId' => array(
+				'type' => 'integer',
+				'default' => 0,
+				'wpdefcsGroup' => 'content'
+			),
+			'backgroundFocalX' => array(
+				'type' => 'number',
+				'default' => 0.5,
+				'wpdefcsGroup' => 'content'
+			),
+			'backgroundFocalY' => array(
+				'type' => 'number',
+				'default' => 0.5,
+				'wpdefcsGroup' => 'content'
+			),
+			'columns' => array(
+				'type' => 'string',
+				'enum' => array(
+					'2',
+					'1'
+				),
+				'default' => '2',
+				'wpdefcsGroup' => 'layout'
+			),
+			'backgroundOverlayStrength' => array(
+				'type' => 'integer',
+				'default' => 0,
+				'wpdefcsGroup' => 'layout'
+			),
+			'labelSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'descriptionSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'chipSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'nameSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'valueSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'labelRadius' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'chipRadius' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'rowGap' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'labelAlign' => array(
+				'type' => 'string',
+				'enum' => array(
+					'start',
+					'center',
+					'end'
+				),
+				'default' => 'start',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleAlign' => array(
+				'type' => 'string',
+				'enum' => array(
+					'start',
+					'center',
+					'end'
+				),
+				'default' => 'start',
+				'wpdefcsGroup' => 'layout'
+			),
+			'descriptionAlign' => array(
+				'type' => 'string',
+				'enum' => array(
+					'start',
+					'center',
+					'end'
+				),
+				'default' => 'start',
+				'wpdefcsGroup' => 'layout'
+			),
+			'chipsAlign' => array(
+				'type' => 'string',
+				'enum' => array(
+					'start',
+					'center',
+					'end'
+				),
+				'default' => 'start',
+				'wpdefcsGroup' => 'layout'
+			),
+			'accentColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'surfaceColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'inkColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'labelColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'labelBackgroundColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'titleColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'highlightColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'descriptionColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'chipColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'chipBackgroundColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'chipLineColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'nameColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'valueColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'lineColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'backgroundOverlayColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'labelStyle' => array(
+				'type' => 'string',
+				'enum' => array(
+					'pill',
+					'plain'
+				),
+				'default' => 'pill',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleUppercase' => array(
+				'type' => 'boolean',
+				'default' => false,
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleWeight' => array(
+				'type' => 'string',
+				'enum' => array(
+					'',
+					'400',
+					'500',
+					'600',
+					'700',
+					'800',
+					'900'
+				),
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'labelFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'chipFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'nameFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'colorScheme' => array(
+				'type' => 'string',
+				'enum' => array(
+					'light',
+					'dark'
+				),
+				'default' => 'light',
+				'wpdefcsGroup' => 'color'
+			),
+			'paddingY' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'paddingX' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			)
+		),
+		'supports' => array(
+			'html' => false,
+			'anchor' => true,
+			'align' => array(
+				'wide',
+				'full'
+			),
+			'spacing' => array(
+				'margin' => true,
+				'padding' => false,
+				'__experimentalDefaultControls' => array(
+					'margin' => false
+				)
+			),
+			'typography' => array(
+				'__experimentalFontFamily' => true,
+				'__experimentalDefaultControls' => array(
+					'fontFamily' => true
+				)
+			)
+		),
+		'editorScript' => 'file:./index.js',
+		'editorStyle' => 'file:./index.css',
+		'style' => 'file:./style-index.css',
+		'render' => 'file:./render.php'
+	),
 	'testimonials' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'wpdefcs/testimonials',
-		'version' => '1.0.1',
+		'version' => '1.0.0',
 		'title' => 'Testimonials',
 		'category' => 'definitivo-commerce-studio',
 		'icon' => 'format-quote',
@@ -6350,7 +10032,8 @@ return array(
 			'layoutName' => array(
 				'type' => 'string',
 				'enum' => array(
-					'carousel'
+					'carousel',
+					'spotlight'
 				),
 				'default' => 'carousel'
 			),
@@ -6397,6 +10080,16 @@ return array(
 			'description' => array(
 				'type' => 'string',
 				'default' => '',
+				'wpdefcsGroup' => 'content'
+			),
+			'showTitle' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'content'
+			),
+			'showDescription' => array(
+				'type' => 'boolean',
+				'default' => true,
 				'wpdefcsGroup' => 'content'
 			),
 			'summary' => array(
@@ -6472,6 +10165,50 @@ return array(
 				'wpdefcsGroup' => 'layout'
 			),
 			'titleSize' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleWeight' => array(
+				'type' => 'string',
+				'enum' => array(
+					'',
+					'400',
+					'500',
+					'600',
+					'700',
+					'800',
+					'900'
+				),
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'titleFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'labelFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'scoreFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'summaryFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'quoteFont' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'nameFont' => array(
 				'type' => 'string',
 				'default' => '',
 				'wpdefcsGroup' => 'layout'
@@ -6641,6 +10378,26 @@ return array(
 				'default' => '',
 				'wpdefcsGroup' => 'color'
 			),
+			'featuredBackgroundColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'featuredTextColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'accentCardBackgroundColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
+			'accentCardTextColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
 			'nameColor' => array(
 				'type' => 'string',
 				'default' => '',
@@ -6691,6 +10448,11 @@ return array(
 				'default' => '',
 				'wpdefcsGroup' => 'color'
 			),
+			'dotColor' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'color'
+			),
 			'arrowBackgroundColor' => array(
 				'type' => 'string',
 				'default' => '',
@@ -6730,6 +10492,11 @@ return array(
 				'default' => 'light',
 				'wpdefcsGroup' => 'color'
 			),
+			'showGlow' => array(
+				'type' => 'boolean',
+				'default' => true,
+				'wpdefcsGroup' => 'layout'
+			),
 			'productSource' => array(
 				'type' => 'string',
 				'enum' => array(
@@ -6754,6 +10521,16 @@ return array(
 				'type' => 'integer',
 				'default' => 6,
 				'wpdefcsGroup' => 'content'
+			),
+			'paddingY' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
+			),
+			'paddingX' => array(
+				'type' => 'string',
+				'default' => '',
+				'wpdefcsGroup' => 'layout'
 			)
 		),
 		'supports' => array(
@@ -6768,6 +10545,12 @@ return array(
 				'padding' => false,
 				'__experimentalDefaultControls' => array(
 					'margin' => false
+				)
+			),
+			'typography' => array(
+				'__experimentalFontFamily' => true,
+				'__experimentalDefaultControls' => array(
+					'fontFamily' => true
 				)
 			)
 		),

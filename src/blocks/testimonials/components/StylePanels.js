@@ -3,7 +3,11 @@ import { __ } from '@wordpress/i18n';
 import { alignCenter, alignLeft, alignRight, Icon } from '@wordpress/icons';
 
 import BackdropPanel from '../../../editor/BackdropPanel';
+import FontField from '../../../editor/FontField';
+import GlowField from '../../../editor/GlowField';
 import SchemePanel from '../../../editor/SchemePanel';
+import SpacingPanel from '../../../editor/SpacingPanel';
+import TitleFontFields from '../../../editor/TitleFontFields';
 import { useDesignControls } from '../../../editor/design-controls';
 import {
 	BlockWidthField,
@@ -37,6 +41,18 @@ const ICON = __( 'Icon', 'definitivo-commerce-studio' );
 const STARS = __( 'Stars', 'definitivo-commerce-studio' );
 const CORNER_RADIUS = __( 'Corner radius', 'definitivo-commerce-studio' );
 const FIELDS = 'wpdefcs-testimonials-fields';
+
+// How the block is laid out.
+const LAYOUT_OPTIONS = [
+	{
+		value: 'carousel',
+		label: __( 'Carousel', 'definitivo-commerce-studio' ),
+	},
+	{
+		value: 'spotlight',
+		label: __( 'Spotlight', 'definitivo-commerce-studio' ),
+	},
+];
 
 // How many cards are in view on each device.
 const VISIBLE = [
@@ -75,6 +91,16 @@ export default function StylePanels( { attributes, setAttributes } ) {
 		useDesignControls( attributes, setAttributes );
 	const radiusField = ( name ) =>
 		length( name, CORNER_RADIUS, presets.fullRadius );
+	const isSpotlight = 'spotlight' === attributes.layoutName;
+	// The font of an element, with the name of what it is the font of.
+	const font = ( name, label ) => (
+		<FontField
+			attributes={ attributes }
+			setAttributes={ setAttributes }
+			name={ name }
+			label={ label }
+		/>
+	);
 	const toggle = ( name, label ) => (
 		<ToggleControl
 			__nextHasNoMarginBottom
@@ -119,44 +145,78 @@ export default function StylePanels( { attributes, setAttributes } ) {
 				</div>
 			</PanelBody>
 			<PanelBody
-				title={ __( 'Carousel', 'definitivo-commerce-studio' ) }
+				title={ __( 'Layout', 'definitivo-commerce-studio' ) }
 				initialOpen={ false }
 			>
 				<div className={ FIELDS }>
-					{ VISIBLE.map( ( [ name, label, max, fallback ] ) => (
-						<RangeControl
-							__next40pxDefaultSize
-							__nextHasNoMarginBottom
-							key={ name }
-							label={ label }
-							value={ attributes[ name ] ?? fallback }
-							min={ 1 }
-							max={ max }
-							onChange={ ( value ) =>
-								setAttributes( { [ name ]: value ?? fallback } )
-							}
-						/>
-					) ) }
-					{ toggle(
-						'showArrows',
-						__( 'Show the arrows', 'definitivo-commerce-studio' )
+					{ option(
+						'layoutName',
+						__( 'Layout', 'definitivo-commerce-studio' ),
+						LAYOUT_OPTIONS
 					) }
-					{ toggle(
-						'showDots',
-						__( 'Show the dots', 'definitivo-commerce-studio' )
+					{ help(
+						isSpotlight
+							? __(
+									'The average rating is very large beside the testimonials. The first testimonial is a large card and the others are smaller, under it, all in view.',
+									'definitivo-commerce-studio'
+								)
+							: __(
+									'The testimonials are cards in a row that slides.',
+									'definitivo-commerce-studio'
+								)
 					) }
-					<p className="components-base-control__help">
-						{ __(
-							'The arrows and the dots appear on the site when there are more testimonials than fit in the row. The row also slides with a finger and with the keyboard.',
-							'definitivo-commerce-studio'
-						) }
-					</p>
 				</div>
 			</PanelBody>
+			{ ! isSpotlight && (
+				<PanelBody
+					title={ __( 'Carousel', 'definitivo-commerce-studio' ) }
+					initialOpen={ false }
+				>
+					<div className={ FIELDS }>
+						{ VISIBLE.map( ( [ name, label, max, fallback ] ) => (
+							<RangeControl
+								__next40pxDefaultSize
+								__nextHasNoMarginBottom
+								key={ name }
+								label={ label }
+								value={ attributes[ name ] ?? fallback }
+								min={ 1 }
+								max={ max }
+								onChange={ ( value ) =>
+									setAttributes( {
+										[ name ]: value ?? fallback,
+									} )
+								}
+							/>
+						) ) }
+						{ toggle(
+							'showArrows',
+							__(
+								'Show the arrows',
+								'definitivo-commerce-studio'
+							)
+						) }
+						{ toggle(
+							'showDots',
+							__( 'Show the dots', 'definitivo-commerce-studio' )
+						) }
+						<p className="components-base-control__help">
+							{ __(
+								'The arrows and the dots appear on the site when there are more testimonials than fit in the row. The row also slides with a finger and with the keyboard.',
+								'definitivo-commerce-studio'
+							) }
+						</p>
+					</div>
+				</PanelBody>
+			) }
 			<PanelBody
 				title={ __( 'General colors', 'definitivo-commerce-studio' ) }
 				initialOpen={ false }
 			>
+				<GlowField
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+				/>
 				{ colorList( [
 					[
 						'accentColor',
@@ -172,6 +232,10 @@ export default function StylePanels( { attributes, setAttributes } ) {
 					)
 				) }
 			</PanelBody>
+			<SpacingPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+			/>
 			<BackdropPanel
 				attributes={ attributes }
 				setAttributes={ setAttributes }
@@ -183,6 +247,7 @@ export default function StylePanels( { attributes, setAttributes } ) {
 				],
 				size: 'labelSize',
 				radius: 'labelRadius',
+				more: font( 'labelFont' ),
 				align: 'labelAlign',
 			} ) }
 			{ element( __( 'Title', 'definitivo-commerce-studio' ), {
@@ -194,6 +259,12 @@ export default function StylePanels( { attributes, setAttributes } ) {
 					],
 				],
 				size: 'titleSize',
+				more: (
+					<TitleFontFields
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					/>
+				),
 				align: 'titleAlign',
 			} ) }
 			{ element( TEXT, {
@@ -211,10 +282,28 @@ export default function StylePanels( { attributes, setAttributes } ) {
 					[ 'summaryColor', TEXT ],
 				],
 				size: 'summarySize',
-				more: length(
-					'scoreSize',
-					__( 'Score size', 'definitivo-commerce-studio' ),
-					[]
+				more: (
+					<>
+						{ length(
+							'scoreSize',
+							__( 'Score size', 'definitivo-commerce-studio' ),
+							[]
+						) }
+						{ font(
+							'scoreFont',
+							__(
+								'Font of the score',
+								'definitivo-commerce-studio'
+							)
+						) }
+						{ font(
+							'summaryFont',
+							__(
+								'Font of the text',
+								'definitivo-commerce-studio'
+							)
+						) }
+					</>
 				),
 				align: 'summaryAlign',
 			} ) }
@@ -267,11 +356,64 @@ export default function StylePanels( { attributes, setAttributes } ) {
 								),
 								presets.spacing
 							) }
+							{ font(
+								'quoteFont',
+								__(
+									'Font of the quote',
+									'definitivo-commerce-studio'
+								)
+							) }
+							{ font(
+								'nameFont',
+								__(
+									'Font of the name',
+									'definitivo-commerce-studio'
+								)
+							) }
 						</>
 					),
 					align: 'cardAlign',
 				}
 			) }
+			{ isSpotlight &&
+				element(
+					__(
+						'Large and accent cards',
+						'definitivo-commerce-studio'
+					),
+					{
+						colors: [
+							[
+								'featuredBackgroundColor',
+								__(
+									'Background of the large card',
+									'definitivo-commerce-studio'
+								),
+							],
+							[
+								'featuredTextColor',
+								__(
+									'Text of the large card',
+									'definitivo-commerce-studio'
+								),
+							],
+							[
+								'accentCardBackgroundColor',
+								__(
+									'Background of the accent card',
+									'definitivo-commerce-studio'
+								),
+							],
+							[
+								'accentCardTextColor',
+								__(
+									'Text of the accent card',
+									'definitivo-commerce-studio'
+								),
+							],
+						],
+					}
+				) }
 			{ element( __( 'Facts', 'definitivo-commerce-studio' ), {
 				colors: [
 					[ 'stripBackgroundColor', BACKGROUND ],
@@ -285,13 +427,21 @@ export default function StylePanels( { attributes, setAttributes } ) {
 				size: 'stripSize',
 				radius: 'stripRadius',
 			} ) }
-			{ element( __( 'Arrows and dots', 'definitivo-commerce-studio' ), {
-				colors: [
-					[ 'arrowColor', ICON ],
-					[ 'arrowBackgroundColor', BACKGROUND ],
-				],
-				radius: 'arrowRadius',
-			} ) }
+			{ ! isSpotlight &&
+				element(
+					__( 'Arrows and dots', 'definitivo-commerce-studio' ),
+					{
+						colors: [
+							[ 'arrowColor', ICON ],
+							[ 'arrowBackgroundColor', BACKGROUND ],
+							[
+								'dotColor',
+								__( 'Dots', 'definitivo-commerce-studio' ),
+							],
+						],
+						radius: 'arrowRadius',
+					}
+				) }
 		</>
 	);
 }

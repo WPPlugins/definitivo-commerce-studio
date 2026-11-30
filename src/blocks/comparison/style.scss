@@ -1,4 +1,5 @@
 @use "../../styles/backdrop" as *;
+@use "../../styles/font" as *;
 
 // The Comparison Table block: a heading over a table that compares what is
 // sold with the alternatives, feature by feature, and a button under it.
@@ -67,6 +68,12 @@
 		var(--wpdefcs-comparison-surface);
 }
 
+// With the light turned off the background is one flat color: no seam under
+// a title of the page or inside a column.
+.wpdefcs-comparison--no-glow > .wpdefcs-comparison__panel {
+	background: var(--wpdefcs-comparison-surface);
+}
+
 @include backdrop("wpdefcs-comparison", "wpdefcs-comparison__panel", var(--wpdefcs-comparison-surface));
 
 // A block with a width of its own: as wide as that at most, centered, with
@@ -90,14 +97,14 @@
 	// The room at the sides of the content, which is outside its width: the
 	// content is as wide as the owner says, and starts where the content of the
 	// other blocks of the page does.
-	--wpdefcs-comparison-side: clamp(1.25rem, 4cqi, 2.5rem);
+	--wpdefcs-comparison-side: var(--wpdefcs-comparison-pad-x, clamp(1.25rem, 4cqi, 2.5rem));
 
 	box-sizing: border-box;
 	container-type: inline-size;
 	container-name: wpdefcs-comparison-shell;
 	width: 100%;
 	margin-inline: auto;
-	padding: clamp(2.5rem, 6cqi, 4.5rem) var(--wpdefcs-comparison-side);
+	padding: var(--wpdefcs-comparison-pad-y, clamp(2.5rem, 6cqi, 4.5rem)) var(--wpdefcs-comparison-side);
 }
 
 .wpdefcs-comparison--content-capped .wpdefcs-comparison__shell {
@@ -141,7 +148,9 @@
 	align-self: stretch;
 	margin-block-start: 1rem;
 	color: var(--wpdefcs-comparison-title-color, var(--wpdefcs-comparison-ink));
-	font-size: var(--wpdefcs-comparison-title-size, clamp(1.9rem, 4.2cqi, 3.25rem));
+	// Never so large that the longest word of the title does not fit in a
+	// line: a word is never broken in the middle (Words on the server).
+	font-size: min(var(--wpdefcs-comparison-title-size, clamp(1.9rem, 4.2cqi, 3.25rem)), calc(var(--wpdefcs-comparison-title-room, 92cqi) / (var(--wpdefcs-longest, 8) * 0.58)));
 	font-weight: 700;
 	line-height: 1.12;
 	letter-spacing: -0.02em;
@@ -357,8 +366,6 @@
 }
 
 .wpdefcs-comparison .wpdefcs-comparison__table .wpdefcs-comparison__cell--featured {
-	--wpdefcs-comparison-mark-ink: var(--wpdefcs-comparison-featured-fill);
-
 	position: relative;
 	color: var(--wpdefcs-comparison-featured-cell-color, var(--wpdefcs-comparison-cell-color, var(--wpdefcs-comparison-ink)));
 	font-weight: 600;
@@ -549,4 +556,11 @@
 // block are placed by the block.
 .wpdefcs-comparison.wpdefcs-comparison.wpdefcs-comparison .wp-block-button {
 	margin-block-end: 0;
+}
+
+@include block-font("wpdefcs-comparison");
+
+// The title in a font of its own, when the owner chose one.
+.wpdefcs-comparison.wpdefcs-comparison--has-title-font .wpdefcs-comparison__title {
+	font-family: var(--wpdefcs-comparison-title-font);
 }

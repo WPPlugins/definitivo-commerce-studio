@@ -1,0 +1,89 @@
+// Preview: links are not followed inside the editor.
+.wpdefcs-countdown-editor a {
+	pointer-events: none;
+}
+
+// The editor has no script of the site: the numbers stand still, and the
+// sentence that takes their place without one stays out of sight.
+.wpdefcs-countdown-editor .wpdefcs-countdown .wpdefcs-countdown__sentence {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	white-space: nowrap;
+	clip-path: inset(50%);
+}
+
+.wpdefcs-countdown-editor .wpdefcs-countdown .wpdefcs-countdown__units {
+	display: flex;
+}
+
+.wpdefcs-countdown-editor .wpdefcs-countdown .wpdefcs-countdown__bar {
+	display: block;
+}
+
+// What the server says in the place of a count with nothing to count.
+.wpdefcs-countdown__notice {
+	padding: 1rem 1.25rem;
+	color: #1e1e1e;
+	font-size: 13px;
+	line-height: 1.5;
+	background: #f6f7f7;
+	border-left: 4px solid #757575;
+}
+
+.wpdefcs-countdown__notice p {
+	margin: 0;
+}
+
+// The sidebar: the fields of a panel, one under the other.
+.wpdefcs-countdown-fields {
+	display: grid;
+	gap: 1rem;
+}
+
+.wpdefcs-countdown-fields > * {
+	margin: 0;
+}
+
+// Two fields side by side: a number and its unit.
+.wpdefcs-countdown-pair {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.5rem;
+	align-items: end;
+}
+
+// The days of the week, each a box to tick, in two columns.
+.wpdefcs-countdown-days {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.5rem 0.75rem;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.wpdefcs-countdown-days legend {
+	margin-block-end: 0.5rem;
+	padding: 0;
+	font-weight: 500;
+	font-size: 11px;
+	text-transform: uppercase;
+}
+
+// The date and the time, with the room the picker of WordPress asks for.
+.wpdefcs-countdown-date .components-datetime {
+	padding: 0;
+}
+
+// A warning of the sidebar.
+.wpdefcs-countdown-warning {
+	margin: 0;
+	padding: 0.75rem;
+	color: #1e1e1e;
+	font-size: 12px;
+	line-height: 1.5;
+	background: #fcf9e8;
+	border-left: 4px solid #dba617;
+}

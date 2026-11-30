@@ -3,7 +3,10 @@ import { __ } from '@wordpress/i18n';
 import { alignCenter, alignLeft, alignRight, Icon } from '@wordpress/icons';
 
 import BackdropPanel from '../../../editor/BackdropPanel';
+import GlowField from '../../../editor/GlowField';
+import FontField from '../../../editor/FontField';
 import SchemePanel from '../../../editor/SchemePanel';
+import SpacingPanel from '../../../editor/SpacingPanel';
 import { useDesignControls } from '../../../editor/design-controls';
 import {
 	BlockWidthField,
@@ -52,10 +55,11 @@ export default function StylePanels( { attributes, setAttributes } ) {
 		useDesignControls( attributes, setAttributes );
 	const radiusField = ( name ) =>
 		length( name, CORNER_RADIUS, presets.fullRadius );
-	const toggle = ( name, label ) => (
+	const toggle = ( name, label, text ) => (
 		<ToggleControl
 			__nextHasNoMarginBottom
 			label={ label }
+			help={ text }
 			checked={ false !== attributes[ name ] }
 			onChange={ ( value ) => setAttributes( { [ name ]: value } ) }
 		/>
@@ -172,6 +176,13 @@ export default function StylePanels( { attributes, setAttributes } ) {
 									'definitivo-commerce-studio'
 								),
 							},
+							{
+								value: 'blur',
+								label: __(
+									'Whole photo over a blurred copy',
+									'definitivo-commerce-studio'
+								),
+							},
 						]
 					) }
 					{ toggle(
@@ -185,12 +196,38 @@ export default function StylePanels( { attributes, setAttributes } ) {
 						'showArrows',
 						__( 'Show the arrows', 'definitivo-commerce-studio' )
 					) }
+					{ toggle(
+						'zoom',
+						__(
+							'Enlarge a photo when it is clicked',
+							'definitivo-commerce-studio'
+						),
+						__(
+							'The photo opens large over the page, with arrows to the other photos.',
+							'definitivo-commerce-studio'
+						)
+					) }
 				</div>
 			</PanelBody>
 			<PanelBody
 				title={ __( 'General colors', 'definitivo-commerce-studio' ) }
 				initialOpen={ false }
 			>
+				<GlowField
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+				/>
+				{ toggle(
+					'showSurface',
+					__(
+						'Background of the block',
+						'definitivo-commerce-studio'
+					),
+					__(
+						'Turned off, the block has no background of its own: it is a piece of where it is, such as a column.',
+						'definitivo-commerce-studio'
+					)
+				) }
 				{ colorList( [
 					[
 						'accentColor',
@@ -206,6 +243,10 @@ export default function StylePanels( { attributes, setAttributes } ) {
 					)
 				) }
 			</PanelBody>
+			<SpacingPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+			/>
 			<BackdropPanel
 				attributes={ attributes }
 				setAttributes={ setAttributes }
@@ -223,6 +264,13 @@ export default function StylePanels( { attributes, setAttributes } ) {
 				colors: [ [ 'titleColor', COLOR ] ],
 				size: 'titleSize',
 				align: 'titleAlign',
+				more: (
+					<FontField
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						name="titleFont"
+					/>
+				),
 			} ) }
 			{ element( TEXT, {
 				colors: [ [ 'descriptionColor', COLOR ] ],

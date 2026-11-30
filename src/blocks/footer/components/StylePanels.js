@@ -3,7 +3,9 @@ import { __ } from '@wordpress/i18n';
 import { alignCenter, alignLeft, alignRight, Icon } from '@wordpress/icons';
 
 import BackdropPanel from '../../../editor/BackdropPanel';
+import FontField from '../../../editor/FontField';
 import SchemePanel from '../../../editor/SchemePanel';
+import SpacingPanel from '../../../editor/SpacingPanel';
 import { useDesignControls } from '../../../editor/design-controls';
 import {
 	BlockWidthField,
@@ -125,6 +127,10 @@ export default function StylePanels( { attributes, setAttributes } ) {
 					)
 				) }
 			</PanelBody>
+			<SpacingPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+			/>
 			<BackdropPanel
 				attributes={ attributes }
 				setAttributes={ setAttributes }
@@ -138,10 +144,22 @@ export default function StylePanels( { attributes, setAttributes } ) {
 					[ 'brandIconColor', ICON ],
 				],
 				size: 'brandSize',
-				more: length(
-					'logoHeight',
-					__( 'Height of the logo', 'definitivo-commerce-studio' ),
-					[]
+				more: (
+					<>
+						{ length(
+							'logoHeight',
+							__(
+								'Height of the logo',
+								'definitivo-commerce-studio'
+							),
+							[]
+						) }
+						<FontField
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							name="brandFont"
+						/>
+					</>
 				),
 			} ) }
 			{ element(
@@ -149,6 +167,13 @@ export default function StylePanels( { attributes, setAttributes } ) {
 				{
 					colors: [ [ 'headingColor', COLOR ] ],
 					size: 'headingSize',
+					more: (
+						<FontField
+							attributes={ attributes }
+							setAttributes={ setAttributes }
+							name="headingFont"
+						/>
+					),
 				}
 			) }
 			{ element( __( 'Texts and links', 'definitivo-commerce-studio' ), {

@@ -1,0 +1,36 @@
+// In a row of the editor, the block is as wide as its button, as on the site.
+.wpdefcs-button-editor {
+	max-width: 100%;
+}
+
+.is-layout-flex > .wpdefcs-button-editor {
+	flex: 0 1 auto;
+}
+
+.is-layout-flex > .wpdefcs-button-editor--full {
+	flex: 1 1 100%;
+}
+
+// What the server says in the place of a button with nothing to show.
+.wpdefcs-button__notice {
+	padding: 0.6rem 0.9rem;
+	color: #1e1e1e;
+	font-size: 13px;
+	line-height: 1.5;
+	background: #f6f7f7;
+	border-left: 4px solid #757575;
+}
+
+.wpdefcs-button__notice p {
+	margin: 0;
+}
+
+// The sidebar: the fields of a panel, one under the other.
+.wpdefcs-button-fields {
+	display: grid;
+	gap: 1rem;
+}
+
+.wpdefcs-button-fields > * {
+	margin: 0;
+}

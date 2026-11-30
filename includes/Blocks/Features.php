@@ -12,9 +12,12 @@ use WPDef\CommerceStudio\Design\Backdrop;
 use WPDef\CommerceStudio\Design\BlockWidth;
 use WPDef\CommerceStudio\Design\CssValue;
 use WPDef\CommerceStudio\Design\Design;
+use WPDef\CommerceStudio\Design\Picture;
 use WPDef\CommerceStudio\Design\Placeholder;
 use WPDef\CommerceStudio\Design\Scheme;
+use WPDef\CommerceStudio\Design\Spacing;
 use WPDef\CommerceStudio\EditorPreview;
+use WPDef\CommerceStudio\Fonts;
 use WPDef\CommerceStudio\Icons;
 use WPDef\CommerceStudio\ProductMarkup;
 
@@ -41,6 +44,12 @@ final class Features {
 	 * Root class of the block's markup.
 	 */
 	const ROOT = 'wpdefcs-features';
+
+	/**
+	 * The elements with a font of their own: the attribute and the name of the
+	 * element in the classes and the variables.
+	 */
+	const FONTS = array( 'titleFont' => 'title' );
 
 	/**
 	 * Allowed values for the enumerated design attributes, default first.
@@ -229,10 +238,14 @@ final class Features {
 
 		list( $default, $min, $max ) = self::COLUMNS;
 
-		$design['columns']      = Design::number( $attributes['columns'] ?? null, $default, $min, $max );
-		$design['colorScheme']  = Scheme::get( $attributes );
-		$design['backdrop']     = Backdrop::get_variables( $attributes );
-		$design['hasBackdrop']  = Backdrop::get_image_id( $attributes ) > 0;
+		$design['columns']     = Design::number( $attributes['columns'] ?? null, $default, $min, $max );
+		$design['colorScheme'] = Scheme::get( $attributes );
+		$design['backdrop']    = Backdrop::get_variables( $attributes );
+		$design['spacing']     = Spacing::get_variables( $attributes, self::ROOT );
+		$design['fonts']       = Fonts::get( $attributes, self::FONTS );
+		$design['hasBackdrop'] = Backdrop::get_image_id( $attributes ) > 0;
+		// The soft light of the accent at the top of the block, until it is turned off.
+		$design['showGlow']     = false !== ( $attributes['showGlow'] ?? true );
 		$design['blockWidth']   = self::get_block_width( $attributes['blockWidth'] ?? '' );
 		$design['contentWidth'] = self::get_content_width( $attributes['contentWidth'] ?? '' );
 		$design['blockRadius']  = self::get_block_radius( $attributes['blockRadius'] ?? '' );
@@ -323,6 +336,10 @@ final class Features {
 			$classes[] = $modifier . 'has-backdrop';
 		}
 
+		if ( ! $design['showGlow'] ) {
+			$classes[] = $modifier . 'no-glow';
+		}
+
 		if ( $design['blockWidth'] > 0 ) {
 			$classes[] = $modifier . 'block-capped';
 		} elseif ( $design['blockRadius'] > 0 ) {
@@ -337,7 +354,7 @@ final class Features {
 			$classes[] = $modifier . $element . '-' . $design[ $name ];
 		}
 
-		return implode( ' ', $classes );
+		return implode( ' ', array_merge( $classes, Fonts::classes( $design['fonts'], self::ROOT ) ) );
 	}
 
 	/**
@@ -390,7 +407,9 @@ final class Features {
 			$variables['--wpdefcs-features-content-width'] = $design['contentWidth'] . 'px';
 		}
 
-		return CssValue::declarations( $variables + $design['backdrop'] );
+		$variables = array_merge( $variables, Fonts::variables( $design['fonts'], self::ROOT ) );
+
+		return CssValue::declarations( $variables + $design['backdrop'] + $design['spacing'] );
 	}
 
 	/**
@@ -428,13 +447,13 @@ final class Features {
 			);
 		}
 
-		$title = self::clean_text( $heading['text'] ?? '' );
+		$title = Design::is_shown( $attributes, 'showTitle' ) ? self::clean_text( $heading['text'] ?? '' ) : '';
 
 		if ( '' !== $title ) {
-			$html .= sprintf( '<h%1$d class="%2$s__title">%3$s</h%1$d>', $level, self::ROOT, esc_html( $title ) );
+			$html .= sprintf( '<h%1$d class="%2$s__title"%4$s>%3$s</h%1$d>', $level, self::ROOT, esc_html( $title ), Words::get_style( $title ) );
 		}
 
-		$description = self::clean_paragraph( $attributes['description'] ?? '' );
+		$description = Design::is_shown( $attributes, 'showDescription' ) ? self::clean_paragraph( $attributes['description'] ?? '' ) : '';
 
 		if ( '' !== $description ) {
 			$html .= sprintf( '<p class="%1$s__description">%2$s</p>', self::ROOT, $description );
@@ -549,7 +568,7 @@ final class Features {
 	 */
 	private static function render_card_media( array $card, array $design, bool $is_large ): string {
 		$image_id = absint( $card['imageId'] ?? 0 );
-		$has_file = $image_id && wp_attachment_is_image( $image_id );
+		$has_file = $image_id && Picture::is_image( $image_id );
 
 		// A card says whether it has a photo (`showImage`); one that says nothing
 		// has it when a photo was chosen for it. A card with a photo to come
@@ -574,7 +593,7 @@ final class Features {
 			$focal[] = ( is_numeric( $value ) ? (int) round( min( 1, max( 0, (float) $value ) ) * 100 ) : 50 ) . '%';
 		}
 
-		$image = wp_get_attachment_image(
+		$image = Picture::get_image(
 			$image_id,
 			'large',
 			false,

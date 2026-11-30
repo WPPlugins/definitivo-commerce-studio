@@ -8,7 +8,9 @@ import { __ } from '@wordpress/i18n';
 import { alignCenter, alignLeft, alignRight, Icon } from '@wordpress/icons';
 
 import BackdropPanel from '../../../editor/BackdropPanel';
+import FontField from '../../../editor/FontField';
 import SchemePanel from '../../../editor/SchemePanel';
+import SpacingPanel from '../../../editor/SpacingPanel';
 import { useDesignControls } from '../../../editor/design-controls';
 import {
 	BlockWidthField,
@@ -79,7 +81,7 @@ export default function StylePanels( { attributes, setAttributes } ) {
 	// The panel of an element: its colors, the size of its text, where it sits
 	// in the column and, for an element that is a box, how round its corners
 	// are (any value, or one of the theme's).
-	const element = ( title, colors, size, align, radius ) =>
+	const element = ( title, colors, size, align, radius, more ) =>
 		panel(
 			title,
 			<>
@@ -88,6 +90,7 @@ export default function StylePanels( { attributes, setAttributes } ) {
 				{ fontSize( size ) }
 				{ radius &&
 					length( radius, CORNER_RADIUS, presets.fullRadius ) }
+				{ more }
 				{ option( align, ALIGNMENT, ALIGN_OPTIONS ) }
 			</>
 		);
@@ -226,6 +229,10 @@ export default function StylePanels( { attributes, setAttributes } ) {
 					)
 				) }
 			</PanelBody>
+			<SpacingPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+			/>
 			{ ! attributes.imageId && (
 				<BackdropPanel
 					attributes={ attributes }
@@ -247,7 +254,13 @@ export default function StylePanels( { attributes, setAttributes } ) {
 				__( 'Title', 'definitivo-commerce-studio' ),
 				[ [ 'titleColor', COLOR ] ],
 				'titleSize',
-				'titleAlign'
+				'titleAlign',
+				undefined,
+				<FontField
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					name="titleFont"
+				/>
 			) }
 			{ element(
 				TEXT,

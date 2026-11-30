@@ -1,0 +1,38 @@
+// In the editor the block is inside the box the editor puts around it, and it
+// is that box that stands in a row or in a column of a flex layout: it takes
+// the same width the block takes on the site. Without it, in a column, the
+// browser gives the box no height, and the block under it covers the title.
+.wpdefcs-product-title-editor {
+	box-sizing: border-box;
+	width: 100%;
+	min-width: 0;
+}
+
+// Preview: links are not followed inside the editor.
+.wpdefcs-product-title-editor a {
+	pointer-events: none;
+}
+
+// What the server says in the place of what is missing.
+.wpdefcs-product-title__notice {
+	padding: 1rem 1.25rem;
+	color: #1e1e1e;
+	font-size: 13px;
+	line-height: 1.5;
+	background: #f6f7f7;
+	border-left: 4px solid #757575;
+}
+
+.wpdefcs-product-title__notice p {
+	margin: 0;
+}
+
+// The sidebar: the fields of a panel, one under the other.
+.wpdefcs-product-title-fields {
+	display: grid;
+	gap: 1rem;
+}
+
+.wpdefcs-product-title-fields > * {
+	margin: 0;
+}

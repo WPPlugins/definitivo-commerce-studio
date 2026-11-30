@@ -2,7 +2,7 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "wpdefcs/comparison",
-	"version": "1.0.1",
+	"version": "1.0.0",
 	"title": "Comparison Table",
 	"category": "definitivo-commerce-studio",
 	"icon": "editor-table",
@@ -65,6 +65,16 @@
 		"description": {
 			"type": "string",
 			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"showTitle": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "content"
+		},
+		"showDescription": {
+			"type": "boolean",
+			"default": true,
 			"wpdefcsGroup": "content"
 		},
 		"featuresTitle": {
@@ -139,6 +149,11 @@
 			"wpdefcsGroup": "layout"
 		},
 		"titleSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"titleFont": {
 			"type": "string",
 			"default": "",
 			"wpdefcsGroup": "layout"
@@ -381,6 +396,21 @@
 			],
 			"default": "light",
 			"wpdefcsGroup": "color"
+		},
+		"showGlow": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "layout"
+		},
+		"paddingY": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"paddingX": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
 		}
 	},
 	"supports": {
@@ -395,6 +425,12 @@
 			"padding": false,
 			"__experimentalDefaultControls": {
 				"margin": false
+			}
+		},
+		"typography": {
+			"__experimentalFontFamily": true,
+			"__experimentalDefaultControls": {
+				"fontFamily": true
 			}
 		}
 	},

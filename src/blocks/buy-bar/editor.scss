@@ -1,0 +1,47 @@
+// In the editor the bar is drawn where the block is, not at the foot of the
+// screen: it is a preview to look at and to select.
+.wpdefcs-buy-bar-editor .wpdefcs-buy-bar {
+	position: static;
+	display: block;
+	border: 1px solid color-mix(in srgb, var(--wpdefcs-buy-bar-ink) 12%, transparent);
+	border-radius: 0.5rem;
+	box-shadow: none;
+}
+
+// Preview: links are not followed inside the editor.
+.wpdefcs-buy-bar-editor a {
+	pointer-events: none;
+}
+
+// Where the bar is on the site, said over its preview.
+.wpdefcs-buy-bar-editor__where {
+	margin: 0 0 0.4rem;
+	color: #50575e;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	font-size: 12px;
+	line-height: 1.4;
+}
+
+// What the server says in the place of what is missing.
+.wpdefcs-buy-bar__notice {
+	padding: 1rem 1.25rem;
+	color: #1e1e1e;
+	font-size: 13px;
+	line-height: 1.5;
+	background: #f6f7f7;
+	border-left: 4px solid #757575;
+}
+
+.wpdefcs-buy-bar__notice p {
+	margin: 0;
+}
+
+// The sidebar: the fields of a panel, one under the other.
+.wpdefcs-buy-bar-fields {
+	display: grid;
+	gap: 1rem;
+}
+
+.wpdefcs-buy-bar-fields > * {
+	margin: 0;
+}

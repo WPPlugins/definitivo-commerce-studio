@@ -1,0 +1,1 @@
+const e="wpdefcs-buy-bar";document.querySelectorAll(`.${e}`).forEach(function(t){const n=t.dataset.wpdefcsBuyBarTarget,r=n?document.getElementById(n):null;r&&"function"==typeof window.IntersectionObserver&&new window.IntersectionObserver(n=>{n.forEach(n=>{t.classList.toggle(`${e}--away`,n.isIntersecting),t.toggleAttribute("inert",n.isIntersecting)})}).observe(r)});

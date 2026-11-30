@@ -27,10 +27,18 @@ final class CssValue {
 	);
 
 	/**
+	 * A size that follows the screen between a smallest and a largest value:
+	 * "clamp(2rem, 4vw, 4rem)" or "clamp(17px, 0.3vw + 15px, 19px)". Three
+	 * parts, each a length, the middle one a length or the sum of two.
+	 */
+	const CLAMP = '/^clamp\(\s*\d{1,4}(?:\.\d{1,4})?(?:px|em|rem|%|vw|vh|cqi)\s*,\s*\d{1,4}(?:\.\d{1,4})?(?:px|em|rem|%|vw|vh|cqi)(\s*\+\s*\d{1,4}(?:\.\d{1,4})?(?:px|em|rem|%|vw|vh|cqi))?\s*,\s*\d{1,4}(?:\.\d{1,4})?(?:px|em|rem|%|vw|vh|cqi)\s*\)$/';
+
+	/**
 	 * Convert a stored size to CSS.
 	 *
-	 * Accepts a theme preset of the given type ("var:preset|spacing|50") or a
-	 * plain length such as "24px" or "1.25rem". Anything else is dropped.
+	 * Accepts a theme preset of the given type ("var:preset|spacing|50"), a
+	 * plain length such as "24px" or "1.25rem", or a clamp() of plain lengths.
+	 * Anything else is dropped.
 	 *
 	 * @param mixed  $value       Stored size.
 	 * @param string $preset_type Preset type the size may reference, if any.
@@ -43,6 +51,9 @@ final class CssValue {
 
 		if ( '' !== $preset_type && preg_match( '/^var:preset\|' . preg_quote( $preset_type, '/' ) . '\|([a-z0-9-]+)$/', $value, $matches ) ) {
 			return 'var(--wp--preset--' . $preset_type . '--' . $matches[1] . ')';
+		} elseif ( preg_match( self::CLAMP, $value ) ) {
+			// A size with a floor and a ceiling: it follows the screen between the two.
+			return (string) preg_replace( '/\s*,\s*/', ', ', (string) preg_replace( '/\s*\+\s*/', ' + ', $value ) );
 		} elseif ( ! preg_match( '/^(0|\d{1,4}(\.\d{1,3})?(px|em|rem|%|vw|vh))$/', $value ) ) {
 			return '';
 		}
@@ -59,6 +70,10 @@ final class CssValue {
 	 * alpha, which is what the editor's color picker produces and what inline
 	 * styles accept (safecss_filter_attr() drops rgb() and hsl()).
 	 *
+	 * A color written as rgb() or rgba(), as a page made by a script or a value
+	 * pasted in the code editor may have it, is the same color: it is kept, as
+	 * the hex it stands for.
+	 *
 	 * @param mixed $value Stored color.
 	 * @return string CSS color, or an empty string.
 	 */
@@ -71,7 +86,49 @@ final class CssValue {
 			return 'var(--wp--preset--color--' . $matches[1] . ')';
 		}
 
-		return preg_match( '/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i', $value ) ? $value : '';
+		if ( preg_match( '/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i', $value ) ) {
+			return $value;
+		}
+
+		return self::rgb_to_hex( $value );
+	}
+
+	/**
+	 * The hex of a color written as rgb() or rgba(): three channels from 0 to
+	 * 255 and, for a color that is not opaque, how opaque it is, from 0 to 1 or
+	 * as a percentage. The channels and the opacity are parted by commas, or by
+	 * spaces and a slash.
+	 *
+	 * @param string $value The color.
+	 * @return string "#rrggbb", "#rrggbbaa" for a color that is not opaque, or
+	 *                an empty string for what is not such a color.
+	 */
+	private static function rgb_to_hex( string $value ): string {
+		if ( ! preg_match( '/^rgba?\(\s*(\d{1,3})(?:\s*,\s*|\s+)(\d{1,3})(?:\s*,\s*|\s+)(\d{1,3})\s*(?:[,\/]\s*(\d{1,3}(?:\.\d{1,4})?|\.\d{1,4})(%?)\s*)?\)$/i', $value, $parts ) ) {
+			return '';
+		}
+
+		$hex = '#';
+
+		foreach ( array( 1, 2, 3 ) as $channel ) {
+			if ( (int) $parts[ $channel ] > 255 ) {
+				return '';
+			}
+
+			$hex .= sprintf( '%02x', (int) $parts[ $channel ] );
+		}
+
+		if ( ! isset( $parts[4] ) || '' === $parts[4] ) {
+			return $hex;
+		}
+
+		$alpha = (float) $parts[4] / ( '%' === ( $parts[5] ?? '' ) ? 100 : 1 );
+
+		if ( $alpha > 1 ) {
+			return '';
+		}
+
+		return $alpha < 1 ? $hex . sprintf( '%02x', (int) round( $alpha * 255 ) ) : $hex;
 	}
 
 	/**

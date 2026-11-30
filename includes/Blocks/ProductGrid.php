@@ -334,7 +334,7 @@ final class ProductGrid {
 			'<div %1$s%2$s>%4$s%3$s</div>',
 			get_block_wrapper_attributes(
 				array(
-					'class' => self::get_wrapper_classes( $design ) . $width['class'] . ( Scheme::is_dark( $attributes ) ? ' ' . self::ROOT . '--scheme-dark' : '' ) . ( '' !== $backdrop ? ' ' . self::ROOT . '--has-backdrop' : '' ),
+					'class' => self::get_wrapper_classes( $design ) . $width['class'] . ProductList::get_font_classes( $attributes, self::ROOT ) . ( Scheme::is_dark( $attributes ) ? ' ' . self::ROOT . '--scheme-dark' : '' ) . ( '' !== $backdrop ? ' ' . self::ROOT . '--has-backdrop' : '' ),
 					'style' => sprintf(
 						'--wpdefcs-columns-desktop:%1$d;--wpdefcs-columns-tablet:%2$d;--wpdefcs-columns-mobile:%3$d;',
 						$design['columnsDesktop'],
@@ -629,7 +629,7 @@ final class ProductGrid {
 	 */
 	private static function render_header( array $attributes ): string {
 		$html  = ProductList::render_label( $attributes, self::ROOT );
-		$title = ProductList::clean_text( $attributes['title'] ?? '' );
+		$title = Design::is_shown( $attributes, 'showTitle' ) ? ProductList::clean_text( $attributes['title'] ?? '' ) : '';
 
 		if ( '' !== $title ) {
 			$tag   = in_array( $attributes['headingTag'] ?? '', self::HEADING_TAGS, true ) ? $attributes['headingTag'] : self::HEADING_TAGS[0];
@@ -641,7 +641,7 @@ final class ProductGrid {
 			);
 		}
 
-		$subtitle = $attributes['subtitle'] ?? '';
+		$subtitle = Design::is_shown( $attributes, 'showSubtitle' ) ? ( $attributes['subtitle'] ?? '' ) : '';
 		$subtitle = trim( sanitize_textarea_field( is_string( $subtitle ) ? $subtitle : '' ) );
 
 		if ( '' !== $subtitle ) {

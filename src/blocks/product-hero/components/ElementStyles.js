@@ -2,6 +2,7 @@ import { __ } from '@wordpress/i18n';
 import { alignCenter, alignLeft, alignRight, Icon } from '@wordpress/icons';
 
 import { useDesignControls } from '../../../editor/design-controls';
+import FontField from '../../../editor/FontField';
 
 // Where an element sits in its place; the first is where the layout puts it.
 const ALIGN_OPTIONS = [
@@ -51,11 +52,18 @@ export default function ElementStyles( { attributes, setAttributes } ) {
 		length( name, label, presets.fullRadius );
 
 	// The panel of an element; the corners come only for a box.
-	const element = ( title, { colors, size, radius, align, more } ) =>
+	const element = ( title, { colors, size, radius, align, more, font } ) =>
 		panel(
 			title,
 			<>
 				{ colors && colorList( colors ) }
+				{ font && (
+					<FontField
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						name={ font }
+					/>
+				) }
 				{ size && fontSize( size ) }
 				{ radius && radiusField( radius ) }
 				{ more }
@@ -76,6 +84,7 @@ export default function ElementStyles( { attributes, setAttributes } ) {
 			} ) }
 			{ element( __( 'Title', 'definitivo-commerce-studio' ), {
 				colors: [ [ 'titleColor', COLOR ] ],
+				font: 'titleFont',
 				size: 'titleSize',
 				align: 'titleAlign',
 			} ) }

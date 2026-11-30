@@ -36,7 +36,7 @@ final class Icons {
 	/**
 	 * The blocks whose editor lets the owner choose an icon.
 	 */
-	const BLOCKS = array( 'wpdefcs/product-hero', 'wpdefcs/about', 'wpdefcs/features', 'wpdefcs/testimonials', 'wpdefcs/gallery', 'wpdefcs/comparison', 'wpdefcs/faq', 'wpdefcs/hotspots', 'wpdefcs/header', 'wpdefcs/footer', 'wpdefcs/gallery-grid' );
+	const BLOCKS = array( 'wpdefcs/product-hero', 'wpdefcs/about', 'wpdefcs/features', 'wpdefcs/testimonials', 'wpdefcs/gallery', 'wpdefcs/comparison', 'wpdefcs/faq', 'wpdefcs/hotspots', 'wpdefcs/header', 'wpdefcs/footer', 'wpdefcs/gallery-grid', 'wpdefcs/pricing' );
 
 	/**
 	 * Give the editor of each of those blocks the table, before its script: the

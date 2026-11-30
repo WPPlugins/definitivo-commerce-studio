@@ -8,12 +8,15 @@
 namespace WPDef\CommerceStudio\Blocks;
 
 use WPDef\CommerceStudio\Blocks\ProductHero\ThemeColors;
-use WPDef\CommerceStudio\Design\BlockWidth;
 use WPDef\CommerceStudio\Design\Backdrop;
+use WPDef\CommerceStudio\Design\BlockWidth;
 use WPDef\CommerceStudio\Design\CssValue;
 use WPDef\CommerceStudio\Design\Design;
+use WPDef\CommerceStudio\Design\Picture;
 use WPDef\CommerceStudio\Design\Scheme;
+use WPDef\CommerceStudio\Design\Spacing;
 use WPDef\CommerceStudio\EditorPreview;
+use WPDef\CommerceStudio\Fonts;
 use WPDef\CommerceStudio\Icons;
 use WPDef\CommerceStudio\ProductMarkup;
 use WPDef\CommerceStudio\ProductSource;
@@ -24,6 +27,10 @@ defined( 'ABSPATH' ) || exit;
  * Renders wpdefcs/testimonials: a heading (a label, a title, a text and the
  * average rating, with a photo beside them), a row of cards with what buyers
  * said, and a strip of short facts under it.
+ *
+ * It has two layouts. In "carousel" the cards are a row that slides. In
+ * "spotlight" the average rating is very large beside the cards, the first
+ * card is a large one and the others are smaller, in two columns under it.
  *
  * What it says is written in the sidebar or, when the block says so, the
  * average rating and the testimonials are the reviews a product of the store
@@ -61,6 +68,29 @@ final class Testimonials {
 	const ALIGN_CHOICES = array( 'start', 'center', 'end' );
 
 	/**
+	 * The layouts of the block; the first is how it is born.
+	 */
+	const LAYOUTS = array( 'carousel', 'spotlight' );
+
+	/**
+	 * The elements that may have a font of their own: the name their class
+	 * has by the attribute that keeps the slug of the font.
+	 */
+	const FONTS = array(
+		'titleFont'   => 'title',
+		'labelFont'   => 'label',
+		'scoreFont'   => 'score',
+		'summaryFont' => 'summary',
+		'quoteFont'   => 'quote',
+		'nameFont'    => 'name',
+	);
+
+	/**
+	 * The weights of the title; none is the one of the block.
+	 */
+	const TITLE_WEIGHTS = array( '', '400', '500', '600', '700', '800', '900' );
+
+	/**
 	 * The sizes of each element (its text, its corners when it is a box, and
 	 * the space between the cards): attribute => [ CSS variable, preset type ].
 	 * Empty keeps what the block gives it.
@@ -86,30 +116,36 @@ final class Testimonials {
 	 * theme.
 	 */
 	const COLORS = array(
-		'accentColor'          => '--wpdefcs-testimonials-accent',
-		'surfaceColor'         => '--wpdefcs-testimonials-surface',
-		'inkColor'             => '--wpdefcs-testimonials-ink',
+		'accentColor'               => '--wpdefcs-testimonials-accent',
+		'surfaceColor'              => '--wpdefcs-testimonials-surface',
+		'inkColor'                  => '--wpdefcs-testimonials-ink',
 		// The colors of each element, which win over the three above.
-		'labelColor'           => '--wpdefcs-testimonials-label-color',
-		'labelBackgroundColor' => '--wpdefcs-testimonials-label-bg',
-		'titleColor'           => '--wpdefcs-testimonials-title-color',
-		'highlightColor'       => '--wpdefcs-testimonials-highlight-color',
-		'descriptionColor'     => '--wpdefcs-testimonials-description-color',
-		'scoreColor'           => '--wpdefcs-testimonials-score-color',
-		'starsColor'           => '--wpdefcs-testimonials-stars-color',
-		'summaryColor'         => '--wpdefcs-testimonials-summary-color',
-		'cardBackgroundColor'  => '--wpdefcs-testimonials-card-bg',
-		'nameColor'            => '--wpdefcs-testimonials-name-color',
-		'verifiedColor'        => '--wpdefcs-testimonials-verified-color',
-		'verifiedIconColor'    => '--wpdefcs-testimonials-verified-icon-color',
-		'quoteColor'           => '--wpdefcs-testimonials-quote-color',
-		'quoteMarkColor'       => '--wpdefcs-testimonials-quote-mark-color',
-		'stripBackgroundColor' => '--wpdefcs-testimonials-strip-bg',
-		'stripIconColor'       => '--wpdefcs-testimonials-strip-icon-color',
-		'stripTitleColor'      => '--wpdefcs-testimonials-strip-title-color',
-		'stripTextColor'       => '--wpdefcs-testimonials-strip-text-color',
-		'arrowColor'           => '--wpdefcs-testimonials-arrow-color',
-		'arrowBackgroundColor' => '--wpdefcs-testimonials-arrow-bg',
+		'labelColor'                => '--wpdefcs-testimonials-label-color',
+		'labelBackgroundColor'      => '--wpdefcs-testimonials-label-bg',
+		'titleColor'                => '--wpdefcs-testimonials-title-color',
+		'highlightColor'            => '--wpdefcs-testimonials-highlight-color',
+		'descriptionColor'          => '--wpdefcs-testimonials-description-color',
+		'scoreColor'                => '--wpdefcs-testimonials-score-color',
+		'starsColor'                => '--wpdefcs-testimonials-stars-color',
+		'summaryColor'              => '--wpdefcs-testimonials-summary-color',
+		'cardBackgroundColor'       => '--wpdefcs-testimonials-card-bg',
+		// The large card and the card in the accent of the spotlight layout.
+		'featuredBackgroundColor'   => '--wpdefcs-testimonials-featured-bg',
+		'featuredTextColor'         => '--wpdefcs-testimonials-featured-ink',
+		'accentCardBackgroundColor' => '--wpdefcs-testimonials-accent-card-bg',
+		'accentCardTextColor'       => '--wpdefcs-testimonials-accent-card-ink',
+		'nameColor'                 => '--wpdefcs-testimonials-name-color',
+		'verifiedColor'             => '--wpdefcs-testimonials-verified-color',
+		'verifiedIconColor'         => '--wpdefcs-testimonials-verified-icon-color',
+		'quoteColor'                => '--wpdefcs-testimonials-quote-color',
+		'quoteMarkColor'            => '--wpdefcs-testimonials-quote-mark-color',
+		'stripBackgroundColor'      => '--wpdefcs-testimonials-strip-bg',
+		'stripIconColor'            => '--wpdefcs-testimonials-strip-icon-color',
+		'stripTitleColor'           => '--wpdefcs-testimonials-strip-title-color',
+		'stripTextColor'            => '--wpdefcs-testimonials-strip-text-color',
+		'arrowColor'                => '--wpdefcs-testimonials-arrow-color',
+		'arrowBackgroundColor'      => '--wpdefcs-testimonials-arrow-bg',
+		'dotColor'                  => '--wpdefcs-testimonials-dot-color',
 	);
 
 	/**
@@ -135,6 +171,12 @@ final class Testimonials {
 	const MIN_RATING   = array( 4, 1, 5 );
 	const REVIEWS      = array( 6, 1, 12 );
 	const REVIEW_WORDS = 60;
+
+	/**
+	 * The most words of a review in the spotlight layout, where the text is
+	 * larger: the one in the large card, and the others.
+	 */
+	const SPOTLIGHT_WORDS = array( 28, 36 );
 
 	/**
 	 * Longest text of each short element, in characters. The titles and the
@@ -255,13 +297,21 @@ final class Testimonials {
 			)
 		);
 
-		foreach ( $reviews as $review ) {
+		$spotlight = 'spotlight' === ( $attributes['layoutName'] ?? '' );
+
+		foreach ( $reviews as $index => $review ) {
+			$words = self::REVIEW_WORDS;
+
+			if ( $spotlight ) {
+				$words = self::SPOTLIGHT_WORDS[ 0 === $index ? 0 : 1 ];
+			}
+
 			$cards[] = array(
 				'imageId'  => 0,
 				'name'     => (string) $review->comment_author,
 				'verified' => function_exists( 'wc_review_is_from_verified_owner' ) && wc_review_is_from_verified_owner( (int) $review->comment_ID ),
 				'rating'   => (float) get_comment_meta( (int) $review->comment_ID, 'rating', true ),
-				'text'     => wp_trim_words( wp_strip_all_tags( (string) $review->comment_content ), self::REVIEW_WORDS, '…' ),
+				'text'     => wp_trim_words( wp_strip_all_tags( (string) $review->comment_content ), $words, '…' ),
 			);
 		}
 
@@ -307,9 +357,17 @@ final class Testimonials {
 			$design[ $name ] = ! isset( $attributes[ $name ] ) || (bool) $attributes[ $name ];
 		}
 
-		$design['colorScheme']  = Scheme::get( $attributes );
-		$design['backdrop']     = Backdrop::get_variables( $attributes );
-		$design['hasBackdrop']  = Backdrop::get_image_id( $attributes ) > 0;
+		$layout                = $attributes['layoutName'] ?? self::LAYOUTS[0];
+		$design['layout']      = in_array( $layout, self::LAYOUTS, true ) ? $layout : self::LAYOUTS[0];
+		$weight                = $attributes['titleWeight'] ?? '';
+		$design['titleWeight'] = in_array( $weight, self::TITLE_WEIGHTS, true ) ? $weight : '';
+		$design['fonts']       = Fonts::get( $attributes, self::FONTS );
+		$design['colorScheme'] = Scheme::get( $attributes );
+		$design['backdrop']    = Backdrop::get_variables( $attributes );
+		$design['spacing']     = Spacing::get_variables( $attributes, self::ROOT );
+		$design['hasBackdrop'] = Backdrop::get_image_id( $attributes ) > 0;
+		// The soft light of the accent at the top of the block, until it is turned off.
+		$design['showGlow']     = false !== ( $attributes['showGlow'] ?? true );
 		$design['blockWidth']   = BlockWidth::get_block_width( $attributes['blockWidth'] ?? '' );
 		$design['contentWidth'] = BlockWidth::get_content_width( $attributes['contentWidth'] ?? '' );
 		$design['blockRadius']  = BlockWidth::get_radius( $attributes['blockRadius'] ?? '' );
@@ -331,10 +389,14 @@ final class Testimonials {
 	 */
 	private static function get_wrapper_classes( array $design, int $count ): string {
 		$modifier = self::ROOT . '--';
-		$classes  = array( self::ROOT, $modifier . 'cards-' . $count );
+		$classes  = array( self::ROOT, $modifier . 'cards-' . $count, $modifier . 'layout-' . $design['layout'] );
 
 		if ( $design['hasBackdrop'] ) {
 			$classes[] = $modifier . 'has-backdrop';
+		}
+
+		if ( ! $design['showGlow'] ) {
+			$classes[] = $modifier . 'no-glow';
 		}
 
 		if ( $design['blockWidth'] > 0 ) {
@@ -351,7 +413,11 @@ final class Testimonials {
 			$classes[] = $modifier . $element . '-' . $design[ $name ];
 		}
 
-		return implode( ' ', $classes );
+		if ( '' !== $design['titleWeight'] ) {
+			$classes[] = $modifier . 'has-title-weight';
+		}
+
+		return implode( ' ', array_merge( $classes, Fonts::classes( $design['fonts'], self::ROOT ) ) );
 	}
 
 	/**
@@ -377,7 +443,12 @@ final class Testimonials {
 				)
 			)
 		);
+		$variables = array_merge( $variables, Fonts::variables( $design['fonts'], self::ROOT ) );
 		$theme     = Scheme::get_theme( $design );
+
+		if ( '' !== $design['titleWeight'] ) {
+			$variables['--wpdefcs-testimonials-title-weight'] = $design['titleWeight'];
+		}
 
 		$variables['--wpdefcs-testimonials-paper'] = $theme['paper'];
 
@@ -387,6 +458,18 @@ final class Testimonials {
 
 		if ( '' === $design['accentColor'] ) {
 			$variables['--wpdefcs-testimonials-accent'] = Scheme::get_accent( $design );
+		}
+
+		// The text of the card in the accent, when none was chosen: the one
+		// that reads over that color.
+		if ( 'spotlight' === $design['layout'] ) {
+			$variables['--wpdefcs-testimonials-on-accent'] = About::get_on_accent(
+				'' !== $design['accentCardBackgroundColor'] ? $design['accentCardBackgroundColor'] : (string) ( $variables['--wpdefcs-testimonials-accent'] ?? $design['accentColor'] )
+			);
+
+			// The mark of a verified purchase is a pill in the accent itself,
+			// whatever the color of that card: its text reads over the accent.
+			$variables['--wpdefcs-testimonials-on-mark'] = About::get_on_accent( (string) ( $variables['--wpdefcs-testimonials-accent'] ?? $design['accentColor'] ) );
 		}
 
 		$variables['--wpdefcs-testimonials-visible-desktop'] = $design['visibleDesktop'];
@@ -407,7 +490,7 @@ final class Testimonials {
 			$variables['--wpdefcs-testimonials-content-width'] = $design['contentWidth'] . 'px';
 		}
 
-		return CssValue::declarations( $variables + $design['backdrop'] );
+		return CssValue::declarations( $variables + $design['backdrop'] + $design['spacing'] );
 	}
 
 	/**
@@ -468,18 +551,19 @@ final class Testimonials {
 			);
 		}
 
-		$title = self::clean_text( $heading['text'] ?? '' );
+		$title = Design::is_shown( $attributes, 'showTitle' ) ? self::clean_text( $heading['text'] ?? '' ) : '';
 
 		if ( '' !== $title ) {
 			$html .= sprintf(
-				'<h%1$d class="%2$s__title">%3$s</h%1$d>',
+				'<h%1$d class="%2$s__title"%4$s>%3$s</h%1$d>',
 				self::get_heading_level( $heading ),
 				self::ROOT,
-				self::highlight( $title, self::clean_text( $heading['highlight'] ?? '' ) )
+				self::highlight( $title, self::clean_text( $heading['highlight'] ?? '' ) ),
+				Words::get_style( $title )
 			);
 		}
 
-		$description = self::clean_paragraph( $attributes['description'] ?? '' );
+		$description = Design::is_shown( $attributes, 'showDescription' ) ? self::clean_paragraph( $attributes['description'] ?? '' ) : '';
 
 		if ( '' !== $description ) {
 			$html .= sprintf( '<p class="%1$s__description">%2$s</p>', self::ROOT, $description );
@@ -562,11 +646,11 @@ final class Testimonials {
 	private static function render_photo( array $attributes ): string {
 		$image_id = absint( $attributes['imageId'] ?? 0 );
 
-		if ( ! $image_id || ! wp_attachment_is_image( $image_id ) ) {
+		if ( ! $image_id || ! Picture::is_image( $image_id ) ) {
 			return '';
 		}
 
-		$image = wp_get_attachment_image(
+		$image = Picture::get_image(
 			$image_id,
 			'large',
 			false,
@@ -584,7 +668,8 @@ final class Testimonials {
 
 	/**
 	 * The cards: a row that scrolls sideways, with the arrows and the dots the
-	 * script of the visitor turns on.
+	 * script of the visitor turns on, or, in the spotlight layout, a large card
+	 * and the others under it.
 	 *
 	 * @param array $attributes Block attributes.
 	 * @param array $design     Normalized design attributes.
@@ -614,6 +699,15 @@ final class Testimonials {
 			return array(
 				'html'  => '',
 				'count' => 0,
+			);
+		}
+
+		// In the spotlight layout the cards do not slide: all of them are in
+		// view, the first one large.
+		if ( 'spotlight' === $design['layout'] ) {
+			return array(
+				'html'  => sprintf( '<div class="%1$s__grid"><ul class="%1$s__track">%2$s</ul></div>', self::ROOT, $html ),
+				'count' => $count,
 			);
 		}
 
@@ -738,8 +832,8 @@ final class Testimonials {
 	private static function render_avatar( array $card, string $name ): string {
 		$image_id = absint( $card['imageId'] ?? 0 );
 
-		if ( $image_id && wp_attachment_is_image( $image_id ) ) {
-			$image = wp_get_attachment_image(
+		if ( $image_id && Picture::is_image( $image_id ) ) {
+			$image = Picture::get_image(
 				$image_id,
 				'thumbnail',
 				false,

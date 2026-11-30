@@ -1,9 +1,49 @@
 *** Definitivo Commerce Studio Changelog ***
 
+2026-11-26 - version 1.2.0
+* New - An online library: more free landing pages are kept on a server of the plugin and brought to the site, with their pictures, when one is used. Nothing is asked of the server until an administrator turns the online library on
+* Tweak - The plugin comes with eight landing pages (Brio One and Red Hoodie) and the Simple Single Product template; the other landing pages moved to the online library
+* New - Buy Bar block: a bar at the foot of the screen with the photo, the name and the price of a product and one button to buy it
+* New - Complete Single Product, a template for the page of a product with a section for each thing the product has
+* New - Product Hero: two new layouts, Spotlight and Immersive
+* New - Call to Action: three new layouts, Statement, Cover and Split, with the height of the band and the part of the photo kept in view
+* New - Tagged Image: the photo can have a shape of its own, cut to fill it or shown whole over a blurred copy
+* New - Carousel Gallery: the background of the block can be turned off, for a gallery placed in a column
+* Tweak - Product Highlights: reading a product, the tall place takes the most upright photo of its gallery
+* New - A font for the title in About, Comparison Table, Product Features, Carousel Gallery, Pricing Table and the two lists of products, for the brand in Page Header and Page Footer, and for the titles of the columns of the footer
+* New - The soft light at the top of a block can be turned off, for a block placed under a title of the page or inside a column
+* Tweak - Page Footer: up to five columns of links
+* New - Page Header: a link to a section of the page scrolls to it smoothly, with a switch to turn it off; visitors who asked their system for less motion still jump
+* New - Carousel Gallery: the whole photo can be shown over a blurred copy of itself, so photos of any shape share one frame
+* New - A switch shows or hides the title, the text and the buttons of each block, and the room around the content of a block can be chosen
+* New - A size can follow the screen between a smallest and a largest value: clamp(2rem, 4vw, 4rem)
+* Fix - Call to Action has the font of the block, and in Countdown and Call to Action the font of the title and of the button are kept when the block has a font
+* Fix - Pricing Table: three plans no longer leave one alone in a line
+* Fix - The online library stays on after the object cache of the site is emptied: it is kept as an option
+* Fix - A page of the site never waits for the server of the library: the landing pages brought from it are registered only in the admin and for the editor, and only someone who edits the site renews the list
+* Fix - A picture that could not be copied is never left on the server: a drawing of the plugin takes its place, and the picture is asked again when the page is saved
+* Fix - About reads the description of a product as plain text in a document of its own
+* Fix - A landing page of the paid library the site already has a copy of is not used for a new page once the site may no longer use it
+* Fix - The address of the server never stays in a page, whoever saves it and even with the online library turned off
+* Tweak - The landing pages that come with the plugin are read only in the admin, for the editor and for the preview of the library, not for every page of the site
+
+2026-11-18 - version 1.1.0
+* New - Call to Action, Product Specs, Tagged Image, Text Marquee, Button, Pricing Table, Product Highlights and Product Title blocks
+* New - A product keeps its highlights, a figure and its questions in a Commerce Studio tab of its data; the Product Highlights and FAQ blocks read them
+* New - Testimonials: the Spotlight layout and a font for each element
+* New - Text Marquee shows the highlights of a product; Product Specs asks for a fewest of specifications
+* New - The library says what a product is missing before a landing page is made for it
+* New - Simple Single Product, a template for the page of a product, saved by the library as a template of the site
+* New - Anton, DM Mono and Plus Jakarta Sans fonts, with a font for each element of the new blocks
+* New - The library shows the landing pages of Commerce Studio Pro, once an administrator turns their list on
+* New - Carousel Gallery and Grid Gallery: a photo opens large when it is clicked
+* New - A font for the whole block, in the Styles tab of the blocks that had none
+* Fix - Button: a full-width button in a vertical stack keeps its height
+
 2026-11-20 - version 1.0.1
-* Tweak - The stylesheet of the preview of a landing page and the structured data of the FAQ are printed by the functions of WordPress.
-* Tweak - Translations come from translate.wordpress.org: the plugin no longer carries translation files.
-* Tweak - The PHP files of the build cannot be opened directly.
+* Tweak - The stylesheet of the preview of a landing page and the structured data of the FAQ are printed by the functions of WordPress
+* Tweak - Translations come from translate.wordpress.org: the plugin no longer carries translation files
+* Tweak - Every PHP file of the build exits on direct access
 
 2026-11-15 - version 1.0.0
 * Initial release

@@ -220,18 +220,31 @@ export default function ContentPanels( { attributes, setAttributes } ) {
 						value={ brand?.url }
 						onChange={ ( url ) => setBrand( { url } ) }
 					/>
-					<TextareaControl
+					<ToggleControl
 						__nextHasNoMarginBottom
 						label={ __(
-							'Text under the brand',
+							'Show the text under the brand',
 							'definitivo-commerce-studio'
 						) }
-						rows={ 3 }
-						value={ attributes.description ?? '' }
-						onChange={ ( description ) =>
-							setAttributes( { description } )
+						checked={ false !== attributes.showDescription }
+						onChange={ ( showDescription ) =>
+							setAttributes( { showDescription } )
 						}
 					/>
+					{ false !== attributes.showDescription && (
+						<TextareaControl
+							__nextHasNoMarginBottom
+							label={ __(
+								'Text under the brand',
+								'definitivo-commerce-studio'
+							) }
+							rows={ 3 }
+							value={ attributes.description ?? '' }
+							onChange={ ( description ) =>
+								setAttributes( { description } )
+							}
+						/>
+					) }
 				</div>
 			</PanelBody>
 
@@ -708,17 +721,33 @@ export default function ContentPanels( { attributes, setAttributes } ) {
 				initialOpen={ false }
 			>
 				<div className={ FIELDS }>
-					<Text
-						label={ __( 'Rights', 'definitivo-commerce-studio' ) }
-						help={ __(
-							'{year} is the current year and {site} is the name of the site.',
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __(
+							'Show the rights',
 							'definitivo-commerce-studio'
 						) }
-						value={ attributes.copyright }
-						onChange={ ( copyright ) =>
-							setAttributes( { copyright } )
+						checked={ false !== attributes.showCopyright }
+						onChange={ ( showCopyright ) =>
+							setAttributes( { showCopyright } )
 						}
 					/>
+					{ false !== attributes.showCopyright && (
+						<Text
+							label={ __(
+								'Rights',
+								'definitivo-commerce-studio'
+							) }
+							help={ __(
+								'{year} is the current year and {site} is the name of the site.',
+								'definitivo-commerce-studio'
+							) }
+							value={ attributes.copyright }
+							onChange={ ( copyright ) =>
+								setAttributes( { copyright } )
+							}
+						/>
+					) }
 					{ toggle(
 						__(
 							'Show the ways to pay',
@@ -820,65 +849,95 @@ export default function ContentPanels( { attributes, setAttributes } ) {
 				initialOpen={ false }
 			>
 				<div className={ FIELDS }>
-					{ social.map( ( link, index ) => (
-						<div className={ ITEM } key={ index }>
-							<SelectControl
-								__next40pxDefaultSize
-								__nextHasNoMarginBottom
-								label={ __(
-									'Network',
-									'definitivo-commerce-studio'
-								) }
-								value={ link?.network }
-								options={ Object.entries( NETWORKS ).map(
-									( [ value, label ] ) => ( { value, label } )
-								) }
-								onChange={ ( network ) =>
-									setSocial(
-										changed( social, index, { network } )
-									)
-								}
-							/>
-							<Text
-								type="url"
-								label={ ADDRESS }
-								value={ link?.url }
-								onChange={ ( url ) =>
-									setSocial(
-										changed( social, index, { url } )
-									)
-								}
-							/>
-							<ItemActions
-								index={ index }
-								count={ social.length }
-								onMove={ ( to ) =>
-									setSocial( moved( social, index, to ) )
-								}
-								onRemove={ () =>
-									setSocial( without( social, index ) )
-								}
-								remove={ REMOVE }
-							/>
-						</div>
-					) ) }
-					<Button
-						variant="secondary"
-						disabled={
-							social.length >= Object.keys( NETWORKS ).length
-						}
-						onClick={ () =>
-							setSocial( [
-								...social,
-								{ network: getNextNetwork( social ), url: '' },
-							] )
-						}
-					>
-						{ __(
-							'Add a social network',
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __(
+							'Show the social networks',
 							'definitivo-commerce-studio'
 						) }
-					</Button>
+						checked={ false !== attributes.showSocial }
+						onChange={ ( showSocial ) =>
+							setAttributes( { showSocial } )
+						}
+					/>
+					{ false !== attributes.showSocial && (
+						<>
+							{ social.map( ( link, index ) => (
+								<div className={ ITEM } key={ index }>
+									<SelectControl
+										__next40pxDefaultSize
+										__nextHasNoMarginBottom
+										label={ __(
+											'Network',
+											'definitivo-commerce-studio'
+										) }
+										value={ link?.network }
+										options={ Object.entries(
+											NETWORKS
+										).map( ( [ value, label ] ) => ( {
+											value,
+											label,
+										} ) ) }
+										onChange={ ( network ) =>
+											setSocial(
+												changed( social, index, {
+													network,
+												} )
+											)
+										}
+									/>
+									<Text
+										type="url"
+										label={ ADDRESS }
+										value={ link?.url }
+										onChange={ ( url ) =>
+											setSocial(
+												changed( social, index, {
+													url,
+												} )
+											)
+										}
+									/>
+									<ItemActions
+										index={ index }
+										count={ social.length }
+										onMove={ ( to ) =>
+											setSocial(
+												moved( social, index, to )
+											)
+										}
+										onRemove={ () =>
+											setSocial(
+												without( social, index )
+											)
+										}
+										remove={ REMOVE }
+									/>
+								</div>
+							) ) }
+							<Button
+								variant="secondary"
+								disabled={
+									social.length >=
+									Object.keys( NETWORKS ).length
+								}
+								onClick={ () =>
+									setSocial( [
+										...social,
+										{
+											network: getNextNetwork( social ),
+											url: '',
+										},
+									] )
+								}
+							>
+								{ __(
+									'Add a social network',
+									'definitivo-commerce-studio'
+								) }
+							</Button>
+						</>
+					) }
 				</div>
 			</PanelBody>
 		</>

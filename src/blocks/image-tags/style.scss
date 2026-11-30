@@ -1,0 +1,180 @@
+@use "../../styles/placeholder" as *;
+
+// The Tagged Image block: a photo with short tags that float over it, each
+// where the owner put it, and a round seal.
+
+// It is a piece of a page, as wide as its place, like an image. The colors
+// run on CSS variables the server sets on the root: the light and the dark
+// of the tags (the background and the text of the theme, until the owner
+// chooses them), the accent and the text that is read over it.
+.wpdefcs-image-tags {
+	--wpdefcs-image-tags-light: #fff;
+	--wpdefcs-image-tags-dark: #111;
+	--wpdefcs-image-tags-accent: #111;
+	--wpdefcs-image-tags-on-accent: #fff;
+	--wpdefcs-image-tags-seal-size: clamp(4.5rem, 20cqi, 7.5rem);
+
+	box-sizing: border-box;
+	container-type: inline-size;
+	margin-block: 0;
+	margin-inline: auto;
+}
+
+.wpdefcs-image-tags--has-width {
+	max-inline-size: min(100%, var(--wpdefcs-image-tags-width));
+}
+
+@include placeholder("wpdefcs-image-tags");
+
+// The photo and what floats over it.
+.wpdefcs-image-tags__canvas {
+	position: relative;
+}
+
+.wpdefcs-image-tags .wpdefcs-image-tags__photo {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: var(--wpdefcs-image-tags-photo-radius, 0);
+}
+
+// A shape for the photo, whatever its own: the photo fills it, cut where it
+// has to be, or is shown whole over a blurred copy of itself. What floats over
+// the photo is then placed over the shape.
+.wpdefcs-image-tags--has-ratio .wpdefcs-image-tags__canvas {
+	aspect-ratio: var(--wpdefcs-image-tags-ratio);
+	overflow: hidden;
+	border-radius: var(--wpdefcs-image-tags-photo-radius, 0);
+}
+
+.wpdefcs-image-tags--has-ratio .wpdefcs-image-tags__photo {
+	position: relative;
+	height: 100%;
+	object-fit: cover;
+	border-radius: 0;
+}
+
+.wpdefcs-image-tags--fit-blur .wpdefcs-image-tags__canvas::before {
+	content: "";
+	position: absolute;
+	inset: -12%;
+	background: var(--wpdefcs-image-tags-fill) center / cover no-repeat;
+	filter: blur(32px) saturate(1.1);
+	pointer-events: none;
+}
+
+.wpdefcs-image-tags--fit-blur .wpdefcs-image-tags__photo {
+	object-fit: contain;
+}
+
+.wpdefcs-image-tags .wpdefcs-placeholder.wpdefcs-image-tags__photo {
+	display: grid;
+	aspect-ratio: 1;
+	border-radius: var(--wpdefcs-image-tags-photo-radius, 1rem);
+}
+
+// The tags: a list that takes no room of its own. The selectors have the
+// root, so the list of a theme (its bullets, its margins) does not reach them.
+.wpdefcs-image-tags .wpdefcs-image-tags__tags {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+// A tag starts at its place and grows to the right; one of the right half of
+// the photo ends at its place and grows to the left. So a tag stays over the
+// photo, whatever its length and however narrow the screen.
+.wpdefcs-image-tags .wpdefcs-image-tags__tag {
+	position: absolute;
+	z-index: 1;
+	display: inline-flex;
+	gap: 0.5em;
+	align-items: center;
+	box-sizing: border-box;
+	max-inline-size: 70%;
+	margin: 0;
+	padding: 0.7em 1.1em;
+	font-weight: 700;
+	font-size: var(--wpdefcs-image-tags-tag-size, clamp(0.75rem, 2.3cqi, 0.875rem));
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+	line-height: 1.2;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	border-radius: var(--wpdefcs-image-tags-tag-radius, 999px);
+	box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.16);
+	transform: translateY(-50%);
+	overflow-wrap: break-word;
+}
+
+.wpdefcs-image-tags__tag--light {
+	color: var(--wpdefcs-image-tags-dark);
+	background: var(--wpdefcs-image-tags-light);
+}
+
+.wpdefcs-image-tags__tag--dark {
+	color: var(--wpdefcs-image-tags-light);
+	background: var(--wpdefcs-image-tags-dark);
+}
+
+.wpdefcs-image-tags__tag--accent {
+	color: var(--wpdefcs-image-tags-on-accent);
+	background: var(--wpdefcs-image-tags-accent);
+}
+
+.wpdefcs-image-tags__tag-number,
+.wpdefcs-image-tags__tag-dash {
+	flex: none;
+	opacity: 0.72;
+}
+
+// The seal: a circle in the accent color, a little turned, with its middle
+// where the owner put it.
+.wpdefcs-image-tags .wpdefcs-image-tags__seal {
+	position: absolute;
+	z-index: 2;
+	display: flex;
+	flex-direction: column;
+	gap: 0.1em;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: var(--wpdefcs-image-tags-seal-size);
+	height: var(--wpdefcs-image-tags-seal-size);
+	margin: 0;
+	padding: 0.5em;
+	overflow: hidden;
+	color: var(--wpdefcs-image-tags-seal-color, var(--wpdefcs-image-tags-on-accent));
+	font-size: calc(var(--wpdefcs-image-tags-seal-size) / 9);
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+	line-height: 1.1;
+	letter-spacing: 0.1em;
+	text-align: center;
+	text-transform: uppercase;
+	background: var(--wpdefcs-image-tags-accent);
+	border-radius: 50%;
+	box-shadow: 0 0.75rem 1.75rem rgba(0, 0, 0, 0.22);
+	transform: translate(-50%, -50%) rotate(8deg);
+}
+
+.wpdefcs-image-tags__seal-value {
+	font-weight: 900;
+	font-size: 3em;
+	font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+	line-height: 0.95;
+	letter-spacing: -0.03em;
+}
+
+// The fonts chosen (Fonts on the server), among the fonts of the site: one for
+// the tags and the small lines of the seal, one for the large value of the
+// seal. A weight the font does not have is not faked by the browser.
+.wpdefcs-image-tags--has-tag-font .wpdefcs-image-tags__tag,
+.wpdefcs-image-tags--has-tag-font .wpdefcs-image-tags__seal {
+	font-family: var(--wpdefcs-image-tags-tag-font);
+	font-synthesis: none;
+}
+
+.wpdefcs-image-tags--has-seal-font .wpdefcs-image-tags__seal-value {
+	font-family: var(--wpdefcs-image-tags-seal-font);
+	font-synthesis: none;
+	letter-spacing: 0;
+}

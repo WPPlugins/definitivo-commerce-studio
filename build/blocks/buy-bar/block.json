@@ -1,0 +1,147 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "wpdefcs/buy-bar",
+  "version": "1.2.0",
+  "title": "Buy Bar",
+  "category": "definitivo-commerce-studio",
+  "icon": "cart",
+  "description": "A bar that stays at the foot of the screen with the photo, the name and the price of a product and one button to buy it, so the way to buy is always at hand in a long page.",
+  "keywords": [
+    "buy",
+    "sticky",
+    "bar",
+    "cart",
+    "product",
+    "mobile"
+  ],
+  "textdomain": "definitivo-commerce-studio",
+  "attributes": {
+    "productSource": {
+      "type": "string",
+      "enum": [
+        "manual",
+        "page"
+      ],
+      "default": "manual",
+      "wpdefcsGroup": "content"
+    },
+    "productId": {
+      "type": "integer",
+      "default": 0,
+      "wpdefcsGroup": "content"
+    },
+    "buttonText": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "content"
+    },
+    "targetAnchor": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "content"
+    },
+    "showPhoto": {
+      "type": "boolean",
+      "default": true,
+      "wpdefcsGroup": "content"
+    },
+    "showName": {
+      "type": "boolean",
+      "default": true,
+      "wpdefcsGroup": "content"
+    },
+    "showPrice": {
+      "type": "boolean",
+      "default": true,
+      "wpdefcsGroup": "content"
+    },
+    "devices": {
+      "type": "string",
+      "enum": [
+        "mobile",
+        "all"
+      ],
+      "default": "mobile",
+      "wpdefcsGroup": "layout"
+    },
+    "nameFont": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "layout"
+    },
+    "buttonFont": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "layout"
+    },
+    "nameSize": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "layout"
+    },
+    "priceSize": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "layout"
+    },
+    "buttonSize": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "layout"
+    },
+    "buttonRadius": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "layout"
+    },
+    "photoRadius": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "layout"
+    },
+    "colorScheme": {
+      "type": "string",
+      "enum": [
+        "light",
+        "dark"
+      ],
+      "default": "light",
+      "wpdefcsGroup": "color"
+    },
+    "surfaceColor": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "color"
+    },
+    "inkColor": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "color"
+    },
+    "priceColor": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "color"
+    },
+    "buttonTextColor": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "color"
+    },
+    "buttonBackgroundColor": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "color"
+    }
+  },
+  "supports": {
+    "html": false,
+    "multiple": false
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css",
+  "style": "file:./style-index.css",
+  "viewScriptModule": "file:./view.js",
+  "render": "file:./render.php"
+}

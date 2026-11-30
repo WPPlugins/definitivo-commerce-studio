@@ -19,6 +19,42 @@
 				"benefits",
 				"guarantees"
 			]
+		},
+		"spotlight": {
+			"content": [
+				"topLabel",
+				"heading",
+				"subtitle",
+				"summary",
+				"rating",
+				"price",
+				"countdown",
+				"buttons",
+				"socialProof",
+				"trust"
+			],
+			"zone": [
+				"benefits",
+				"guarantees"
+			]
+		},
+		"immersive": {
+			"content": [
+				"topLabel",
+				"heading",
+				"subtitle",
+				"summary",
+				"rating",
+				"price",
+				"countdown",
+				"buttons",
+				"socialProof",
+				"trust"
+			],
+			"zone": [
+				"benefits",
+				"guarantees"
+			]
 		}
 	},
 	"itemLimits": {
@@ -26,6 +62,24 @@
 			"buttons": 2,
 			"photos": 3,
 			"guarantees": 2,
+			"benefits": {
+				"end-row": 4,
+				"stage": 3
+			}
+		},
+		"spotlight": {
+			"buttons": 2,
+			"photos": 3,
+			"guarantees": 3,
+			"benefits": {
+				"end-row": 4,
+				"stage": 4
+			}
+		},
+		"immersive": {
+			"buttons": 2,
+			"photos": 3,
+			"guarantees": 3,
 			"benefits": {
 				"end-row": 4,
 				"stage": 3
@@ -41,16 +95,66 @@
 			"guarantees": [
 				"stage"
 			]
+		},
+		"spotlight": {
+			"benefits": [
+				"end-row",
+				"stage"
+			],
+			"guarantees": [
+				"stage"
+			]
+		},
+		"immersive": {
+			"benefits": [
+				"end-row",
+				"stage"
+			],
+			"guarantees": [
+				"stage"
+			]
 		}
 	},
 	"titleSteps": {
 		"split": [
 			30,
 			60
+		],
+		"spotlight": [
+			24,
+			48
+		],
+		"immersive": [
+			28,
+			56
 		]
 	},
 	"textLimits": {
 		"split": {
+			"topLabel": 30,
+			"heading": 60,
+			"subtitle": 60,
+			"summary": 160,
+			"priceBadge": 12,
+			"priceNote": 40,
+			"countdownLabel": 20,
+			"button": 22,
+			"socialProof": 50,
+			"trust": 30
+		},
+		"spotlight": {
+			"topLabel": 30,
+			"heading": 60,
+			"subtitle": 60,
+			"summary": 160,
+			"priceBadge": 12,
+			"priceNote": 40,
+			"countdownLabel": 20,
+			"button": 22,
+			"socialProof": 50,
+			"trust": 30
+		},
+		"immersive": {
 			"topLabel": 30,
 			"heading": 60,
 			"subtitle": 60,

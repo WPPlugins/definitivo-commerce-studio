@@ -1,0 +1,167 @@
+{
+	"name": "SoundPro X1",
+	"short_description": "Wireless over-ear headphones with hybrid active noise cancelling, 40 hours of battery and memory-foam cushions you forget you are wearing.",
+	"description": "The SoundPro X1 is built for long days: the commute, eight hours at the desk and the flight home. Hybrid active noise cancelling turns the city down, 40 mm drivers keep the detail in every track, and one charge lasts a full working week.\n\n<h3>Sound that keeps the detail</h3>\n\nCustom 40 mm dynamic drivers cover 20 Hz to 40 kHz, with LDAC for high-resolution audio from Android phones and AAC for iPhone. A five-band EQ in the SoundPro app tunes the sound to your taste.\n\n<h3>Quiet when you want it</h3>\n\nSix microphones measure the noise outside and inside the ear cups and cancel it in real time. Transparency mode lets the world back in with one touch, so you can hear an announcement without taking them off.\n\n<h3>Comfort for the whole day</h3>\n\nMemory-foam cushions wrapped in soft protein leather, a padded headband and swivel ear cups spread the weight, just 250 g, evenly. The cups fold flat to fit the slim carrying case.\n\n<h3>Battery that lasts the week</h3>\n\nUp to 40 hours with noise cancelling off, 30 hours with it on. Ten minutes on USB-C give five more hours, and the 3.5 mm cable keeps the music going when the battery is out.\n\n<h3>In the box</h3>\n\nSoundPro X1 headphones, carrying case, USB-C charging cable (1.2 m) and 3.5 mm audio cable (1.2 m). Covered by a 1-year warranty.",
+	"regular_price": "699.90",
+	"sale_price": "419.90",
+	"weight": "0.55",
+	"length": "7.5",
+	"width": "6.3",
+	"height": "3.2",
+	"attributes": [
+		{
+			"name": "Color",
+			"value": "Midnight Blue"
+		},
+		{
+			"name": "Type",
+			"value": "Over-ear, closed-back"
+		},
+		{
+			"name": "Noise cancelling",
+			"value": "Hybrid active noise cancelling, with Transparency mode"
+		},
+		{
+			"name": "Drivers",
+			"value": "40 mm dynamic drivers"
+		},
+		{
+			"name": "Frequency response",
+			"value": "20 Hz – 40 kHz"
+		},
+		{
+			"name": "Connectivity",
+			"value": "Bluetooth 5.3, multipoint (2 devices), 3.5 mm cable"
+		},
+		{
+			"name": "Codecs",
+			"value": "SBC, AAC, LDAC"
+		},
+		{
+			"name": "Battery life",
+			"value": "Up to 40 hours (30 hours with noise cancelling)"
+		},
+		{
+			"name": "Charging",
+			"value": "USB-C, 10 minutes for 5 hours of playback"
+		},
+		{
+			"name": "Microphones",
+			"value": "6 microphones with voice pickup for calls"
+		},
+		{
+			"name": "Ear cushions",
+			"value": "Memory foam, protein leather"
+		},
+		{
+			"name": "Design",
+			"value": "Swivel ear cups that fold flat"
+		},
+		{
+			"name": "In the box",
+			"value": "Carrying case, USB-C cable, 3.5 mm audio cable"
+		},
+		{
+			"name": "Warranty",
+			"value": "1 year"
+		}
+	],
+	"highlights": [
+		{
+			"title": "Hybrid noise cancelling",
+			"text": "Six microphones listen inside and outside the ear cups and turn the city down. Transparency mode lets the world back in with one touch."
+		},
+		{
+			"title": "40 hours on one charge",
+			"text": "A full working week of music and calls. Ten minutes on USB-C give five more hours."
+		},
+		{
+			"title": "Detail in every track",
+			"text": "40 mm drivers from 20 Hz to 40 kHz, with LDAC for high-resolution audio and a five-band EQ in the app."
+		},
+		{
+			"title": "Comfort for long days",
+			"text": "Memory-foam cushions in soft protein leather and just 250 g spread evenly over a padded headband."
+		},
+		{
+			"title": "Clear calls anywhere",
+			"text": "Voice pickup keeps your voice and leaves the street noise out, even on a windy sidewalk."
+		},
+		{
+			"title": "Folds flat, goes anywhere",
+			"text": "Swivel ear cups fold into a slim carrying case that fits in a backpack or a laptop bag."
+		}
+	],
+	"figure": {
+		"value": "40 h",
+		"text": "Of music on one charge, with noise cancelling off. A full working week between charges."
+	},
+	"questions": [
+		{
+			"question": "How long does the battery last?",
+			"answer": "Up to 40 hours with noise cancelling off and 30 hours with it on. Ten minutes of charging give about five hours of playback."
+		},
+		{
+			"question": "Do they work with iPhone and Android?",
+			"answer": "Yes. They pair with any Bluetooth device. iPhones use AAC, and Android phones that support it use LDAC for high-resolution audio."
+		},
+		{
+			"question": "Can I connect two devices at the same time?",
+			"answer": "Yes. Multipoint keeps the headphones connected to two devices, such as your laptop and your phone, and switches to the one that plays."
+		},
+		{
+			"question": "Can I use them with a cable?",
+			"answer": "Yes. The 3.5 mm audio cable in the box works even when the battery is empty, for example on a plane."
+		},
+		{
+			"question": "Are they comfortable with glasses?",
+			"answer": "The memory-foam cushions shape around the arms of your glasses, and the light clamping force keeps them comfortable for hours."
+		},
+		{
+			"question": "How long does delivery take?",
+			"answer": "Orders ship within one business day and arrive in 2 to 5 business days. Shipping is free on every order."
+		},
+		{
+			"question": "Can I return them?",
+			"answer": "Yes. You have 30 days to return them in their original box for a full refund."
+		},
+		{
+			"question": "What does the warranty cover?",
+			"answer": "One year against manufacturing defects, including the battery. Contact our support and we send a replacement or repair them at no cost."
+		}
+	],
+	"images": [
+		{
+			"file": "sample-product-front.webp",
+			"alt": "The SoundPro X1 headphones in midnight blue, seen from the front on a light background"
+		},
+		{
+			"file": "sample-product-side.webp",
+			"alt": "The SoundPro X1 seen from the side, with the blue ring around the ear cup"
+		},
+		{
+			"file": "sample-product-ear-cup.webp",
+			"alt": "Close-up of the ear cup and its glowing blue ring"
+		},
+		{
+			"file": "sample-product-cushion.webp",
+			"alt": "Close-up of the memory-foam ear cushion in protein leather"
+		},
+		{
+			"file": "sample-product-headband.webp",
+			"alt": "The padded headband of the SoundPro X1"
+		},
+		{
+			"file": "sample-product-hinge.webp",
+			"alt": "The adjustable slider and swivel hinge"
+		},
+		{
+			"file": "sample-product-charging-port.webp",
+			"alt": "The USB-C charging port on the ear cup"
+		},
+		{
+			"file": "sample-product-finish.webp",
+			"alt": "A woman relaxing on a sofa with the SoundPro X1 on"
+		}
+	]
+}

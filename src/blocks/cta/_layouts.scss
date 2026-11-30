@@ -1,0 +1,291 @@
+// The other ways the call is laid out, over the same markup. The framed one
+// is the block as it is drawn; each of these changes what it needs.
+
+// --- Statement: words alone, large and centered, with room around them. ---
+.wpdefcs-cta--layout-statement .wpdefcs-cta__panel {
+	// A soft light from under the words, in the color of the text.
+	background-image: radial-gradient(ellipse 70% 90% at 50% 115%, color-mix(in srgb, var(--wpdefcs-cta-ink) 16%, transparent), transparent 70%);
+}
+
+.wpdefcs-cta--layout-statement .wpdefcs-cta__shell {
+	padding-block: var(--wpdefcs-cta-pad-y, clamp(4.5rem, 12cqi, 9rem));
+}
+
+.wpdefcs-cta--layout-statement .wpdefcs-cta__grid {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.wpdefcs-cta--layout-statement :is(.wpdefcs-cta__content, .wpdefcs-cta__header) {
+	align-items: center;
+	text-align: center;
+}
+
+// The content is a container, with no width of its own: it is given one.
+.wpdefcs-cta--layout-statement .wpdefcs-cta__content {
+	width: 100%;
+	max-inline-size: 62rem;
+	margin-inline: auto;
+}
+
+// The label is a line of small letters, not a pill.
+.wpdefcs-cta.wpdefcs-cta--layout-statement .wpdefcs-cta__label {
+	padding: 0;
+	color: var(--wpdefcs-cta-label-color, var(--wpdefcs-cta-muted));
+	font-size: var(--wpdefcs-cta-label-size, 0.875rem);
+	letter-spacing: 0.16em;
+	background: none;
+	border-radius: 0;
+}
+
+.wpdefcs-cta.wpdefcs-cta--layout-statement .wpdefcs-cta__title {
+	font-size: min(var(--wpdefcs-cta-title-size, clamp(2.75rem, 10.5cqi, 7.5rem)), calc(100cqi / (var(--wpdefcs-cta-longest, 8) * var(--wpdefcs-cta-letter, 0.58))));
+	line-height: 0.98;
+	letter-spacing: -0.03em;
+	text-wrap: balance;
+}
+
+.wpdefcs-cta--layout-statement .wpdefcs-cta__description {
+	max-inline-size: 38rem;
+	font-size: var(--wpdefcs-cta-description-size, clamp(1.0625rem, 1.9cqi, 1.3rem));
+}
+
+// The button under the words and, under it, the notes in one line.
+.wpdefcs-cta--layout-statement .wpdefcs-cta__actions {
+	flex-direction: column;
+	gap: 1.4rem;
+	justify-content: center;
+	margin-block-start: clamp(2rem, 4.4cqi, 3rem);
+}
+
+.wpdefcs-cta--layout-statement .wpdefcs-cta__action > .wpdefcs-cta__button {
+	padding: 1.05em 2em;
+	font-size: var(--wpdefcs-cta-button-size, clamp(1.0625rem, 1.7cqi, 1.25rem));
+}
+
+.wpdefcs-cta.wpdefcs-cta--layout-statement .wpdefcs-cta__notes {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem 1.6rem;
+	justify-content: center;
+}
+
+.wpdefcs-cta--layout-statement .wpdefcs-cta__note + .wpdefcs-cta__note::before {
+	margin-inline-end: 1.6rem;
+	content: "\00b7";
+	opacity: 0.6;
+}
+
+// --- Cover: the photo behind everything, under a dark veil, with the words
+// at the foot of the band. ---
+.wpdefcs-cta--layout-cover .wpdefcs-cta__panel {
+	position: relative;
+	isolation: isolate;
+	background: #0b0b0b;
+}
+
+.wpdefcs-cta--layout-cover .wpdefcs-cta__media {
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	display: block;
+}
+
+.wpdefcs-cta.wpdefcs-cta--layout-cover .wpdefcs-cta__frame {
+	width: 100%;
+	height: 100%;
+	padding: 0;
+	background: none;
+	border-radius: 0;
+	box-shadow: none;
+	transform: none;
+}
+
+.wpdefcs-cta.wpdefcs-cta--layout-cover .wpdefcs-cta__photo {
+	width: 100%;
+	height: 100%;
+	aspect-ratio: auto;
+	object-fit: cover;
+	border-radius: 0;
+}
+
+// The veil: dark where the words are, and lighter above them.
+.wpdefcs-cta--layout-cover .wpdefcs-cta__media::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(to top, rgb(0 0 0 / 82%) 0%, rgb(0 0 0 / 55%) 42%, rgb(0 0 0 / 18%) 100%);
+}
+
+:is(.wpdefcs-cta--layout-cover, .wpdefcs-cta--layout-split) .wpdefcs-cta__caption {
+	display: none;
+}
+
+.wpdefcs-cta--layout-cover .wpdefcs-cta__shell {
+	display: flex;
+	align-items: flex-end;
+	min-block-size: clamp(22rem, 44cqi, 31rem);
+}
+
+// How tall the band is, by the choice of the owner: a short one for a photo
+// that is wide, a tall one for a photo that is worth the room.
+.wpdefcs-cta--layout-cover.wpdefcs-cta--cover-short .wpdefcs-cta__shell {
+	min-block-size: clamp(17rem, 32cqi, 23rem);
+}
+
+.wpdefcs-cta--layout-cover.wpdefcs-cta--cover-tall .wpdefcs-cta__shell {
+	min-block-size: clamp(26rem, 58cqi, 42rem);
+}
+
+.wpdefcs-cta--layout-cover .wpdefcs-cta__grid {
+	grid-template-columns: minmax(0, 1fr);
+	width: 100%;
+}
+
+.wpdefcs-cta--layout-cover .wpdefcs-cta__content {
+	max-inline-size: 44rem;
+}
+
+.wpdefcs-cta.wpdefcs-cta--layout-cover .wpdefcs-cta__label {
+	padding: 0;
+	letter-spacing: 0.16em;
+	background: none;
+	border-radius: 0;
+}
+
+// Its button is light, with dark words, whatever the accent of the theme:
+// it is read over any photo.
+.wpdefcs-cta--layout-cover .wpdefcs-cta__action > .wpdefcs-cta__button {
+	color: var(--wpdefcs-cta-button-color, #0b0b0b);
+}
+
+.wpdefcs-cta--layout-cover .wpdefcs-cta__action > .wpdefcs-cta__button:is(:hover, :focus-visible) {
+	color: var(--wpdefcs-cta-button-color, #0b0b0b);
+	background: color-mix(in srgb, var(--wpdefcs-cta-fill) 86%, #0b0b0b);
+}
+
+// --- Split: the photo is one half of the band, from its top to its foot and
+// to its edge, with no frame; the words, the notes as a list and the button
+// are the other half. ---
+.wpdefcs-cta--layout-split .wpdefcs-cta__panel {
+	position: relative;
+}
+
+.wpdefcs-cta.wpdefcs-cta--layout-split .wpdefcs-cta__frame {
+	width: 100%;
+	height: 100%;
+	padding: 0;
+	background: none;
+	border-radius: 0;
+	box-shadow: none;
+	transform: none;
+}
+
+.wpdefcs-cta.wpdefcs-cta--layout-split .wpdefcs-cta__photo {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	border-radius: 0;
+}
+
+// The room around the words is theirs, not of the whole content: so the
+// photo reaches the edges of the band. On a narrow band the photo is under the
+// words, as wide as the band.
+.wpdefcs-cta--layout-split .wpdefcs-cta__shell {
+	padding: 0;
+}
+
+.wpdefcs-cta--layout-split .wpdefcs-cta__grid {
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0;
+}
+
+.wpdefcs-cta--layout-split .wpdefcs-cta__content {
+	box-sizing: border-box;
+	padding: var(--wpdefcs-cta-pad-y, clamp(3rem, 7cqi, 5.5rem)) var(--wpdefcs-cta-pad-x, clamp(1.25rem, 4cqi, 2.5rem));
+}
+
+.wpdefcs-cta--layout-split .wpdefcs-cta__media {
+	display: block;
+}
+
+.wpdefcs-cta.wpdefcs-cta--layout-split .wpdefcs-cta__photo {
+	aspect-ratio: 4 / 3;
+}
+
+// From the width where the two halves fit side by side, the photo takes its
+// half of the panel, from top to foot and to the edge, whatever the width of
+// the content.
+@container wpdefcs-cta-shell (min-width: 50rem) {
+
+	.wpdefcs-cta--layout-split.wpdefcs-cta--has-photo .wpdefcs-cta__grid {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		min-block-size: clamp(22rem, 42cqi, 34rem);
+	}
+
+	.wpdefcs-cta--layout-split.wpdefcs-cta--has-photo .wpdefcs-cta__content {
+		padding-inline-end: clamp(2rem, 5cqi, 5rem);
+	}
+
+	.wpdefcs-cta--layout-split.wpdefcs-cta--has-photo.wpdefcs-cta--photo-at-start .wpdefcs-cta__content {
+		grid-column: 2;
+		padding-inline: clamp(2rem, 5cqi, 5rem) var(--wpdefcs-cta-pad-x, clamp(1.25rem, 4cqi, 2.5rem));
+	}
+
+	.wpdefcs-cta--layout-split.wpdefcs-cta--has-photo .wpdefcs-cta__media {
+		position: absolute;
+		inset-block: 0;
+		inset-inline: 50% 0;
+	}
+
+	.wpdefcs-cta--layout-split.wpdefcs-cta--has-photo.wpdefcs-cta--photo-at-start .wpdefcs-cta__media {
+		inset-inline: 0 50%;
+	}
+
+	.wpdefcs-cta.wpdefcs-cta--layout-split .wpdefcs-cta__photo {
+		aspect-ratio: auto;
+	}
+}
+
+.wpdefcs-cta.wpdefcs-cta--layout-split .wpdefcs-cta__label {
+	padding: 0;
+	letter-spacing: 0.16em;
+	background: none;
+	border-radius: 0;
+}
+
+// The notes are a list under the words, each with a mark, and the button
+// comes after them.
+.wpdefcs-cta--layout-split .wpdefcs-cta__actions {
+	flex-direction: column-reverse;
+	gap: 1.75rem;
+	align-items: flex-start;
+}
+
+.wpdefcs-cta.wpdefcs-cta--layout-split .wpdefcs-cta__notes {
+	gap: 0.7rem;
+}
+
+.wpdefcs-cta.wpdefcs-cta--layout-split .wpdefcs-cta__note {
+	display: flex;
+	gap: 0.75rem;
+	align-items: baseline;
+	color: var(--wpdefcs-cta-note-color, var(--wpdefcs-cta-ink));
+	font-size: var(--wpdefcs-cta-note-size, 1.0625rem);
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+.wpdefcs-cta--layout-split .wpdefcs-cta__note::before {
+	flex: none;
+	width: 0.42em;
+	height: 0.78em;
+	content: "";
+	border: solid currentcolor;
+	border-width: 0 2px 2px 0;
+	transform: translateY(-0.1em) rotate(45deg);
+	opacity: 0.85;
+}
+
+.wpdefcs-cta--layout-split .wpdefcs-cta__action > .wpdefcs-cta__button {
+	padding: 1em 1.9em;
+}

@@ -12,8 +12,7 @@ return array(
 		'wp-data',
 		'wp-element',
 		'wp-html-entities',
-		'wp-i18n',
-		'wp-primitives'
+		'wp-i18n'
 	),
-	'version' => 'f512b9271557525517c1'
+	'version' => 'e9496182bc039c3f2699'
 );

@@ -11,8 +11,11 @@ use WPDef\CommerceStudio\Design\Backdrop;
 use WPDef\CommerceStudio\Design\BlockWidth;
 use WPDef\CommerceStudio\Design\CssValue;
 use WPDef\CommerceStudio\Design\Design;
+use WPDef\CommerceStudio\Design\Picture;
 use WPDef\CommerceStudio\Design\Scheme;
+use WPDef\CommerceStudio\Design\Spacing;
 use WPDef\CommerceStudio\EditorPreview;
+use WPDef\CommerceStudio\Fonts;
 use WPDef\CommerceStudio\Icons;
 use WPDef\CommerceStudio\ProductMarkup;
 
@@ -43,6 +46,15 @@ final class Footer {
 	 * Root class of the block's markup.
 	 */
 	const ROOT = 'wpdefcs-footer';
+
+	/**
+	 * The elements with a font of their own: the attribute and the name of the
+	 * element in the classes and the variables.
+	 */
+	const FONTS = array(
+		'brandFont'   => 'brand',
+		'headingFont' => 'heading',
+	);
 
 	/**
 	 * What is shown unless the block turns it off.
@@ -89,7 +101,7 @@ final class Footer {
 	/**
 	 * The most of each list.
 	 */
-	const MAX_COLUMNS  = 3;
+	const MAX_COLUMNS  = 5;
 	const MAX_LINKS    = 8;
 	const MAX_CONTACTS = 4;
 	const MAX_FACTS    = 4;
@@ -183,6 +195,8 @@ final class Footer {
 
 		$design['colorScheme']  = Scheme::get( $attributes );
 		$design['backdrop']     = Backdrop::get_variables( $attributes );
+		$design['spacing']      = Spacing::get_variables( $attributes, self::ROOT );
+		$design['fonts']        = Fonts::get( $attributes, self::FONTS );
 		$design['hasBackdrop']  = Backdrop::get_image_id( $attributes ) > 0;
 		$design['blockWidth']   = BlockWidth::get_block_width( $attributes['blockWidth'] ?? '' );
 		$design['contentWidth'] = BlockWidth::get_content_width( $attributes['contentWidth'] ?? '' );
@@ -221,7 +235,7 @@ final class Footer {
 			}
 		}
 
-		return implode( ' ', $classes );
+		return implode( ' ', array_merge( $classes, Fonts::classes( $design['fonts'], self::ROOT ) ) );
 	}
 
 	/**
@@ -273,7 +287,9 @@ final class Footer {
 			$variables['--wpdefcs-footer-content-width'] = $design['contentWidth'] . 'px';
 		}
 
-		return CssValue::declarations( $variables + $design['backdrop'] );
+		$variables = array_merge( $variables, Fonts::variables( $design['fonts'], self::ROOT ) );
+
+		return CssValue::declarations( $variables + $design['backdrop'] + $design['spacing'] );
 	}
 
 	/**
@@ -286,7 +302,7 @@ final class Footer {
 	 */
 	private static function render_about( array $attributes, bool $is_preview ): string {
 		$brand = self::render_brand( (array) ( $attributes['brand'] ?? array() ) );
-		$text  = is_string( $attributes['description'] ?? null ) ? trim( sanitize_textarea_field( $attributes['description'] ) ) : '';
+		$text  = Design::is_shown( $attributes, 'showDescription' ) && is_string( $attributes['description'] ?? null ) ? trim( sanitize_textarea_field( $attributes['description'] ) ) : '';
 		$form  = self::render_newsletter( (array) ( $attributes['newsletter'] ?? array() ), $is_preview );
 
 		if ( '' === $brand && '' === $text && '' === $form ) {
@@ -315,10 +331,10 @@ final class Footer {
 		$image_id = absint( $brand['imageId'] ?? 0 );
 		$logo     = '';
 
-		if ( $image_id && wp_attachment_is_image( $image_id ) ) {
+		if ( $image_id && Picture::is_image( $image_id ) ) {
 			// The logo says the name when the name is not written beside it.
 			$logo = wp_kses(
-				wp_get_attachment_image(
+				Picture::get_image(
 					$image_id,
 					'medium',
 					false,
@@ -570,10 +586,10 @@ final class Footer {
 	private static function render_bottom( array $attributes ): string {
 		$parts = array_filter(
 			array(
-				self::render_copyright( $attributes['copyright'] ?? '' ),
+				Design::is_shown( $attributes, 'showCopyright' ) ? self::render_copyright( $attributes['copyright'] ?? '' ) : '',
 				self::render_payments( (array) ( $attributes['payments'] ?? array() ) ),
 				self::render_seal( (array) ( $attributes['seal'] ?? array() ) ),
-				self::render_social( $attributes['social'] ?? array() ),
+				Design::is_shown( $attributes, 'showSocial' ) ? self::render_social( $attributes['social'] ?? array() ) : '',
 			)
 		);
 
@@ -626,11 +642,11 @@ final class Footer {
 		$names = array_slice( $names, 0, self::MAX_PAYMENTS );
 		$what  = '';
 
-		if ( $image_id && wp_attachment_is_image( $image_id ) ) {
+		if ( $image_id && Picture::is_image( $image_id ) ) {
 			// The picture says the ways to pay: its text, or their names.
 			$alt  = self::clean_text( $payments['imageAlt'] ?? '' );
 			$what = wp_kses(
-				wp_get_attachment_image(
+				Picture::get_image(
 					$image_id,
 					'medium',
 					false,

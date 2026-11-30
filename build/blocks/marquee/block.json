@@ -1,0 +1,170 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "wpdefcs/marquee",
+  "version": "1.1.0",
+  "title": "Text Marquee",
+  "category": "definitivo-commerce-studio",
+  "icon": "slides",
+  "description": "A band of short phrases that runs across the page, or stands still: free shipping, a deadline, what makes the product different.",
+  "keywords": [
+    "marquee",
+    "ticker",
+    "scrolling text",
+    "announcement",
+    "band",
+    "landing"
+  ],
+  "textdomain": "definitivo-commerce-studio",
+  "attributes": {
+    "align": {
+      "type": "string",
+      "default": "full",
+      "wpdefcsGroup": "content"
+    },
+    "blockWidth": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "content"
+    },
+    "blockRadius": {
+      "type": "string",
+      "enum": [
+        "",
+        "none",
+        "small",
+        "medium",
+        "large"
+      ],
+      "default": "",
+      "wpdefcsGroup": "content"
+    },
+    "contentWidth": {
+      "type": "string",
+      "default": "none",
+      "wpdefcsGroup": "content"
+    },
+    "productSource": {
+      "type": "string",
+      "enum": [
+        "none",
+        "manual",
+        "page"
+      ],
+      "default": "none",
+      "wpdefcsGroup": "content"
+    },
+    "productId": {
+      "type": "integer",
+      "default": 0,
+      "wpdefcsGroup": "content"
+    },
+    "items": {
+      "type": "array",
+      "default": [],
+      "wpdefcsGroup": "content"
+    },
+    "icon": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "content"
+    },
+    "moving": {
+      "type": "boolean",
+      "default": true,
+      "wpdefcsGroup": "layout"
+    },
+    "direction": {
+      "type": "string",
+      "enum": [
+        "left",
+        "right"
+      ],
+      "default": "left",
+      "wpdefcsGroup": "layout"
+    },
+    "speed": {
+      "type": "string",
+      "enum": [
+        "normal",
+        "slow",
+        "fast"
+      ],
+      "default": "normal",
+      "wpdefcsGroup": "layout"
+    },
+    "uppercase": {
+      "type": "boolean",
+      "default": true,
+      "wpdefcsGroup": "layout"
+    },
+    "textSize": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "layout"
+    },
+    "iconSize": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "layout"
+    },
+    "itemGap": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "layout"
+    },
+    "padding": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "layout"
+    },
+    "surfaceColor": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "color"
+    },
+    "inkColor": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "color"
+    },
+    "separatorColor": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "color"
+    },
+    "textFont": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "layout"
+    },
+    "colorScheme": {
+      "type": "string",
+      "enum": [
+        "light",
+        "dark"
+      ],
+      "default": "light",
+      "wpdefcsGroup": "color"
+    }
+  },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "align": [
+      "wide",
+      "full"
+    ],
+    "spacing": {
+      "margin": true,
+      "padding": false,
+      "__experimentalDefaultControls": {
+        "margin": false
+      }
+    }
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css",
+  "style": "file:./style-index.css",
+  "render": "file:./render.php"
+}

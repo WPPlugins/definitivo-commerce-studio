@@ -2,7 +2,7 @@
   "$schema": "https://schemas.wp.org/trunk/block.json",
   "apiVersion": 3,
   "name": "wpdefcs/gallery",
-  "version": "1.0.1",
+  "version": "1.0.0",
   "title": "Carousel Gallery",
   "category": "definitivo-commerce-studio",
   "icon": "format-gallery",
@@ -73,6 +73,16 @@
       "default": "",
       "wpdefcsGroup": "content"
     },
+    "showTitle": {
+      "type": "boolean",
+      "default": true,
+      "wpdefcsGroup": "content"
+    },
+    "showDescription": {
+      "type": "boolean",
+      "default": true,
+      "wpdefcsGroup": "content"
+    },
     "images": {
       "type": "array",
       "default": [],
@@ -117,15 +127,26 @@
       "type": "string",
       "enum": [
         "cover",
-        "contain"
+        "contain",
+        "blur"
       ],
       "default": "cover",
+      "wpdefcsGroup": "layout"
+    },
+    "zoom": {
+      "type": "boolean",
+      "default": false,
       "wpdefcsGroup": "layout"
     },
     "showSide": {
       "type": "boolean",
       "default": true,
       "wpdefcsGroup": "layout"
+    },
+    "showSurface": {
+      "type": "boolean",
+      "default": true,
+      "wpdefcsGroup": "color"
     },
     "showThumbs": {
       "type": "boolean",
@@ -148,6 +169,11 @@
       "wpdefcsGroup": "layout"
     },
     "titleSize": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "layout"
+    },
+    "titleFont": {
       "type": "string",
       "default": "",
       "wpdefcsGroup": "layout"
@@ -296,6 +322,11 @@
       "default": "light",
       "wpdefcsGroup": "color"
     },
+    "showGlow": {
+      "type": "boolean",
+      "default": true,
+      "wpdefcsGroup": "layout"
+    },
     "productSource": {
       "type": "string",
       "enum": [
@@ -310,6 +341,16 @@
       "type": "integer",
       "default": 0,
       "wpdefcsGroup": "content"
+    },
+    "paddingY": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "layout"
+    },
+    "paddingX": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "layout"
     }
   },
   "supports": {
@@ -324,6 +365,12 @@
       "padding": false,
       "__experimentalDefaultControls": {
         "margin": false
+      }
+    },
+    "typography": {
+      "__experimentalFontFamily": true,
+      "__experimentalDefaultControls": {
+        "fontFamily": true
       }
     }
   },

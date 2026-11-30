@@ -14,7 +14,10 @@ import { useEffect, useState } from '@wordpress/element';
 import { decodeEntities } from '@wordpress/html-entities';
 import { __ } from '@wordpress/i18n';
 
-import { HeaderLabelField } from '../../../../editor/ListHeadingPanel';
+import {
+	HeaderLabelField,
+	ShowField,
+} from '../../../../editor/ListHeadingPanel';
 
 const HEADING_TAGS = [
 	{ value: 'h2', label: __( 'Heading 2', 'definitivo-commerce-studio' ) },
@@ -138,6 +141,21 @@ export default function HeaderPanel( { attributes, setAttributes } ) {
 				) }
 			</p>
 			<HeaderLabelField
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+			/>
+			<ShowField
+				label={ __( 'Show the title', 'definitivo-commerce-studio' ) }
+				name="showTitle"
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+			/>
+			<ShowField
+				label={ __(
+					'Show the subtitle',
+					'definitivo-commerce-studio'
+				) }
+				name="showSubtitle"
 				attributes={ attributes }
 				setAttributes={ setAttributes }
 			/>

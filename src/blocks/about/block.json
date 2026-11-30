@@ -2,7 +2,7 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "wpdefcs/about",
-	"version": "1.0.1",
+	"version": "1.0.0",
 	"title": "About the Product",
 	"category": "definitivo-commerce-studio",
 	"icon": "info",
@@ -73,6 +73,16 @@
 			"default": "",
 			"wpdefcsGroup": "content"
 		},
+		"showTitle": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "content"
+		},
+		"showDescription": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "content"
+		},
 		"features": {
 			"type": "object",
 			"default": {
@@ -95,12 +105,14 @@
 			"type": "array",
 			"default": [
 				{
+					"show": true,
 					"text": "",
 					"url": "",
 					"opensInNewTab": false,
 					"icon": "arrow-right"
 				},
 				{
+					"show": true,
 					"text": "",
 					"url": "",
 					"opensInNewTab": false,
@@ -169,6 +181,11 @@
 			"wpdefcsGroup": "layout"
 		},
 		"titleSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"titleFont": {
 			"type": "string",
 			"default": "",
 			"wpdefcsGroup": "layout"
@@ -386,6 +403,16 @@
 			],
 			"default": "light",
 			"wpdefcsGroup": "color"
+		},
+		"paddingY": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"paddingX": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
 		}
 	},
 	"supports": {
@@ -400,6 +427,12 @@
 			"padding": false,
 			"__experimentalDefaultControls": {
 				"margin": false
+			}
+		},
+		"typography": {
+			"__experimentalFontFamily": true,
+			"__experimentalDefaultControls": {
+				"fontFamily": true
 			}
 		}
 	},

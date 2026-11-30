@@ -2,7 +2,7 @@
   "$schema": "https://schemas.wp.org/trunk/block.json",
   "apiVersion": 3,
   "name": "wpdefcs/product-grid",
-  "version": "1.0.1",
+  "version": "1.0.0",
   "title": "Product Grid",
   "category": "definitivo-commerce-studio",
   "icon": "grid-view",
@@ -1007,9 +1007,24 @@
       "default": "",
       "wpdefcsGroup": "color"
     },
+    "showGlow": {
+      "type": "boolean",
+      "default": true,
+      "wpdefcsGroup": "color"
+    },
+    "headerTitleFont": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "color"
+    },
     "headerLabel": {
       "type": "string",
       "default": "",
+      "wpdefcsGroup": "content"
+    },
+    "showHeaderLabel": {
+      "type": "boolean",
+      "default": true,
       "wpdefcsGroup": "content"
     },
     "headerLabelColor": {
@@ -1042,6 +1057,11 @@
       "default": "",
       "wpdefcsGroup": "content"
     },
+    "showTitle": {
+      "type": "boolean",
+      "default": true,
+      "wpdefcsGroup": "content"
+    },
     "titleHighlight": {
       "type": "string",
       "default": "",
@@ -1050,6 +1070,11 @@
     "subtitle": {
       "type": "string",
       "default": "",
+      "wpdefcsGroup": "content"
+    },
+    "showSubtitle": {
+      "type": "boolean",
+      "default": true,
       "wpdefcsGroup": "content"
     },
     "headingTag": {
@@ -1116,8 +1141,10 @@
       "lineHeight": true,
       "__experimentalDefaultControls": {
         "fontSize": false,
-        "lineHeight": false
-      }
+        "lineHeight": false,
+        "fontFamily": true
+      },
+      "__experimentalFontFamily": true
     },
     "interactivity": true
   },

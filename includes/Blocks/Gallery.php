@@ -12,8 +12,12 @@ use WPDef\CommerceStudio\Design\Backdrop;
 use WPDef\CommerceStudio\Design\BlockWidth;
 use WPDef\CommerceStudio\Design\CssValue;
 use WPDef\CommerceStudio\Design\Design;
+use WPDef\CommerceStudio\Design\Picture;
 use WPDef\CommerceStudio\Design\Scheme;
+use WPDef\CommerceStudio\Design\Spacing;
+use WPDef\CommerceStudio\Design\Zoom;
 use WPDef\CommerceStudio\EditorPreview;
+use WPDef\CommerceStudio\Fonts;
 use WPDef\CommerceStudio\Icons;
 use WPDef\CommerceStudio\ProductMarkup;
 use WPDef\CommerceStudio\ProductSource;
@@ -49,18 +53,24 @@ final class Gallery {
 	const ROOT = 'wpdefcs-gallery';
 
 	/**
+	 * The elements with a font of their own: the attribute and the name of the
+	 * element in the classes and the variables.
+	 */
+	const FONTS = array( 'titleFont' => 'title' );
+
+	/**
 	 * Allowed values for the enumerated design attributes, default first.
 	 */
 	const DESIGN_CHOICES = array(
 		'sideSide' => array( 'end', 'start' ),
 		'ratio'    => array( '3:2', '16:9', '4:3', '1:1' ),
-		'imageFit' => array( 'cover', 'contain' ),
+		'imageFit' => array( 'cover', 'contain', 'blur' ),
 	);
 
 	/**
 	 * What is shown unless the block turns it off.
 	 */
-	const SWITCHES = array( 'showSide', 'showThumbs', 'showArrows' );
+	const SWITCHES = array( 'showSide', 'showThumbs', 'showArrows', 'showSurface' );
 
 	/**
 	 * The elements that have an alignment of their own, by the attribute that
@@ -207,9 +217,14 @@ final class Gallery {
 			$design[ $name ] = in_array( $value, self::ALIGN_CHOICES, true ) ? $value : $default;
 		}
 
-		$design['colorScheme']  = Scheme::get( $attributes );
-		$design['backdrop']     = Backdrop::get_variables( $attributes );
-		$design['hasBackdrop']  = Backdrop::get_image_id( $attributes ) > 0;
+		$design['zoom']        = Zoom::is_on( $attributes );
+		$design['colorScheme'] = Scheme::get( $attributes );
+		$design['backdrop']    = Backdrop::get_variables( $attributes );
+		$design['spacing']     = Spacing::get_variables( $attributes, self::ROOT );
+		$design['fonts']       = Fonts::get( $attributes, self::FONTS );
+		$design['hasBackdrop'] = Backdrop::get_image_id( $attributes ) > 0;
+		// The soft light of the accent at the top of the block, until it is turned off.
+		$design['showGlow']     = false !== ( $attributes['showGlow'] ?? true );
 		$design['blockWidth']   = BlockWidth::get_block_width( $attributes['blockWidth'] ?? '' );
 		$design['contentWidth'] = BlockWidth::get_content_width( $attributes['contentWidth'] ?? '' );
 		$design['blockRadius']  = BlockWidth::get_radius( $attributes['blockRadius'] ?? '' );
@@ -250,7 +265,7 @@ final class Gallery {
 		foreach ( $images as $image ) {
 			$image_id = is_array( $image ) ? absint( $image['id'] ?? 0 ) : 0;
 
-			if ( ! $image_id || isset( $seen[ $image_id ] ) || ! wp_attachment_is_image( $image_id ) ) {
+			if ( ! $image_id || isset( $seen[ $image_id ] ) || ! Picture::is_image( $image_id ) ) {
 				continue;
 			}
 
@@ -289,6 +304,15 @@ final class Gallery {
 			$classes[] = $modifier . 'has-backdrop';
 		}
 
+		if ( ! $design['showGlow'] ) {
+			$classes[] = $modifier . 'no-glow';
+		}
+
+		// With no background of its own, the block is a piece of where it is.
+		if ( ! $design['showSurface'] ) {
+			$classes[] = $modifier . 'no-surface';
+		}
+
 		if ( $design['blockWidth'] > 0 ) {
 			$classes[] = $modifier . 'block-capped';
 		} elseif ( $design['blockRadius'] > 0 ) {
@@ -303,7 +327,7 @@ final class Gallery {
 			$classes[] = $modifier . $element . '-' . $design[ $name ];
 		}
 
-		return implode( ' ', $classes );
+		return implode( ' ', array_merge( $classes, Fonts::classes( $design['fonts'], self::ROOT ) ) );
 	}
 
 	/**
@@ -354,7 +378,9 @@ final class Gallery {
 			$variables['--wpdefcs-gallery-content-width'] = $design['contentWidth'] . 'px';
 		}
 
-		return CssValue::declarations( $variables + $design['backdrop'] );
+		$variables = array_merge( $variables, Fonts::variables( $design['fonts'], self::ROOT ) );
+
+		return CssValue::declarations( $variables + $design['backdrop'] + $design['spacing'] );
 	}
 
 	/**
@@ -379,14 +405,14 @@ final class Gallery {
 			);
 		}
 
-		$title = self::clean_text( $heading['text'] ?? '' );
+		$title = Design::is_shown( $attributes, 'showTitle' ) ? self::clean_text( $heading['text'] ?? '' ) : '';
 
 		if ( '' !== $title ) {
 			$level = absint( $heading['level'] ?? 2 );
-			$html .= sprintf( '<h%1$d class="%2$s__title">%3$s</h%1$d>', $level >= 1 && $level <= 6 ? $level : 2, self::ROOT, esc_html( $title ) );
+			$html .= sprintf( '<h%1$d class="%2$s__title"%4$s>%3$s</h%1$d>', $level >= 1 && $level <= 6 ? $level : 2, self::ROOT, esc_html( $title ), Words::get_style( $title ) );
 		}
 
-		$description = is_string( $attributes['description'] ?? null ) ? trim( sanitize_textarea_field( $attributes['description'] ) ) : '';
+		$description = Design::is_shown( $attributes, 'showDescription' ) ? is_string( $attributes['description'] ?? null ) ? trim( sanitize_textarea_field( $attributes['description'] ) ) : '' : '';
 
 		if ( '' !== $description ) {
 			$html .= sprintf( '<p class="%1$s__description">%2$s</p>', self::ROOT, nl2br( esc_html( $description ), false ) );
@@ -415,21 +441,35 @@ final class Gallery {
 		$slides   = '';
 
 		foreach ( $photos as $index => $photo ) {
+			// Inside the link that opens it large, the link names the photo.
+			$image = self::image( $photo, 'large', self::ROOT . '__photo', $has_side ? '(max-width: 781px) 100vw, 820px' : '(max-width: 781px) 100vw, 1280px', $design['zoom'] ? '' : $photo['alt'] );
+
+			if ( $design['zoom'] ) {
+				$image = Zoom::wrap( $image, $photo['id'], $photo['alt'], '', self::ROOT . '__zoom' );
+			}
+
+			// The whole photo over itself out of focus: what the frame has left
+			// at its sides is filled with the photo, not with a flat color. A
+			// small file is enough for what is seen blurred.
+			$fill = 'blur' === $design['imageFit'] ? (string) wp_get_attachment_image_url( $photo['id'], 'medium' ) : '';
+
 			$slides .= sprintf(
-				'<li class="%1$s__slide" id="%2$s" aria-label="%3$s">%4$s</li>',
+				'<li class="%1$s__slide" id="%2$s" aria-label="%3$s"%5$s>%4$s</li>',
 				self::ROOT,
 				esc_attr( $uid . '-' . ( $index + 1 ) ),
 				/* translators: 1: position of a photo; 2: number of photos. */
 				esc_attr( sprintf( __( '%1$d of %2$d', 'definitivo-commerce-studio' ), $index + 1, $count ) ),
-				self::image( $photo, 'large', self::ROOT . '__photo', $has_side ? '(max-width: 781px) 100vw, 820px' : '(max-width: 781px) 100vw, 1280px', $photo['alt'] )
+				$image,
+				'' !== $fill ? sprintf( ' style="--wpdefcs-gallery-fill:url(%s)"', esc_url( $fill ) ) : ''
 			);
 		}
 
 		$stage = sprintf(
-			'<div class="%1$s__stage"><ul class="%1$s__track" tabindex="0">%2$s</ul>%3$s</div>',
+			'<div class="%1$s__stage"><ul class="%1$s__track" tabindex="0"%4$s>%2$s</ul>%3$s</div>',
 			self::ROOT,
 			$slides,
-			$design['showArrows'] && $count > 1 ? self::render_arrows() : ''
+			$design['showArrows'] && $count > 1 ? self::render_arrows() : '',
+			$design['zoom'] ? Zoom::get_labels_attribute() : ''
 		);
 
 		return sprintf(
@@ -550,7 +590,7 @@ final class Gallery {
 	 */
 	private static function image( array $photo, string $size, string $class_name, string $sizes, string $alt ): string {
 		return wp_kses(
-			wp_get_attachment_image(
+			Picture::get_image(
 				$photo['id'],
 				$size,
 				false,

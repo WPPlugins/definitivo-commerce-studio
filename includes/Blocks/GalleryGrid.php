@@ -11,8 +11,12 @@ use WPDef\CommerceStudio\Design\Backdrop;
 use WPDef\CommerceStudio\Design\BlockWidth;
 use WPDef\CommerceStudio\Design\CssValue;
 use WPDef\CommerceStudio\Design\Design;
+use WPDef\CommerceStudio\Design\Picture;
 use WPDef\CommerceStudio\Design\Scheme;
+use WPDef\CommerceStudio\Design\Spacing;
+use WPDef\CommerceStudio\Design\Zoom;
 use WPDef\CommerceStudio\EditorPreview;
+use WPDef\CommerceStudio\Fonts;
 use WPDef\CommerceStudio\Icons;
 use WPDef\CommerceStudio\ProductMarkup;
 
@@ -42,6 +46,12 @@ final class GalleryGrid {
 	 * Root class of the block's markup.
 	 */
 	const ROOT = 'wpdefcs-gallery-grid';
+
+	/**
+	 * The script of the visitor, which a page gets only when a gallery opens
+	 * its photos large (Plugin::register_blocks()).
+	 */
+	const VIEW_SCRIPT_MODULE = 'wpdefcs-gallery-grid-view-script-module';
 
 	/**
 	 * Allowed values for the enumerated design attributes, default first.
@@ -158,6 +168,14 @@ final class GalleryGrid {
 	const MAX_SHORT_TEXT = 120;
 
 	/**
+	 * The font of an element: attribute => the element. Empty keeps the font
+	 * of the block.
+	 */
+	const FONTS = array(
+		'titleFont' => 'title',
+	);
+
+	/**
 	 * Render the block.
 	 *
 	 * @param array     $attributes Block attributes.
@@ -230,9 +248,14 @@ final class GalleryGrid {
 			$design[ $name ] = in_array( $value, self::ALIGN_CHOICES, true ) ? $value : $default;
 		}
 
-		$design['colorScheme']  = Scheme::get( $attributes );
-		$design['backdrop']     = Backdrop::get_variables( $attributes );
-		$design['hasBackdrop']  = Backdrop::get_image_id( $attributes ) > 0;
+		$design['zoom']        = Zoom::is_on( $attributes );
+		$design['fonts']       = Fonts::get( $attributes, self::FONTS );
+		$design['colorScheme'] = Scheme::get( $attributes );
+		$design['backdrop']    = Backdrop::get_variables( $attributes );
+		$design['spacing']     = Spacing::get_variables( $attributes, self::ROOT );
+		$design['hasBackdrop'] = Backdrop::get_image_id( $attributes ) > 0;
+		// The soft light of the accent at the top of the block, until it is turned off.
+		$design['showGlow']     = false !== ( $attributes['showGlow'] ?? true );
 		$design['blockWidth']   = BlockWidth::get_block_width( $attributes['blockWidth'] ?? '' );
 		$design['contentWidth'] = BlockWidth::get_content_width( $attributes['contentWidth'] ?? '' );
 		$design['blockRadius']  = BlockWidth::get_radius( $attributes['blockRadius'] ?? '' );
@@ -259,7 +282,7 @@ final class GalleryGrid {
 		foreach ( (array) ( $attributes['images'] ?? array() ) as $image ) {
 			$image_id = is_array( $image ) ? absint( $image['id'] ?? 0 ) : 0;
 
-			if ( ! $image_id || ! wp_attachment_is_image( $image_id ) ) {
+			if ( ! $image_id || ! Picture::is_image( $image_id ) ) {
 				continue;
 			}
 
@@ -318,6 +341,10 @@ final class GalleryGrid {
 			$classes[] = $modifier . 'has-backdrop';
 		}
 
+		if ( ! $design['showGlow'] ) {
+			$classes[] = $modifier . 'no-glow';
+		}
+
 		if ( Scheme::is_dark( $design ) ) {
 			$classes[] = $modifier . 'scheme-dark';
 		}
@@ -336,7 +363,7 @@ final class GalleryGrid {
 			$classes[] = $modifier . $element . '-' . $design[ $name ];
 		}
 
-		return implode( ' ', $classes );
+		return implode( ' ', array_merge( $classes, Fonts::classes( $design['fonts'], self::ROOT ) ) );
 	}
 
 	/**
@@ -387,7 +414,7 @@ final class GalleryGrid {
 			$variables['--wpdefcs-gallery-grid-content-width'] = $design['contentWidth'] . 'px';
 		}
 
-		return CssValue::declarations( $variables + $design['backdrop'] );
+		return CssValue::declarations( $variables + $design['backdrop'] + $design['spacing'] + Fonts::variables( $design['fonts'], self::ROOT ) );
 	}
 
 	/**
@@ -412,19 +439,20 @@ final class GalleryGrid {
 			);
 		}
 
-		$title = self::clean_text( $heading['text'] ?? '' );
+		$title = Design::is_shown( $attributes, 'showTitle' ) ? self::clean_text( $heading['text'] ?? '' ) : '';
 
 		if ( '' !== $title ) {
 			$level = absint( $heading['level'] ?? 2 );
 			$html .= sprintf(
-				'<h%1$d class="%2$s__title">%3$s</h%1$d>',
+				'<h%1$d class="%2$s__title"%4$s>%3$s</h%1$d>',
 				$level >= 1 && $level <= 6 ? $level : 2,
 				self::ROOT,
-				self::highlight( $title, self::clean_text( $heading['highlight'] ?? '' ) )
+				self::highlight( $title, self::clean_text( $heading['highlight'] ?? '' ) ),
+				Words::get_style( $title )
 			);
 		}
 
-		$description = self::clean_paragraph( $attributes['description'] ?? '' );
+		$description = Design::is_shown( $attributes, 'showDescription' ) ? self::clean_paragraph( $attributes['description'] ?? '' ) : '';
 
 		if ( '' !== $description ) {
 			$html .= sprintf( '<p class="%1$s__description">%2$s</p>', self::ROOT, $description );
@@ -487,13 +515,14 @@ final class GalleryGrid {
 		foreach ( $photos as $index => $photo ) {
 			$place = $is_mosaic ? $places[ $index ] : '';
 			$image = wp_kses(
-				wp_get_attachment_image(
+				Picture::get_image(
 					$photo['id'],
 					'large',
 					false,
 					array(
 						'class'    => self::ROOT . '__photo',
-						'alt'      => $photo['alt'],
+						// Inside the link that opens it, the link names the photo.
+						'alt'      => $design['zoom'] ? '' : $photo['alt'],
 						'sizes'    => $sizes[ $is_mosaic ? $place : $design['columns'] ],
 						'loading'  => 'lazy',
 						'decoding' => 'async',
@@ -501,6 +530,10 @@ final class GalleryGrid {
 				),
 				ProductMarkup::get_allowed_html()
 			);
+
+			if ( $design['zoom'] ) {
+				$image = Zoom::wrap( $image, $photo['id'], '' !== $photo['alt'] ? $photo['alt'] : $photo['title'], trim( $photo['title'] . ( '' !== $photo['title'] && '' !== $photo['text'] ? ': ' : '' ) . $photo['text'] ), self::ROOT . '__zoom' );
+			}
 
 			// A mosaic is the photos alone: it has no caption.
 			$caption = ! $is_mosaic && ( '' !== $photo['title'] || '' !== $photo['text'] )
@@ -514,15 +547,22 @@ final class GalleryGrid {
 				: '';
 
 			$items .= sprintf(
-				'<li class="%1$s__item%2$s"><figure class="%1$s__card"><div class="%1$s__media">%3$s</div>%4$s</figure></li>',
+				'<li class="%1$s__item%2$s"><figure class="%1$s__card%5$s"><div class="%1$s__media">%3$s</div>%4$s</figure></li>',
 				self::ROOT,
 				'' !== $place ? ' ' . self::ROOT . '__item--' . $place : '',
 				$image,
-				$caption
+				$caption,
+				// The whole card says, and with the script does, what its photo does.
+				$design['zoom'] ? ' wpdefcs-zoom-card' : ''
 			);
 		}
 
-		return sprintf( '<ul class="%1$s__grid">%2$s</ul>', self::ROOT, $items );
+		if ( $design['zoom'] ) {
+			// The script that opens the photos comes only with a gallery that has them.
+			wp_enqueue_script_module( self::VIEW_SCRIPT_MODULE );
+		}
+
+		return sprintf( '<ul class="%1$s__grid"%3$s>%2$s</ul>', self::ROOT, $items, $design['zoom'] ? Zoom::get_labels_attribute() : '' );
 	}
 
 	/**

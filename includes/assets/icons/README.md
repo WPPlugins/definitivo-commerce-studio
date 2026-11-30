@@ -12,3 +12,4 @@ icons it keeps; the full text is in `LICENSE`), used by the Product Hero and the
   the registry, copy the icons by name and update this file and the version in `icons.json`.
 - `pause` and `timer` were added from the same package and version (HERO-002, E11): the button that pauses the video and the icon of the countdown. Their drawing is the one of the file `icons/<name>.svg` of the package, whose integrity is checked above.
 - `headphones` and `ear-off` were added from the same package and version, for the About block. The tarball was downloaded again and its SHA-256 matched the one above.
+- Sixty icons were added from the same package and version on 2026-11-20 (arrows and marks, people, places, devices, materials and nature, among others). The tarball was downloaded again, its SHA-256 matched the one above, and the forty-seven icons the plugin had were found identical in it.

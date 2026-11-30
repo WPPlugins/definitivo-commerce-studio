@@ -4,7 +4,7 @@
 import { __ } from '@wordpress/i18n';
 
 // The most of each list (Footer on the server).
-export const MAX_COLUMNS = 3;
+export const MAX_COLUMNS = 5;
 export const MAX_LINKS = 8;
 export const MAX_CONTACTS = 4;
 export const MAX_FACTS = 4;

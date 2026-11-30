@@ -1,0 +1,179 @@
+// The Buy Bar block: the photo, the name and the price of a product and one
+// button to buy it, at the foot of the screen.
+
+// The colors run on CSS variables the server sets on the root: the background
+// and the text of the theme (or of the dark scheme) and the accent on the
+// button, until the owner chooses others.
+.wpdefcs-buy-bar {
+	--wpdefcs-buy-bar-surface: #fff;
+	--wpdefcs-buy-bar-ink: #111;
+	--wpdefcs-buy-bar-button-bg: #111;
+	--wpdefcs-buy-bar-button-text: #fff;
+	// The room the bar takes at the foot of the page, which the page leaves
+	// free under its content.
+	--wpdefcs-buy-bar-room: 4.75rem;
+
+	position: fixed;
+	inset-block-end: 0;
+	inset-inline: 0;
+	// Over the content, under the bar of WordPress and the windows of the site.
+	z-index: 990;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0.625rem max(1rem, env(safe-area-inset-left)) calc(0.625rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-right));
+	color: var(--wpdefcs-buy-bar-ink);
+	background: var(--wpdefcs-buy-bar-surface);
+	border-block-start: 1px solid color-mix(in srgb, var(--wpdefcs-buy-bar-ink) 12%, transparent);
+	box-shadow: 0 -0.5rem 1.5rem rgb(0 0 0 / 10%);
+	transition: transform 0.25s ease, visibility 0.25s;
+}
+
+// Out of the way while the form of the product is in view (the script of the
+// visitor says when).
+.wpdefcs-buy-bar--away {
+	visibility: hidden;
+	transform: translateY(110%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.wpdefcs-buy-bar {
+		transition: none;
+	}
+}
+
+// On a phone only, unless the block says every screen.
+@media (min-width: 782px) {
+
+	.wpdefcs-buy-bar--on-mobile {
+		display: none;
+	}
+}
+
+// The page leaves the room of the bar free at its foot, so the bar never
+// covers the end of the content.
+body:has(.wpdefcs-buy-bar--on-all) {
+	padding-block-end: var(--wpdefcs-buy-bar-room, 4.75rem);
+}
+
+@media (max-width: 781px) {
+
+	body:has(.wpdefcs-buy-bar--on-mobile) {
+		padding-block-end: var(--wpdefcs-buy-bar-room, 4.75rem);
+	}
+}
+
+.wpdefcs-buy-bar__inner {
+	display: flex;
+	gap: 0.75rem;
+	align-items: center;
+	max-inline-size: 1280px;
+	margin-inline: auto;
+}
+
+.wpdefcs-buy-bar .wpdefcs-buy-bar__photo {
+	display: block;
+	flex: none;
+	width: 3rem;
+	height: 3rem;
+	object-fit: cover;
+	border-radius: var(--wpdefcs-buy-bar-photo-radius, 0.5rem);
+}
+
+.wpdefcs-buy-bar__text {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 0.1rem;
+	min-width: 0;
+	line-height: 1.25;
+}
+
+// The name keeps to one line: what does not fit is cut at its end.
+.wpdefcs-buy-bar__name {
+	overflow: hidden;
+	font-weight: 600;
+	font-size: var(--wpdefcs-buy-bar-name-size, 0.9375rem);
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.wpdefcs-buy-bar__price {
+	color: var(--wpdefcs-buy-bar-price-color, inherit);
+	font-weight: 700;
+	font-size: var(--wpdefcs-buy-bar-price-size, 0.9375rem);
+}
+
+.wpdefcs-buy-bar .wpdefcs-buy-bar__price :is(del, ins, .amount, bdi) {
+	color: inherit;
+	font-size: inherit;
+	background: none;
+}
+
+.wpdefcs-buy-bar .wpdefcs-buy-bar__price del {
+	font-weight: 400;
+	opacity: 0.6;
+}
+
+.wpdefcs-buy-bar .wpdefcs-buy-bar__price ins {
+	text-decoration: none;
+}
+
+// With no photo, no name and no price the button takes the whole bar.
+.wpdefcs-buy-bar .wpdefcs-buy-bar__button {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-height: 2.75rem;
+	margin: 0;
+	margin-inline-start: auto;
+	padding: 0.6em 1.4em;
+	color: var(--wpdefcs-buy-bar-button-text);
+	font-weight: 700;
+	font-size: var(--wpdefcs-buy-bar-button-size, 1rem);
+	line-height: 1.2;
+	text-decoration: none;
+	white-space: nowrap;
+	background: var(--wpdefcs-buy-bar-button-bg);
+	border: 0;
+	border-radius: var(--wpdefcs-buy-bar-button-radius, 0.5rem);
+}
+
+.wpdefcs-buy-bar .wpdefcs-buy-bar__inner > .wpdefcs-buy-bar__button:only-child {
+	flex: 1;
+}
+
+.wpdefcs-buy-bar .wpdefcs-buy-bar__button:hover {
+	filter: brightness(0.92);
+}
+
+.wpdefcs-buy-bar .wpdefcs-buy-bar__button:focus-visible {
+	outline: 2px solid var(--wpdefcs-buy-bar-ink);
+	outline-offset: 2px;
+}
+
+// The font chosen for an element (Fonts on the server): one of the fonts of
+// the site. A weight the font does not have is not faked by the browser.
+.wpdefcs-buy-bar--has-name-font .wpdefcs-buy-bar__name {
+	font-family: var(--wpdefcs-buy-bar-name-font);
+	font-synthesis: none;
+}
+
+.wpdefcs-buy-bar.wpdefcs-buy-bar--has-button-font .wpdefcs-buy-bar__button {
+	font-family: var(--wpdefcs-buy-bar-button-font);
+	font-synthesis: none;
+}
+
+// With forced colors the bar keeps an edge.
+@media (forced-colors: active) {
+
+	.wpdefcs-buy-bar {
+		border-block-start-color: CanvasText;
+	}
+
+	.wpdefcs-buy-bar .wpdefcs-buy-bar__button {
+		border: 1px solid ButtonText;
+	}
+}

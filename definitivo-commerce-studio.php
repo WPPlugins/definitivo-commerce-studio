@@ -3,7 +3,7 @@
  * Plugin Name:          Definitivo Commerce Studio
  * Plugin URI:           https://wpdefinitivo.com/en/commerce-studio/
  * Description:          Blocks with ready-made layouts and landing pages for WooCommerce and Gutenberg.
- * Version:              1.0.1
+ * Version:              1.2.0
  * Requires at least:    7.0
  * Requires PHP:         7.4
  * Requires Plugins:     woocommerce
@@ -13,7 +13,7 @@
  * License URI:          https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:          definitivo-commerce-studio
  * WC requires at least: 11.0
- * WC tested up to:      11.2
+ * WC tested up to:      11.3
  *
  * @package WPDefCommerceStudio
  */

@@ -1,5 +1,6 @@
 @use "../../styles/rating" as *;
 @use "../../styles/backdrop" as *;
+@use "../../styles/font" as *;
 
 // The Testimonials block: a heading with the average rating, a photo beside
 // it, a row of cards with what buyers said, and a strip of facts under it.
@@ -47,6 +48,12 @@
 		var(--wpdefcs-testimonials-surface);
 }
 
+// With the light turned off the background is one flat color: no seam under
+// a title of the page or inside a column.
+.wpdefcs-testimonials--no-glow > .wpdefcs-testimonials__panel {
+	background: var(--wpdefcs-testimonials-surface);
+}
+
 @include backdrop("wpdefcs-testimonials", "wpdefcs-testimonials__panel", var(--wpdefcs-testimonials-surface));
 
 // A block with a width of its own: as wide as that at most, centered, with
@@ -75,9 +82,9 @@
 	// The room at the sides of the content, which is outside its width: the
 	// content is as wide as the owner says, and starts where the content of the
 	// other blocks of the page does.
-	--wpdefcs-testimonials-side: clamp(1.25rem, 4cqi, 2.5rem);
+	--wpdefcs-testimonials-side: var(--wpdefcs-testimonials-pad-x, clamp(1.25rem, 4cqi, 2.5rem));
 
-	padding: clamp(2.5rem, 6cqi, 4.5rem) var(--wpdefcs-testimonials-side);
+	padding: var(--wpdefcs-testimonials-pad-y, clamp(2.5rem, 6cqi, 4.5rem)) var(--wpdefcs-testimonials-side);
 }
 
 .wpdefcs-testimonials--content-capped .wpdefcs-testimonials__shell {
@@ -146,7 +153,9 @@
 	align-self: stretch;
 	margin-block-start: 1rem;
 	color: var(--wpdefcs-testimonials-title-color, var(--wpdefcs-testimonials-ink));
-	font-size: var(--wpdefcs-testimonials-title-size, clamp(1.9rem, 4.4cqi, 3.25rem));
+	// Never so large that the longest word of the title does not fit in a
+	// line: a word is never broken in the middle (Words on the server).
+	font-size: min(var(--wpdefcs-testimonials-title-size, clamp(1.9rem, 4.4cqi, 3.25rem)), calc(var(--wpdefcs-testimonials-title-room, 92cqi) / (var(--wpdefcs-longest, 8) * var(--wpdefcs-testimonials-letter, 0.58))));
 	font-weight: 700;
 	line-height: 1.12;
 	letter-spacing: -0.02em;
@@ -501,7 +510,8 @@
 	height: 1.5rem;
 	min-height: 0;
 	padding: 0;
-	color: var(--wpdefcs-testimonials-arrow-color, color-mix(in srgb, var(--wpdefcs-testimonials-accent) 82%, var(--wpdefcs-testimonials-ink)));
+	// The color chosen for the dots or, with none, the one of the arrows.
+	color: var(--wpdefcs-testimonials-dot-color, var(--wpdefcs-testimonials-arrow-color, color-mix(in srgb, var(--wpdefcs-testimonials-accent) 82%, var(--wpdefcs-testimonials-ink))));
 	background: none;
 	border: 0;
 	border-radius: 50%;
@@ -633,5 +643,262 @@
 	.wpdefcs-testimonials .wpdefcs-testimonials__card,
 	.wpdefcs-testimonials .wpdefcs-testimonials__strip {
 		border-color: CanvasText;
+	}
+}
+
+@include block-font("wpdefcs-testimonials");
+
+// The weight and the font chosen for the title (Fonts on the server): one of
+// the fonts of the site, which wins over the font of the block. A weight the
+// font does not have is not faked by the browser.
+.wpdefcs-testimonials--has-title-weight .wpdefcs-testimonials__title {
+	font-weight: var(--wpdefcs-testimonials-title-weight);
+}
+
+.wpdefcs-testimonials.wpdefcs-testimonials--has-title-font .wpdefcs-testimonials__title {
+	font-family: var(--wpdefcs-testimonials-title-font);
+	font-synthesis: none;
+}
+
+// The font chosen for an element (Fonts on the server): one of the fonts of
+// the site. A weight the font does not have is not faked by the browser.
+.wpdefcs-testimonials--has-label-font .wpdefcs-testimonials__label {
+	font-family: var(--wpdefcs-testimonials-label-font);
+	font-synthesis: none;
+}
+
+.wpdefcs-testimonials--has-score-font .wpdefcs-testimonials__score {
+	font-family: var(--wpdefcs-testimonials-score-font);
+	font-synthesis: none;
+}
+
+.wpdefcs-testimonials--has-summary-font .wpdefcs-testimonials__summary-text {
+	font-family: var(--wpdefcs-testimonials-summary-font);
+	font-synthesis: none;
+}
+
+.wpdefcs-testimonials--has-quote-font .wpdefcs-testimonials__quote {
+	font-family: var(--wpdefcs-testimonials-quote-font);
+	font-synthesis: none;
+}
+
+.wpdefcs-testimonials--has-name-font :is(.wpdefcs-testimonials__name, .wpdefcs-testimonials__verified) {
+	font-family: var(--wpdefcs-testimonials-name-font);
+	font-synthesis: none;
+}
+
+// The spotlight layout: the average rating, very large, beside the cards;
+// the first card is a large one, in the color of the text, and the others
+// are smaller, in two columns under it, every other one in the accent. The
+// cards do not slide: all of them are in view.
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__top {
+	margin-block-end: clamp(1.75rem, 4cqi, 2.5rem);
+}
+
+// The label is plain text, as the small texts of this layout.
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__label {
+	padding: 0;
+	color: var(--wpdefcs-testimonials-label-color, color-mix(in srgb, var(--wpdefcs-testimonials-accent) 85%, var(--wpdefcs-testimonials-ink)));
+	font-size: var(--wpdefcs-testimonials-label-size, 0.875rem);
+	font-weight: 500;
+	letter-spacing: 0.12em;
+	background: var(--wpdefcs-testimonials-label-bg, none);
+	border: 0;
+	border-radius: 0;
+}
+
+// The score over its stars and its text.
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__summary {
+	flex-direction: column;
+	gap: 0.75rem;
+	align-items: flex-start;
+	margin-block-start: 1rem;
+	font-size: var(--wpdefcs-testimonials-summary-size, 0.875rem);
+	font-weight: 500;
+	line-height: 1.5;
+}
+
+.wpdefcs-testimonials--layout-spotlight.wpdefcs-testimonials--summary-center .wpdefcs-testimonials__summary {
+	align-items: center;
+}
+
+.wpdefcs-testimonials--layout-spotlight.wpdefcs-testimonials--summary-end .wpdefcs-testimonials__summary {
+	align-items: flex-end;
+}
+
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__score {
+	padding: 0;
+	font-size: var(--wpdefcs-testimonials-score-size, clamp(6rem, 20cqi, 16rem));
+	line-height: 0.85;
+	letter-spacing: 0.01em;
+	border: 0;
+}
+
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__summary .wpdefcs-testimonials__rating {
+	font-size: 1.35rem;
+}
+
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__summary-text {
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+// The cards: one column, and two on a wider block.
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__grid {
+	min-width: 0;
+}
+
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__track {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--wpdefcs-testimonials-gap);
+	margin: 0;
+	padding: 0;
+	overflow: visible;
+	scroll-snap-type: none;
+}
+
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__card {
+	flex: none;
+	padding: clamp(1.25rem, 3cqi, 1.75rem);
+	color: var(--wpdefcs-testimonials-quote-color, var(--wpdefcs-testimonials-ink));
+	background: var(--wpdefcs-testimonials-card-bg, color-mix(in srgb, var(--wpdefcs-testimonials-ink) 9%, var(--wpdefcs-testimonials-surface)));
+	border: 0;
+	box-shadow: none;
+}
+
+// The large one, first.
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__card:first-child {
+	padding: clamp(1.5rem, 4cqi, 2.5rem);
+	color: var(--wpdefcs-testimonials-featured-ink, var(--wpdefcs-testimonials-surface));
+	background: var(--wpdefcs-testimonials-featured-bg, var(--wpdefcs-testimonials-ink));
+}
+
+// Every other small one, in the accent.
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__card:nth-child(odd):not(:first-child) {
+	color: var(--wpdefcs-testimonials-accent-card-ink, var(--wpdefcs-testimonials-on-accent, #fff));
+	background: var(--wpdefcs-testimonials-accent-card-bg, var(--wpdefcs-testimonials-accent));
+}
+
+// What was said comes first, and who said it under it.
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__figure {
+	flex-direction: column-reverse;
+	gap: clamp(1.25rem, 3cqi, 1.5rem);
+	justify-content: space-between;
+}
+
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__card:first-child .wpdefcs-testimonials__figure {
+	gap: clamp(1.5rem, 5cqi, 2.5rem);
+}
+
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__quote {
+	flex: none;
+	padding: 0;
+	color: inherit;
+	font-size: var(--wpdefcs-testimonials-quote-size, 1.05rem);
+	font-weight: 500;
+	line-height: 1.3;
+}
+
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__card:first-child .wpdefcs-testimonials__quote {
+	font-size: clamp(1.4rem, 3cqi, 2rem);
+}
+
+// The quotation marks are the ones of the text, around it.
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__quote::before {
+	content: none;
+}
+
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__quote p::before {
+	content: "\201C";
+}
+
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__quote p::after {
+	content: "\201D";
+}
+
+// Who said it: the name and, in the large card, that the purchase is
+// verified, at the other end of the line. No photo and no stars: the stars
+// are the ones of the average, beside the cards.
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__person {
+	align-items: flex-end;
+}
+
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__avatar,
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__card .wpdefcs-testimonials__rating,
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__verified-icon,
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__card:not(:first-child) .wpdefcs-testimonials__verified {
+	display: none;
+}
+
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__who {
+	flex: 1;
+	flex-flow: row wrap;
+	gap: 0.75rem 1rem;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__name {
+	color: inherit;
+	font-size: var(--wpdefcs-testimonials-name-size, 0.875rem);
+	font-weight: 500;
+	line-height: 1.5;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+// The mark is a pill in the accent, written in the color that is read over
+// the accent: the ink of the block is not, when both are light or both dark.
+.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__verified {
+	padding: 0.35rem 0.9rem;
+	color: var(--wpdefcs-testimonials-verified-color, var(--wpdefcs-testimonials-on-mark, #fff));
+	font-size: var(--wpdefcs-testimonials-name-size, 0.875rem);
+	font-weight: 500;
+	line-height: 1.5;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	background: var(--wpdefcs-testimonials-accent);
+	border-radius: 999px;
+}
+
+@container wpdefcs-testimonials-shell (min-width: 640px) {
+
+	.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__track {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	// The large card, and a last small one with no pair, take the two columns.
+	.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__card:first-child,
+	.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__card:last-child:nth-child(even) {
+		grid-column: 1 / -1;
+	}
+}
+
+// On a wide block the heading, with the score, is beside the cards.
+// When one of the two is not there, the other has the whole width.
+@container (min-width: 900px) {
+
+	.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__shell:has(> .wpdefcs-testimonials__top):has(> .wpdefcs-testimonials__grid) {
+		display: grid;
+		grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+		column-gap: clamp(2rem, 5cqi, 4rem);
+		align-items: center;
+	}
+
+	.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__top {
+		margin-block-end: 0;
+	}
+
+	.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__strip {
+		grid-column: 1 / -1;
+	}
+}
+
+@media (forced-colors: active) {
+
+	.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__card,
+	.wpdefcs-testimonials--layout-spotlight .wpdefcs-testimonials__verified {
+		border: 1px solid CanvasText;
 	}
 }

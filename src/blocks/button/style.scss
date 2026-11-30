@@ -1,0 +1,280 @@
+// The Button block: one button, with its own colors under the pointer and an
+// effect when the pointer is over it.
+
+// It is a link drawn as the buttons of the theme are (it has their classes):
+// the font, the corners and the room are the theme's until the block chooses
+// them. The colors run on CSS variables the server sets on the root: the
+// accent of the theme and the text that is read over it, and the colors the
+// owner chose, at rest and under the pointer.
+.wpdefcs-button {
+	--wpdefcs-button-accent: currentcolor;
+	--wpdefcs-button-on-accent: #fff;
+	--wpdefcs-button-line-width: 2px;
+	--wpdefcs-button-icon-size: 1.15em;
+
+	display: flex;
+	box-sizing: border-box;
+	max-width: 100%;
+}
+
+// In a row of the editor, the block is as wide as its button.
+:where(.is-layout-flex) > .wpdefcs-button {
+	flex: 0 1 auto;
+}
+
+.wpdefcs-button--align-center {
+	justify-content: center;
+}
+
+.wpdefcs-button--align-end {
+	justify-content: flex-end;
+}
+
+.wpdefcs-button .wpdefcs-button__action {
+	max-width: 100%;
+	margin: 0;
+}
+
+.wpdefcs-button--full,
+.wpdefcs-button--full .wpdefcs-button__action,
+.wpdefcs-button--full .wpdefcs-button__action > .wpdefcs-button__link {
+	width: 100%;
+}
+
+// In a row, the full button takes the row. In a column (a stack) the basis
+// of a flex item is its height: there the button is only as wide as the
+// column, and as tall as its text.
+:where(.is-layout-flex:not(.is-vertical)) > .wpdefcs-button--full {
+	flex: 1 1 100%;
+}
+
+:where(.is-layout-flex.is-vertical) > .wpdefcs-button--full {
+	flex: 0 0 auto;
+	align-self: stretch;
+}
+
+// The link. Its selector has the root and the wrapper, so it is stronger
+// than what a theme says of its buttons.
+.wpdefcs-button .wpdefcs-button__action > .wpdefcs-button__link {
+	// The colors of this kind of button, at rest and under the pointer: the
+	// ones the owner chose, or the ones of the kind.
+	--wpdefcs-button-c: var(--wpdefcs-button-ink, var(--wpdefcs-button-kind-ink));
+	--wpdefcs-button-b: var(--wpdefcs-button-fill, var(--wpdefcs-button-kind-fill));
+	--wpdefcs-button-l: var(--wpdefcs-button-line, var(--wpdefcs-button-kind-line));
+	--wpdefcs-button-hc: var(--wpdefcs-button-hover-ink, var(--wpdefcs-button-kind-hover-ink));
+	--wpdefcs-button-hb: var(--wpdefcs-button-hover-fill, var(--wpdefcs-button-kind-hover-fill));
+	--wpdefcs-button-hl: var(--wpdefcs-button-hover-line, var(--wpdefcs-button-kind-hover-line));
+
+	position: relative;
+	display: inline-flex;
+	gap: 0.6em;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	max-width: 100%;
+	color: var(--wpdefcs-button-c);
+	text-decoration: none;
+	background-color: var(--wpdefcs-button-b);
+	background-image: none;
+	border: var(--wpdefcs-button-line-width) solid var(--wpdefcs-button-l);
+	box-shadow: none;
+	cursor: pointer;
+	transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease, background-size 0.25s ease;
+	overflow-wrap: break-word;
+}
+
+.wpdefcs-button .wpdefcs-button__action > .wpdefcs-button__link:is(:hover, :focus-visible) {
+	color: var(--wpdefcs-button-hc);
+	text-decoration: none;
+	background-color: var(--wpdefcs-button-hb);
+	border-color: var(--wpdefcs-button-hl);
+}
+
+.wpdefcs-button .wpdefcs-button__link:focus-visible {
+	outline: 2px solid var(--wpdefcs-button-c);
+	outline-offset: 3px;
+}
+
+// The kinds.
+
+// Filled: the accent, or the background chosen, with the text that is read
+// over it; under the pointer, a step toward that text.
+.wpdefcs-button--fill {
+	--wpdefcs-button-kind-fill: var(--wpdefcs-button-accent);
+	--wpdefcs-button-kind-ink: var(--wpdefcs-button-on-accent);
+	--wpdefcs-button-kind-line: var(--wpdefcs-button-fill, var(--wpdefcs-button-accent));
+	--wpdefcs-button-kind-hover-fill: color-mix(in srgb, var(--wpdefcs-button-fill, var(--wpdefcs-button-accent)) 82%, var(--wpdefcs-button-ink, var(--wpdefcs-button-on-accent)));
+	--wpdefcs-button-kind-hover-ink: var(--wpdefcs-button-on-hover, var(--wpdefcs-button-ink, var(--wpdefcs-button-on-accent)));
+	--wpdefcs-button-kind-hover-line: var(--wpdefcs-button-hover-fill, var(--wpdefcs-button-kind-hover-fill));
+}
+
+// Outlined: the text around it, or the one chosen, as its text and its line;
+// under the pointer it is filled with that color, and its text is the one
+// that is read over it.
+.wpdefcs-button--outline {
+	--wpdefcs-button-kind-fill: transparent;
+	--wpdefcs-button-kind-ink: currentcolor;
+	--wpdefcs-button-kind-line: var(--wpdefcs-button-ink, currentcolor);
+	--wpdefcs-button-kind-hover-fill: var(--wpdefcs-button-ink, var(--wpdefcs-button-accent));
+	--wpdefcs-button-kind-hover-ink: var(--wpdefcs-button-on-hover, var(--wpdefcs-button-on-accent));
+	--wpdefcs-button-kind-hover-line: var(--wpdefcs-button-hover-fill, var(--wpdefcs-button-kind-hover-fill));
+}
+
+// Text that gets a soft background under the pointer.
+.wpdefcs-button--ghost {
+	--wpdefcs-button-kind-fill: transparent;
+	--wpdefcs-button-kind-ink: currentcolor;
+	--wpdefcs-button-kind-line: transparent;
+	--wpdefcs-button-kind-hover-fill: color-mix(in srgb, var(--wpdefcs-button-ink, currentcolor) 12%, transparent);
+	--wpdefcs-button-kind-hover-ink: var(--wpdefcs-button-ink, currentcolor);
+	--wpdefcs-button-kind-hover-line: transparent;
+}
+
+// Text with a line under it, which has no room of a button.
+.wpdefcs-button--link {
+	--wpdefcs-button-kind-fill: transparent;
+	--wpdefcs-button-kind-ink: currentcolor;
+	--wpdefcs-button-kind-line: transparent;
+	--wpdefcs-button-kind-hover-fill: transparent;
+	--wpdefcs-button-kind-hover-ink: var(--wpdefcs-button-ink, currentcolor);
+	--wpdefcs-button-kind-hover-line: transparent;
+}
+
+.wpdefcs-button--link .wpdefcs-button__action > .wpdefcs-button__link {
+	padding: 0.15em 0;
+	border-width: 0;
+	border-radius: 0;
+}
+
+.wpdefcs-button--link .wpdefcs-button__text {
+	text-decoration: underline;
+	text-decoration-thickness: 0.08em;
+	text-underline-offset: 0.28em;
+}
+
+.wpdefcs-button--link .wpdefcs-button__link:is(:hover, :focus-visible) .wpdefcs-button__text {
+	text-decoration-thickness: 0.16em;
+}
+
+// The sizes. The medium one is the button of the theme.
+.wpdefcs-button--size-small .wpdefcs-button__action > .wpdefcs-button__link {
+	padding: 0.5em 1em;
+	font-size: 0.85em;
+}
+
+.wpdefcs-button--size-large .wpdefcs-button__action > .wpdefcs-button__link {
+	padding: 1em 2em;
+	font-size: 1.2em;
+}
+
+// What is the theme's until the block chooses it. These come after the sizes,
+// so a value chosen wins over the one of the size.
+.wpdefcs-button--has-size .wpdefcs-button__action > .wpdefcs-button__link {
+	font-size: var(--wpdefcs-button-size);
+}
+
+.wpdefcs-button--has-radius .wpdefcs-button__action > .wpdefcs-button__link {
+	border-radius: var(--wpdefcs-button-radius);
+}
+
+.wpdefcs-button--has-padding-y .wpdefcs-button__action > .wpdefcs-button__link {
+	padding-block: var(--wpdefcs-button-padding-y);
+}
+
+.wpdefcs-button--has-padding-x .wpdefcs-button__action > .wpdefcs-button__link {
+	padding-inline: var(--wpdefcs-button-padding-x);
+}
+
+.wpdefcs-button--has-weight .wpdefcs-button__action > .wpdefcs-button__link {
+	font-weight: var(--wpdefcs-button-weight);
+}
+
+.wpdefcs-button--has-letter-spacing .wpdefcs-button__action > .wpdefcs-button__link {
+	letter-spacing: var(--wpdefcs-button-letter-spacing);
+}
+
+.wpdefcs-button--uppercase .wpdefcs-button__action > .wpdefcs-button__link {
+	text-transform: uppercase;
+}
+
+.wpdefcs-button--shadow .wpdefcs-button__action > .wpdefcs-button__link {
+	box-shadow: 0 0.5rem 1.25rem color-mix(in srgb, var(--wpdefcs-button-b) 35%, rgba(0, 0, 0, 0.18));
+}
+
+// The price after the words, with a dash before it.
+.wpdefcs-button__price::before {
+	margin-inline-end: 0.6em;
+	content: "\2014";
+}
+
+.wpdefcs-button__icon {
+	flex: none;
+	font-size: var(--wpdefcs-button-icon-size);
+	transition: transform 0.18s ease;
+}
+
+// The effects under the pointer.
+
+.wpdefcs-button--hover-lift .wpdefcs-button__action > .wpdefcs-button__link:is(:hover, :focus-visible) {
+	box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.22);
+	transform: translateY(-3px);
+}
+
+.wpdefcs-button--hover-grow .wpdefcs-button__action > .wpdefcs-button__link:is(:hover, :focus-visible) {
+	transform: scale(1.05);
+}
+
+// The color under the pointer comes in from the start side: it is a layer
+// over the background at rest, as wide as nothing until the pointer comes.
+.wpdefcs-button--hover-sweep .wpdefcs-button__action > .wpdefcs-button__link {
+	background-image: linear-gradient(var(--wpdefcs-button-hb), var(--wpdefcs-button-hb));
+	background-repeat: no-repeat;
+	background-position: 0 0;
+	background-size: 0% 100%;
+}
+
+.wpdefcs-button--hover-sweep .wpdefcs-button__action > .wpdefcs-button__link:is(:hover, :focus-visible) {
+	background-color: var(--wpdefcs-button-b);
+	background-size: 100% 100%;
+}
+
+.wpdefcs-button--hover-icon .wpdefcs-button__link:is(:hover, :focus-visible) .wpdefcs-button__icon {
+	transform: translateX(0.3em);
+}
+
+.wpdefcs-button--hover-icon .wpdefcs-button__link:is(:hover, :focus-visible) .wpdefcs-button__icon:first-child {
+	transform: translateX(-0.3em);
+}
+
+.wpdefcs-button .wpdefcs-button__action > .wpdefcs-button__link:active {
+	transform: translateY(0) scale(1);
+}
+
+// A visitor who asked for less motion gets the colors, without the move.
+@media (prefers-reduced-motion: reduce) {
+
+	.wpdefcs-button .wpdefcs-button__action > .wpdefcs-button__link,
+	.wpdefcs-button__icon {
+		transition: none;
+	}
+
+	.wpdefcs-button .wpdefcs-button__action > .wpdefcs-button__link:is(:hover, :focus-visible),
+	.wpdefcs-button .wpdefcs-button__link:is(:hover, :focus-visible) .wpdefcs-button__icon {
+		transform: none;
+	}
+
+	.wpdefcs-button--hover-sweep .wpdefcs-button__action > .wpdefcs-button__link {
+		background-image: none;
+	}
+
+	.wpdefcs-button--hover-sweep .wpdefcs-button__action > .wpdefcs-button__link:is(:hover, :focus-visible) {
+		background-color: var(--wpdefcs-button-hb);
+	}
+}
+
+// The font chosen for the button (Fonts on the server): one of the fonts of
+// the site. A weight the font does not have is not faked by the browser.
+.wpdefcs-button--has-text-font .wpdefcs-button__action > .wpdefcs-button__link {
+	font-family: var(--wpdefcs-button-text-font);
+	font-synthesis: none;
+}

@@ -3,7 +3,10 @@ import { __ } from '@wordpress/i18n';
 import { alignCenter, alignLeft, alignRight, Icon } from '@wordpress/icons';
 
 import BackdropPanel from '../../../editor/BackdropPanel';
+import GlowField from '../../../editor/GlowField';
 import SchemePanel from '../../../editor/SchemePanel';
+import SpacingPanel from '../../../editor/SpacingPanel';
+import TitleFontFields from '../../../editor/TitleFontFields';
 import { useDesignControls } from '../../../editor/design-controls';
 import {
 	BlockWidthField,
@@ -142,6 +145,10 @@ export default function StylePanels( { attributes, setAttributes } ) {
 				title={ __( 'General colors', 'definitivo-commerce-studio' ) }
 				initialOpen={ false }
 			>
+				<GlowField
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+				/>
 				{ colorList( [
 					[
 						'accentColor',
@@ -157,6 +164,10 @@ export default function StylePanels( { attributes, setAttributes } ) {
 					)
 				) }
 			</PanelBody>
+			<SpacingPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+			/>
 			<BackdropPanel
 				attributes={ attributes }
 				setAttributes={ setAttributes }
@@ -179,6 +190,12 @@ export default function StylePanels( { attributes, setAttributes } ) {
 					],
 				],
 				size: 'titleSize',
+				more: (
+					<TitleFontFields
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+					/>
+				),
 				align: 'titleAlign',
 			} ) }
 			{ element( TEXT, {
@@ -228,6 +245,7 @@ export default function StylePanels( { attributes, setAttributes } ) {
 				],
 				size: 'stripSize',
 				radius: 'stripRadius',
+				align: 'stripAlign',
 			} ) }
 		</>
 	);

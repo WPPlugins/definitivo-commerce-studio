@@ -6,14 +6,20 @@
 import { SelectControl } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 
+import FontField from './FontField';
 import { BACKGROUND, COLOR, CORNER_RADIUS, TEXT } from './labels';
 
 /**
- * @param {Object} props
- * @param {Object} props.attributes Block attributes.
- * @param {Object} props.controls   From useDesignControls().
+ * @param {Object}                    props
+ * @param {Object}                    props.attributes    Block attributes.
+ * @param {(changes: Object) => void} props.setAttributes Updates the attributes.
+ * @param {Object}                    props.controls      From useDesignControls().
  */
-export default function ListHeaderStylePanel( { attributes, controls } ) {
+export default function ListHeaderStylePanel( {
+	attributes,
+	setAttributes,
+	controls,
+} ) {
 	const { panel, fontSize, colorList, length, subheading, set, presets } =
 		controls;
 
@@ -50,6 +56,11 @@ export default function ListHeaderStylePanel( { attributes, controls } ) {
 			] ) }
 			{ subheading( __( 'Title', 'definitivo-commerce-studio' ) ) }
 			{ fontSize( 'headerTitleSize' ) }
+			<FontField
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+				name="headerTitleFont"
+			/>
 			{ colorList( [
 				[ 'headerTitleColor', COLOR ],
 				[

@@ -1,4 +1,6 @@
 @use "../../styles/backdrop" as *;
+@use "../../styles/zoom";
+@use "../../styles/font" as *;
 
 // The Carousel Gallery block: a heading over the photos of a product: one
 // large, the next two beside it, and a row of thumbnails under them.
@@ -60,7 +62,24 @@
 		var(--wpdefcs-gallery-surface);
 }
 
+// With the light turned off the background is one flat color: no seam under
+// a title of the page or inside a column.
+.wpdefcs-gallery--no-glow > .wpdefcs-gallery__panel {
+	background: var(--wpdefcs-gallery-surface);
+}
+
 @include backdrop("wpdefcs-gallery", "wpdefcs-gallery__panel", var(--wpdefcs-gallery-surface));
+
+// With no background of its own the block is a piece of where it is, such as
+// a column: what is drawn over its background is drawn over the one of the
+// page.
+.wpdefcs-gallery--no-surface {
+	--wpdefcs-gallery-surface: var(--wpdefcs-gallery-paper);
+}
+
+.wpdefcs-gallery--no-surface > .wpdefcs-gallery__panel {
+	background: none;
+}
 
 // A block with a width of its own: as wide as that at most, centered, with
 // corners where it does not touch the edge of its room.
@@ -83,14 +102,14 @@
 	// The room at the sides of the content, which is outside its width: the
 	// content is as wide as the owner says, and starts where the content of the
 	// other blocks of the page does.
-	--wpdefcs-gallery-side: clamp(1.25rem, 4cqi, 2.5rem);
+	--wpdefcs-gallery-side: var(--wpdefcs-gallery-pad-x, clamp(1.25rem, 4cqi, 2.5rem));
 
 	box-sizing: border-box;
 	container-type: inline-size;
 	container-name: wpdefcs-gallery-shell;
 	width: 100%;
 	margin-inline: auto;
-	padding: clamp(2.5rem, 6cqi, 4.5rem) var(--wpdefcs-gallery-side);
+	padding: var(--wpdefcs-gallery-pad-y, clamp(2.5rem, 6cqi, 4.5rem)) var(--wpdefcs-gallery-side);
 }
 
 .wpdefcs-gallery--content-capped .wpdefcs-gallery__shell {
@@ -134,7 +153,9 @@
 	align-self: stretch;
 	margin-block-start: 1rem;
 	color: var(--wpdefcs-gallery-title-color, var(--wpdefcs-gallery-ink));
-	font-size: var(--wpdefcs-gallery-title-size, clamp(1.9rem, 4.2cqi, 3.25rem));
+	// Never so large that the longest word of the title does not fit in a
+	// line: a word is never broken in the middle (Words on the server).
+	font-size: min(var(--wpdefcs-gallery-title-size, clamp(1.9rem, 4.2cqi, 3.25rem)), calc(var(--wpdefcs-gallery-title-room, 92cqi) / (var(--wpdefcs-longest, 8) * 0.58)));
 	font-weight: 700;
 	line-height: 1.12;
 	letter-spacing: -0.02em;
@@ -242,6 +263,32 @@
 	object-fit: contain;
 }
 
+// The whole photo over a copy of itself out of focus, which fills what the
+// frame has left at its sides: photos of any shape share one frame with no
+// flat bars and nothing cut. The copy is larger than the slide, so its soft
+// edge stays out of sight.
+.wpdefcs-gallery--fit-blur .wpdefcs-gallery__slide {
+	position: relative;
+	overflow: hidden;
+}
+
+.wpdefcs-gallery--fit-blur .wpdefcs-gallery__slide::before {
+	content: "";
+	position: absolute;
+	inset: -12%;
+	background: var(--wpdefcs-gallery-fill) center / cover no-repeat;
+	filter: blur(32px) saturate(1.15) brightness(0.82);
+	pointer-events: none;
+}
+
+.wpdefcs-gallery--fit-blur .wpdefcs-gallery__slide > * {
+	position: relative;
+}
+
+.wpdefcs-gallery--fit-blur .wpdefcs-gallery__photo {
+	object-fit: contain;
+}
+
 // The arrows, over the large photo. The script of the visitor shows them.
 .wpdefcs-gallery .wpdefcs-gallery__arrow {
 	position: absolute;
@@ -340,7 +387,13 @@
 	padding: 0.25rem;
 	overflow-x: auto;
 	list-style: none;
-	scrollbar-width: thin;
+	// The row scrolls with a finger, a trackpad or the keyboard, and follows
+	// the photo in view: it shows no bar.
+	scrollbar-width: none;
+}
+
+.wpdefcs-gallery .wpdefcs-gallery__thumbs::-webkit-scrollbar {
+	display: none;
 }
 
 .wpdefcs-gallery--thumbs-center .wpdefcs-gallery__thumbs {
@@ -431,4 +484,20 @@
 	.wpdefcs-gallery .wpdefcs-gallery__thumb {
 		border: 1px solid CanvasText;
 	}
+}
+
+// The photo that opens large when it is clicked takes the accent of the block
+// in the border it gets under the pointer (styles/_zoom.scss).
+// Its border follows the corners of the frame of the large photo.
+.wpdefcs-gallery__zoom {
+	--wpdefcs-zoom-accent: var(--wpdefcs-gallery-accent);
+
+	border-radius: var(--wpdefcs-gallery-photo-radius);
+}
+
+@include block-font("wpdefcs-gallery");
+
+// The title in a font of its own, when the owner chose one.
+.wpdefcs-gallery.wpdefcs-gallery--has-title-font .wpdefcs-gallery__title {
+	font-family: var(--wpdefcs-gallery-title-font);
 }

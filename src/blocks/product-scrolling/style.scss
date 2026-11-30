@@ -5,6 +5,7 @@
 @use "../../styles/backdrop" as *;
 @use "../../styles/scheme" as *;
 @use "../../styles/product-list" as *;
+@use "../../styles/font" as *;
 
 // Card design runs on CSS variables: each card style sets defaults below, and
 // values chosen in the block's design panels (sizes, colors…) are inline on
@@ -1782,3 +1783,5 @@ $typography: (
 .wpdefcs-product-scrolling.wpdefcs-product-scrolling.wpdefcs-product-scrolling .wp-block-button {
 	margin-block-end: 0;
 }
+
+@include block-font("wpdefcs-product-scrolling");

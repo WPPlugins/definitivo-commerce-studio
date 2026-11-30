@@ -308,6 +308,7 @@ export default function ContentPanels( { attributes, setAttributes } ) {
 	const setButton = ( index, changes ) =>
 		setAttributes( {
 			buttons: [ 0, 1 ].map( ( place ) => ( {
+				show: true,
 				text: '',
 				url: '',
 				opensInNewTab: false,
@@ -321,6 +322,10 @@ export default function ContentPanels( { attributes, setAttributes } ) {
 		__( 'Main button', 'definitivo-commerce-studio' ),
 		__( 'Second button', 'definitivo-commerce-studio' ),
 	];
+	const buttonSwitches = [
+		__( 'Show the main button', 'definitivo-commerce-studio' ),
+		__( 'Show the second button', 'definitivo-commerce-studio' ),
+	];
 
 	return (
 		<>
@@ -329,40 +334,69 @@ export default function ContentPanels( { attributes, setAttributes } ) {
 				initialOpen
 			>
 				<div className="wpdefcs-about-fields">
-					<Text
-						label={ __( 'Title', 'definitivo-commerce-studio' ) }
-						value={ heading?.text }
-						onChange={ ( text ) => setHeading( { text } ) }
-					/>
-					<SelectControl
-						__next40pxDefaultSize
-						__nextHasNoMarginBottom
+					<Switch
 						label={ __(
-							'Title level',
+							'Show the title',
 							'definitivo-commerce-studio'
 						) }
-						help={ __(
-							'Use H1 only when this is the main title of the page.',
+						checked={ false !== attributes.showTitle }
+						onChange={ ( showTitle ) =>
+							setAttributes( { showTitle } )
+						}
+					/>
+					{ false !== attributes.showTitle && (
+						<>
+							<Text
+								label={ __(
+									'Title',
+									'definitivo-commerce-studio'
+								) }
+								value={ heading?.text }
+								onChange={ ( text ) => setHeading( { text } ) }
+							/>
+							<SelectControl
+								__next40pxDefaultSize
+								__nextHasNoMarginBottom
+								label={ __(
+									'Title level',
+									'definitivo-commerce-studio'
+								) }
+								help={ __(
+									'Use H1 only when this is the main title of the page.',
+									'definitivo-commerce-studio'
+								) }
+								value={ String( heading?.level ?? 2 ) }
+								options={ HEADING_LEVELS.map( ( level ) => ( {
+									value: String( level ),
+									label: `H${ level }`,
+								} ) ) }
+								onChange={ ( level ) =>
+									setHeading( { level: Number( level ) } )
+								}
+							/>
+						</>
+					) }
+					<Switch
+						label={ __(
+							'Show the text',
 							'definitivo-commerce-studio'
 						) }
-						value={ String( heading?.level ?? 2 ) }
-						options={ HEADING_LEVELS.map( ( level ) => ( {
-							value: String( level ),
-							label: `H${ level }`,
-						} ) ) }
-						onChange={ ( level ) =>
-							setHeading( { level: Number( level ) } )
+						checked={ false !== attributes.showDescription }
+						onChange={ ( showDescription ) =>
+							setAttributes( { showDescription } )
 						}
 					/>
-					<TextareaControl
-						__nextHasNoMarginBottom
-						label={ __( 'Text', 'definitivo-commerce-studio' ) }
-						rows={ 4 }
-						value={ description ?? '' }
-						onChange={ ( text ) =>
-							setAttributes( { description: text } )
-						}
-					/>
+					{ false !== attributes.showDescription && (
+						<TextareaControl
+							__nextHasNoMarginBottom
+							label={ __( 'Text', 'definitivo-commerce-studio' ) }
+							rows={ 4 }
+							value={ description ?? '' }
+							onChange={ ( text ) =>
+								setAttributes( { description: text } )
+							}
+						/>
+					) }
 				</div>
 			</PanelBody>
 
@@ -495,7 +529,7 @@ export default function ContentPanels( { attributes, setAttributes } ) {
 			>
 				<p className="components-base-control__help">
 					{ __(
-						'A button shows when it has a text and a link.',
+						'A button shows when it is on and has a text and a link.',
 						'definitivo-commerce-studio'
 					) }
 				</p>
@@ -505,47 +539,60 @@ export default function ContentPanels( { attributes, setAttributes } ) {
 					return (
 						<div className="wpdefcs-about-item" key={ index }>
 							<strong>{ buttonTitles[ index ] }</strong>
-							<Text
-								label={ __(
-									'Button text',
-									'definitivo-commerce-studio'
-								) }
-								value={ button.text }
-								onChange={ ( text ) =>
-									setButton( index, { text } )
-								}
-							/>
-							<Text
-								type="url"
-								label={ __(
-									'Link',
-									'definitivo-commerce-studio'
-								) }
-								value={ button.url }
-								onChange={ ( url ) =>
-									setButton( index, { url } )
-								}
-							/>
 							<Switch
-								label={ __(
-									'Open in a new tab',
-									'definitivo-commerce-studio'
-								) }
-								checked={ button.opensInNewTab }
-								onChange={ ( opensInNewTab ) =>
-									setButton( index, { opensInNewTab } )
+								label={ buttonSwitches[ index ] }
+								checked={ false !== button.show }
+								onChange={ ( show ) =>
+									setButton( index, { show } )
 								}
 							/>
-							<IconPicker
-								label={ __(
-									'Icon',
-									'definitivo-commerce-studio'
-								) }
-								value={ button.icon }
-								onChange={ ( icon ) =>
-									setButton( index, { icon } )
-								}
-							/>
+							{ false !== button.show && (
+								<>
+									<Text
+										label={ __(
+											'Button text',
+											'definitivo-commerce-studio'
+										) }
+										value={ button.text }
+										onChange={ ( text ) =>
+											setButton( index, { text } )
+										}
+									/>
+									<Text
+										type="url"
+										label={ __(
+											'Link',
+											'definitivo-commerce-studio'
+										) }
+										value={ button.url }
+										onChange={ ( url ) =>
+											setButton( index, { url } )
+										}
+									/>
+									<Switch
+										label={ __(
+											'Open in a new tab',
+											'definitivo-commerce-studio'
+										) }
+										checked={ button.opensInNewTab }
+										onChange={ ( opensInNewTab ) =>
+											setButton( index, {
+												opensInNewTab,
+											} )
+										}
+									/>
+									<IconPicker
+										label={ __(
+											'Icon',
+											'definitivo-commerce-studio'
+										) }
+										value={ button.icon }
+										onChange={ ( icon ) =>
+											setButton( index, { icon } )
+										}
+									/>
+								</>
+							) }
 						</div>
 					);
 				} ) }

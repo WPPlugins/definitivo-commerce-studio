@@ -1,5 +1,6 @@
 @use "../../styles/backdrop" as *;
 @use "../../styles/placeholder" as *;
+@use "../../styles/font" as *;
 // The About block: a column of text beside a photo that fades into the
 // background of the block.
 
@@ -28,7 +29,7 @@
 
 	// The room the content keeps from the edges of its shell, and the least
 	// height of the block, both by the width of the card.
-	--wpdefcs-about-space: clamp(1.5rem, 5.5cqi, 4.5rem);
+	--wpdefcs-about-space: var(--wpdefcs-about-pad-x, clamp(1.5rem, 5.5cqi, 4.5rem));
 	--wpdefcs-about-min-height: clamp(24rem, 50cqi, 46rem);
 
 	// The color over the photo, on the side of the text: the background of the
@@ -195,7 +196,8 @@ $about-fade: (0.3: 0.62, 0.6: 0.4, 0.85: 0.22, 1.1: 0.09, 1.35: 0);
 	box-sizing: border-box;
 	width: 56%;
 	max-width: 46rem;
-	padding: var(--wpdefcs-about-space);
+	// Above and below, the room the owner chose, or the one of the block.
+	padding: var(--wpdefcs-about-pad-y, var(--wpdefcs-about-space)) var(--wpdefcs-about-space);
 	padding-inline-end: 0;
 }
 
@@ -204,9 +206,16 @@ $about-fade: (0.3: 0.62, 0.6: 0.4, 0.85: 0.22, 1.1: 0.09, 1.35: 0);
 	padding-inline: 0 var(--wpdefcs-about-space);
 }
 
+// The room a word of the title has: the column of the text, less its space.
+.wpdefcs-about__content {
+	--wpdefcs-about-title-room: 48cqi;
+}
+
 // Without a photo the text has the block to itself, whatever side the photo
 // would be on.
 .wpdefcs-about--no-media .wpdefcs-about__content {
+	--wpdefcs-about-title-room: 88cqi;
+
 	width: 100%;
 	max-width: none;
 	margin-inline-start: 0;
@@ -251,7 +260,9 @@ $about-fade: (0.3: 0.62, 0.6: 0.4, 0.85: 0.22, 1.1: 0.09, 1.35: 0);
 	align-self: stretch;
 	margin-block-start: 1rem;
 	color: var(--wpdefcs-about-title-color, var(--wpdefcs-about-ink));
-	font-size: var(--wpdefcs-about-title-size, clamp(2rem, 5.3cqi, 4rem));
+	// Never so large that the longest word of the title does not fit in a
+	// line: a word is never broken in the middle (Words on the server).
+	font-size: min(var(--wpdefcs-about-title-size, clamp(2rem, 5.3cqi, 4rem)), calc(var(--wpdefcs-about-title-room, 92cqi) / (var(--wpdefcs-longest, 8) * 0.58)));
 	font-weight: 700;
 	line-height: 1.08;
 	letter-spacing: -0.02em;
@@ -514,6 +525,8 @@ $about-fade: (0.3: 0.62, 0.6: 0.4, 0.85: 0.22, 1.1: 0.09, 1.35: 0);
 
 	.wpdefcs-about .wpdefcs-about__content,
 	.wpdefcs-about--image-start .wpdefcs-about__content {
+		--wpdefcs-about-title-room: 84cqi;
+
 		width: 100%;
 		max-width: none;
 		margin-inline-start: 0;
@@ -522,7 +535,7 @@ $about-fade: (0.3: 0.62, 0.6: 0.4, 0.85: 0.22, 1.1: 0.09, 1.35: 0);
 
 	// A size chosen for the title is kept when it fits the narrow card.
 	.wpdefcs-about .wpdefcs-about__title {
-		font-size: min(var(--wpdefcs-about-title-size, 99rem), clamp(1.85rem, 8.5cqi, 2.75rem));
+		font-size: min(var(--wpdefcs-about-title-size, 99rem), clamp(1.85rem, 8.5cqi, 2.75rem), calc(var(--wpdefcs-about-title-room, 92cqi) / (var(--wpdefcs-longest, 8) * 0.58)));
 	}
 
 	.wpdefcs-about .wpdefcs-about__highlight {
@@ -560,4 +573,11 @@ $about-fade: (0.3: 0.62, 0.6: 0.4, 0.85: 0.22, 1.1: 0.09, 1.35: 0);
 // block are placed by the block.
 .wpdefcs-about.wpdefcs-about.wpdefcs-about .wp-block-button {
 	margin-block-end: 0;
+}
+
+@include block-font("wpdefcs-about");
+
+// The title in a font of its own, when the owner chose one.
+.wpdefcs-about.wpdefcs-about--has-title-font .wpdefcs-about__title {
+	font-family: var(--wpdefcs-about-title-font);
 }

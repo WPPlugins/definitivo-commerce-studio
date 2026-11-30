@@ -25,7 +25,8 @@
 	// spacing and the background chosen for the block in the editor win.
 	:where(#{$b}) {
 		padding-block: clamp(2rem, 5vw, 4rem);
-		background-image: radial-gradient(ellipse 70% 55% at 50% 0%, color-mix(in srgb, var(--wpdefcs-accent, transparent) 9%, transparent), transparent 100%);
+		// --wpdefcs-glow is "none" when the owner turned the light off.
+		background-image: var(--wpdefcs-glow, radial-gradient(ellipse 70% 55% at 50% 0%, color-mix(in srgb, var(--wpdefcs-accent, transparent) 9%, transparent), transparent 100%));
 	}
 
 	// In the dark scheme the arrows of a row are the block's: a light arrow on
@@ -66,6 +67,11 @@
 		line-height: 1.15;
 		letter-spacing: -0.015em;
 		overflow-wrap: break-word;
+	}
+
+	// The title in a font of its own, when the owner chose one.
+	#{$b}#{$b}--has-header-title-font #{$b}__header-title {
+		font-family: var(--wpdefcs-header-title-font);
 	}
 
 	// The words of the title that take the accent.

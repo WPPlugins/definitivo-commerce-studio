@@ -34,7 +34,9 @@ final class Sheets {
 	 * The sheets: key, file. The key of a layout is its name.
 	 */
 	const FILES = array(
-		'split' => 'layout-split.css',
+		'split'     => 'layout-split.css',
+		'spotlight' => 'layout-spotlight.css',
+		'immersive' => 'layout-immersive.css',
 	);
 
 	/**

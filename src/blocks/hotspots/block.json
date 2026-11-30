@@ -2,7 +2,7 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "wpdefcs/hotspots",
-	"version": "1.0.1",
+	"version": "1.0.0",
 	"title": "Product Hotspots",
 	"category": "definitivo-commerce-studio",
 	"icon": "location",
@@ -67,9 +67,29 @@
 			"default": "",
 			"wpdefcsGroup": "content"
 		},
+		"showTitle": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "content"
+		},
+		"showDescription": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "content"
+		},
 		"imageId": {
 			"type": "integer",
 			"default": 0,
+			"wpdefcsGroup": "content"
+		},
+		"sampleImage": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "content"
+		},
+		"sampleAlt": {
+			"type": "string",
+			"default": "",
 			"wpdefcsGroup": "content"
 		},
 		"imageAlt": {
@@ -122,6 +142,11 @@
 			"wpdefcsGroup": "layout"
 		},
 		"labelSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"titleFont": {
 			"type": "string",
 			"default": "",
 			"wpdefcsGroup": "layout"
@@ -319,6 +344,21 @@
 			],
 			"default": "light",
 			"wpdefcsGroup": "color"
+		},
+		"showGlow": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "layout"
+		},
+		"paddingY": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"paddingX": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
 		}
 	},
 	"supports": {
@@ -335,7 +375,13 @@
 				"margin": false
 			}
 		},
-		"interactivity": true
+		"interactivity": true,
+		"typography": {
+			"__experimentalFontFamily": true,
+			"__experimentalDefaultControls": {
+				"fontFamily": true
+			}
+		}
 	},
 	"editorScript": "file:./index.js",
 	"editorStyle": "file:./index.css",

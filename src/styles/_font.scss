@@ -1,0 +1,13 @@
+// The font chosen for a block, in the Styles tab (the typography support of
+// WordPress): the class it gives the block sets the font of the block, and
+// what is inside inherits it. A theme names a font of its own for headings
+// and buttons, which would keep it: inside a block with a font chosen, or
+// inside a group with one, they take the font of the block too.
+// $root: the block's root class, without the dot.
+@mixin block-font($root) {
+
+	.#{$root}[class*="-font-family"] :is(h1, h2, h3, h4, h5, h6, .wp-element-button, button, input, select, textarea),
+	[class*="-font-family"] .#{$root} :is(h1, h2, h3, h4, h5, h6, .wp-element-button, button, input, select, textarea) {
+		font-family: inherit;
+	}
+}

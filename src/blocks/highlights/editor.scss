@@ -1,0 +1,81 @@
+// Preview: links are not followed inside the editor.
+.wpdefcs-highlights-editor a {
+	pointer-events: none;
+}
+
+// What the server says in the place of what is missing.
+.wpdefcs-highlights__notice {
+	padding: 1rem 1.25rem;
+	color: #1e1e1e;
+	font-size: 13px;
+	line-height: 1.5;
+	background: #f6f7f7;
+	border-left: 4px solid #757575;
+}
+
+.wpdefcs-highlights__notice p {
+	margin: 0;
+}
+
+// The sidebar: the fields of a panel, one under the other.
+.wpdefcs-highlights-fields {
+	display: grid;
+	gap: 1rem;
+}
+
+.wpdefcs-highlights-fields > * {
+	margin: 0;
+}
+
+// One highlight of the list of the sidebar.
+.wpdefcs-highlights-item {
+	display: grid;
+	gap: 0.5rem;
+	padding: 0.75rem;
+	border: 1px solid #e0e0e0;
+	border-radius: 4px;
+}
+
+.wpdefcs-highlights-actions {
+	display: flex;
+	gap: 0.25rem;
+	justify-content: flex-end;
+}
+
+// The block with nothing written: a drawing of the layout, in soft shapes,
+// and one line that says where the content is written.
+.wpdefcs-highlights-empty {
+	display: grid;
+	gap: 1rem;
+	padding: 1.5rem;
+	background: #f4f6fb;
+	border: 1px dashed #b9c4d8;
+	border-radius: 8px;
+}
+
+.wpdefcs-highlights-empty__drawing {
+	display: grid;
+	grid-template-columns: 1.25fr 1fr 1fr;
+	gap: 0.75rem;
+}
+
+.wpdefcs-highlights-empty__drawing span {
+	min-height: 3.5rem;
+	background: #dbe2f0;
+	border-radius: 6px;
+}
+
+.wpdefcs-highlights-empty__drawing .wpdefcs-highlights-empty__tall {
+	grid-row: span 2;
+}
+
+.wpdefcs-highlights-empty__hint {
+	margin: 0;
+	color: #1e1e1e;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.wpdefcs-highlights-empty__hint strong {
+	display: block;
+}

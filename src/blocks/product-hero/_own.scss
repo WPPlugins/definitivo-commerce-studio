@@ -64,6 +64,16 @@ $own: "#{$root}#{$root}#{$root}#{$root}#{$root}#{$root}";
 	}
 }
 
+// The font chosen for the title: one of the fonts of the site. A weight the
+// font does not have is not faked by the browser.
+@include own("title-font") {
+
+	.wpdefcs-product-hero__title {
+		font-family: var(--wpdefcs-hero-own-title-font);
+		font-synthesis: none;
+	}
+}
+
 @include own("subtitle-color") {
 
 	.wpdefcs-hero-subtitle {

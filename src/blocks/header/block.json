@@ -2,7 +2,7 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "wpdefcs/header",
-	"version": "1.0.1",
+	"version": "1.0.0",
 	"title": "Page Header",
 	"category": "definitivo-commerce-studio",
 	"icon": "menu",
@@ -106,12 +106,22 @@
 			"default": true,
 			"wpdefcsGroup": "layout"
 		},
+		"smoothScroll": {
+			"type": "boolean",
+			"default": true,
+			"wpdefcsGroup": "layout"
+		},
 		"backgroundOverlayStrength": {
 			"type": "integer",
 			"default": 0,
 			"wpdefcsGroup": "layout"
 		},
 		"brandSize": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"brandFont": {
 			"type": "string",
 			"default": "",
 			"wpdefcsGroup": "layout"
@@ -194,6 +204,16 @@
 			],
 			"default": "light",
 			"wpdefcsGroup": "color"
+		},
+		"paddingY": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
+		},
+		"paddingX": {
+			"type": "string",
+			"default": "",
+			"wpdefcsGroup": "layout"
 		}
 	},
 	"supports": {
@@ -208,6 +228,12 @@
 			"padding": false,
 			"__experimentalDefaultControls": {
 				"margin": false
+			}
+		},
+		"typography": {
+			"__experimentalFontFamily": true,
+			"__experimentalDefaultControls": {
+				"fontFamily": true
 			}
 		}
 	},

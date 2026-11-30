@@ -472,7 +472,7 @@ final class ProductScrolling {
 			'<section %1$s%2$s aria-roledescription="%3$s" aria-label="%4$s">%10$s%5$s<div class="%6$s__stage">%7$s</div>%8$s%9$s</section>',
 			get_block_wrapper_attributes(
 				array(
-					'class' => self::get_wrapper_classes( $design, $total ) . $width['class'] . ( Scheme::is_dark( $attributes ) ? ' ' . self::ROOT . '--scheme-dark' : '' ) . ( '' !== $backdrop ? ' ' . self::ROOT . '--has-backdrop' : '' ),
+					'class' => self::get_wrapper_classes( $design, $total ) . $width['class'] . ProductList::get_font_classes( $attributes, self::ROOT ) . ( Scheme::is_dark( $attributes ) ? ' ' . self::ROOT . '--scheme-dark' : '' ) . ( '' !== $backdrop ? ' ' . self::ROOT . '--has-backdrop' : '' ),
 					'style' => self::get_wrapper_style( $design, $total ) . self::get_design_style( $design ) . CssValue::declarations( ProductList::get_variables( $attributes ) + Backdrop::get_variables( $attributes ) ) . $width['style'],
 				)
 			),

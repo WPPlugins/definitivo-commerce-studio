@@ -12,7 +12,9 @@ use WPDef\CommerceStudio\Design\BlockWidth;
 use WPDef\CommerceStudio\Design\CssValue;
 use WPDef\CommerceStudio\Design\Design;
 use WPDef\CommerceStudio\Design\Scheme;
+use WPDef\CommerceStudio\Design\Spacing;
 use WPDef\CommerceStudio\EditorPreview;
+use WPDef\CommerceStudio\Fonts;
 use WPDef\CommerceStudio\Icons;
 
 defined( 'ABSPATH' ) || exit;
@@ -45,6 +47,12 @@ final class Comparison {
 	 * Root class of the block's markup.
 	 */
 	const ROOT = 'wpdefcs-comparison';
+
+	/**
+	 * The elements with a font of their own: the attribute and the name of the
+	 * element in the classes and the variables.
+	 */
+	const FONTS = array( 'titleFont' => 'title' );
 
 	/**
 	 * What is shown unless the block turns it off.
@@ -211,9 +219,13 @@ final class Comparison {
 			$design[ $name ] = in_array( $value, self::ALIGN_CHOICES, true ) ? $value : $default;
 		}
 
-		$design['colorScheme']  = Scheme::get( $attributes );
-		$design['backdrop']     = Backdrop::get_variables( $attributes );
-		$design['hasBackdrop']  = Backdrop::get_image_id( $attributes ) > 0;
+		$design['colorScheme'] = Scheme::get( $attributes );
+		$design['backdrop']    = Backdrop::get_variables( $attributes );
+		$design['spacing']     = Spacing::get_variables( $attributes, self::ROOT );
+		$design['fonts']       = Fonts::get( $attributes, self::FONTS );
+		$design['hasBackdrop'] = Backdrop::get_image_id( $attributes ) > 0;
+		// The soft light of the accent at the top of the block, until it is turned off.
+		$design['showGlow']     = false !== ( $attributes['showGlow'] ?? true );
 		$design['blockWidth']   = BlockWidth::get_block_width( $attributes['blockWidth'] ?? '' );
 		$design['contentWidth'] = BlockWidth::get_content_width( $attributes['contentWidth'] ?? '' );
 		$design['blockRadius']  = BlockWidth::get_radius( $attributes['blockRadius'] ?? '' );
@@ -330,6 +342,10 @@ final class Comparison {
 			$classes[] = $modifier . 'has-backdrop';
 		}
 
+		if ( ! $design['showGlow'] ) {
+			$classes[] = $modifier . 'no-glow';
+		}
+
 		if ( Scheme::is_dark( $design ) ) {
 			$classes[] = $modifier . 'scheme-dark';
 		}
@@ -355,7 +371,7 @@ final class Comparison {
 			$classes[] = $modifier . $element . '-' . $design[ $name ];
 		}
 
-		return implode( ' ', $classes );
+		return implode( ' ', array_merge( $classes, Fonts::classes( $design['fonts'], self::ROOT ) ) );
 	}
 
 	/**
@@ -420,7 +436,9 @@ final class Comparison {
 			$variables['--wpdefcs-comparison-content-width'] = $design['contentWidth'] . 'px';
 		}
 
-		return CssValue::declarations( $variables + $design['backdrop'] );
+		$variables = array_merge( $variables, Fonts::variables( $design['fonts'], self::ROOT ) );
+
+		return CssValue::declarations( $variables + $design['backdrop'] + $design['spacing'] );
 	}
 
 	/**
@@ -445,19 +463,20 @@ final class Comparison {
 			);
 		}
 
-		$title = self::clean_text( $heading['text'] ?? '' );
+		$title = Design::is_shown( $attributes, 'showTitle' ) ? self::clean_text( $heading['text'] ?? '' ) : '';
 
 		if ( '' !== $title ) {
 			$level = absint( $heading['level'] ?? 2 );
 			$html .= sprintf(
-				'<h%1$d class="%2$s__title">%3$s</h%1$d>',
+				'<h%1$d class="%2$s__title"%4$s>%3$s</h%1$d>',
 				$level >= 1 && $level <= 6 ? $level : 2,
 				self::ROOT,
-				self::highlight( $title, self::clean_text( $heading['highlight'] ?? '' ) )
+				self::highlight( $title, self::clean_text( $heading['highlight'] ?? '' ) ),
+				Words::get_style( $title )
 			);
 		}
 
-		$description = is_string( $attributes['description'] ?? null ) ? trim( sanitize_textarea_field( $attributes['description'] ) ) : '';
+		$description = Design::is_shown( $attributes, 'showDescription' ) ? is_string( $attributes['description'] ?? null ) ? trim( sanitize_textarea_field( $attributes['description'] ) ) : '' : '';
 
 		if ( '' !== $description ) {
 			$html .= sprintf( '<p class="%1$s__description">%2$s</p>', self::ROOT, nl2br( esc_html( $description ), false ) );

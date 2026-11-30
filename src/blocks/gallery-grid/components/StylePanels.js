@@ -1,10 +1,13 @@
-import { PanelBody, SelectControl } from '@wordpress/components';
+import { PanelBody, SelectControl, ToggleControl } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import { alignCenter, alignLeft, alignRight, Icon } from '@wordpress/icons';
 
 import BackdropPanel from '../../../editor/BackdropPanel';
+import GlowField from '../../../editor/GlowField';
 import SchemePanel from '../../../editor/SchemePanel';
+import SpacingPanel from '../../../editor/SpacingPanel';
 import { useDesignControls } from '../../../editor/design-controls';
+import FontField from '../../../editor/FontField';
 import {
 	BlockWidthField,
 	ContentWidthField,
@@ -64,11 +67,18 @@ export default function StylePanels( { attributes, setAttributes } ) {
 		length( name, CORNER_RADIUS, presets.fullRadius );
 
 	// The panel of an element; the corners come only for a box.
-	const element = ( title, { colors, size, radius, align, more } ) =>
+	const element = ( title, { colors, size, radius, align, more, font } ) =>
 		panel(
 			title,
 			<>
 				{ colors && colorList( colors ) }
+				{ font && (
+					<FontField
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						name={ font }
+					/>
+				) }
 				{ size && fontSize( size ) }
 				{ radius && radiusField( radius ) }
 				{ more }
@@ -227,12 +237,29 @@ export default function StylePanels( { attributes, setAttributes } ) {
 							setAttributes( { imageFit: value } )
 						}
 					/>
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __(
+							'Enlarge a photo when it is clicked',
+							'definitivo-commerce-studio'
+						) }
+						help={ __(
+							'The photo opens large over the page, with arrows to the other photos.',
+							'definitivo-commerce-studio'
+						) }
+						checked={ !! attributes.zoom }
+						onChange={ ( zoom ) => setAttributes( { zoom } ) }
+					/>
 				</div>
 			</PanelBody>
 			<PanelBody
 				title={ __( 'General colors', 'definitivo-commerce-studio' ) }
 				initialOpen={ false }
 			>
+				<GlowField
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+				/>
 				{ colorList( [
 					[
 						'accentColor',
@@ -248,6 +275,10 @@ export default function StylePanels( { attributes, setAttributes } ) {
 					)
 				) }
 			</PanelBody>
+			<SpacingPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+			/>
 			<BackdropPanel
 				attributes={ attributes }
 				setAttributes={ setAttributes }
@@ -269,6 +300,7 @@ export default function StylePanels( { attributes, setAttributes } ) {
 						__( 'Highlighted words', 'definitivo-commerce-studio' ),
 					],
 				],
+				font: 'titleFont',
 				size: 'titleSize',
 				align: 'titleAlign',
 			} ) }

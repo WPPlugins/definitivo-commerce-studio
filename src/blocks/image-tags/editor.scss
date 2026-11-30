@@ -1,0 +1,100 @@
+// Preview: a tag, and the seal, are dragged to their place on the photo.
+.wpdefcs-image-tags-editor [data-place] {
+	cursor: grab;
+	touch-action: none;
+	user-select: none;
+}
+
+.wpdefcs-image-tags-editor [data-place].is-dragged {
+	cursor: grabbing;
+}
+
+.wpdefcs-image-tags-editor__hint {
+	margin: 0.5rem 0 0;
+	color: #50575e;
+	font-size: 12px;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	line-height: 1.4;
+}
+
+// What the server says in the place of a block with nothing to show.
+.wpdefcs-image-tags__notice {
+	padding: 1rem 1.25rem;
+	color: #1e1e1e;
+	font-size: 13px;
+	line-height: 1.5;
+	background: #f6f7f7;
+	border-left: 4px solid #757575;
+}
+
+.wpdefcs-image-tags__notice p {
+	margin: 0;
+}
+
+// The sidebar: the fields of a panel, one under the other.
+.wpdefcs-image-tags-fields {
+	display: grid;
+	gap: 1rem;
+}
+
+.wpdefcs-image-tags-fields > * {
+	margin: 0;
+}
+
+.wpdefcs-image-tags-actions {
+	display: flex;
+	justify-content: flex-end;
+}
+
+// The block with nothing chosen: a drawing of the photo with its tags, in
+// soft shapes, and one line that says where the content goes.
+.wpdefcs-image-tags-empty {
+	display: grid;
+	gap: 1rem;
+	padding: 1.5rem;
+	background: #f4f6fb;
+	border: 1px dashed #b9c4d8;
+	border-radius: 8px;
+}
+
+.wpdefcs-image-tags-empty__photo {
+	position: relative;
+	aspect-ratio: 4 / 3;
+	background: #cfd8e6;
+	border-radius: 6px;
+}
+
+.wpdefcs-image-tags-empty__photo span {
+	position: absolute;
+	width: 30%;
+	height: 1.1rem;
+	background: #fff;
+	border-radius: 999px;
+}
+
+.wpdefcs-image-tags-empty__photo span:nth-child(1) {
+	inset-block-start: 14%;
+	inset-inline-start: 6%;
+}
+
+.wpdefcs-image-tags-empty__photo span:nth-child(2) {
+	inset-block-start: 48%;
+	inset-inline-end: 6%;
+	background: #9fb0c9;
+}
+
+.wpdefcs-image-tags-empty__photo span:nth-child(3) {
+	inset-block-end: 14%;
+	inset-inline-start: 8%;
+}
+
+.wpdefcs-image-tags-empty__hint {
+	margin: 0;
+	color: #1e1e1e;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.wpdefcs-image-tags-empty__hint strong {
+	display: block;
+}

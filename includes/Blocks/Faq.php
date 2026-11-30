@@ -11,11 +11,16 @@ use WPDef\CommerceStudio\Design\Backdrop;
 use WPDef\CommerceStudio\Design\BlockWidth;
 use WPDef\CommerceStudio\Design\CssValue;
 use WPDef\CommerceStudio\Design\Design;
+use WPDef\CommerceStudio\Design\Picture;
 use WPDef\CommerceStudio\Design\Placeholder;
 use WPDef\CommerceStudio\Design\Scheme;
+use WPDef\CommerceStudio\Design\Spacing;
 use WPDef\CommerceStudio\EditorPreview;
+use WPDef\CommerceStudio\Fonts;
 use WPDef\CommerceStudio\Icons;
+use WPDef\CommerceStudio\ProductContent;
 use WPDef\CommerceStudio\ProductMarkup;
+use WPDef\CommerceStudio\ProductSource;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -71,9 +76,21 @@ final class Faq {
 		'labelAlign'       => array( 'label', 'start' ),
 		'titleAlign'       => array( 'title', 'start' ),
 		'descriptionAlign' => array( 'description', 'start' ),
+		'stripAlign'       => array( 'strip', 'start' ),
 	);
 
 	const ALIGN_CHOICES = array( 'start', 'center', 'end' );
+
+	/**
+	 * The element that may have a font of its own: the name its class has by
+	 * the attribute that keeps the slug of the font.
+	 */
+	const FONTS = array( 'titleFont' => 'title' );
+
+	/**
+	 * The weights of the title; none is the one of the block.
+	 */
+	const TITLE_WEIGHTS = array( '', '400', '500', '600', '700', '800', '900' );
 
 	/**
 	 * The sizes of each element (its text, its corners when it is a box, and
@@ -152,6 +169,14 @@ final class Faq {
 		$list       = self::render_list( $items, $design );
 		$strip      = self::render_strip( (array) ( $attributes['strip'] ?? array() ) );
 
+		// The questions of a product that has none, or of no product: visitors
+		// get nothing, and the editor is told where they are written.
+		if ( ProductSource::is_on( $attributes ) && array() === $items ) {
+			return $is_preview
+				? self::render_notice( ProductSource::get_notice( $attributes, __( 'This product has no questions yet. Write them in the Commerce Studio tab of the product, in the store.', 'definitivo-commerce-studio' ) ) )
+				: '';
+		}
+
 		// Nothing written: visitors get nothing, and the editor is told where
 		// the content goes.
 		if ( '' === $top && '' === $list && '' === $strip ) {
@@ -219,9 +244,15 @@ final class Faq {
 			$design[ $name ] = in_array( $value, self::ALIGN_CHOICES, true ) ? $value : $default;
 		}
 
-		$design['colorScheme']  = Scheme::get( $attributes );
-		$design['backdrop']     = Backdrop::get_variables( $attributes );
-		$design['hasBackdrop']  = Backdrop::get_image_id( $attributes ) > 0;
+		$weight                = $attributes['titleWeight'] ?? '';
+		$design['titleWeight'] = in_array( $weight, self::TITLE_WEIGHTS, true ) ? $weight : '';
+		$design['fonts']       = Fonts::get( $attributes, self::FONTS );
+		$design['colorScheme'] = Scheme::get( $attributes );
+		$design['backdrop']    = Backdrop::get_variables( $attributes );
+		$design['spacing']     = Spacing::get_variables( $attributes, self::ROOT );
+		$design['hasBackdrop'] = Backdrop::get_image_id( $attributes ) > 0;
+		// The soft light of the accent at the top of the block, until it is turned off.
+		$design['showGlow']     = false !== ( $attributes['showGlow'] ?? true );
 		$design['blockWidth']   = BlockWidth::get_block_width( $attributes['blockWidth'] ?? '' );
 		$design['contentWidth'] = BlockWidth::get_content_width( $attributes['contentWidth'] ?? '' );
 		$design['blockRadius']  = BlockWidth::get_radius( $attributes['blockRadius'] ?? '' );
@@ -306,15 +337,27 @@ final class Faq {
 
 	/**
 	 * The questions that have an answer, in order: the question, the answer
-	 * as escaped markup (to be drawn) and as plain text.
+	 * as escaped markup (to be drawn) and as plain text. They are the ones
+	 * written in the block, or the ones a product keeps in its data
+	 * (ProductContent), the first of which starts open.
 	 *
 	 * @param array $attributes Block attributes.
 	 * @return array<int, array{question: string, answer: string, text: string, open: bool}>
 	 */
 	public static function get_items( array $attributes ): array {
-		$items = array();
+		$items  = array();
+		$source = (array) ( $attributes['items'] ?? array() );
 
-		foreach ( (array) ( $attributes['items'] ?? array() ) as $item ) {
+		if ( ProductSource::is_on( $attributes ) ) {
+			$product = ProductSource::get_product( $attributes );
+			$source  = $product ? ProductContent::get_questions( $product->get_id() ) : array();
+
+			if ( isset( $source[0] ) ) {
+				$source[0]['open'] = true;
+			}
+		}
+
+		foreach ( $source as $item ) {
 			$question = is_array( $item ) ? self::clean_text( $item['question'] ?? '' ) : '';
 			$answer   = is_array( $item ) ? self::clean_paragraph( $item['answer'] ?? '' ) : '';
 
@@ -355,6 +398,10 @@ final class Faq {
 			$classes[] = $modifier . 'has-backdrop';
 		}
 
+		if ( ! $design['showGlow'] ) {
+			$classes[] = $modifier . 'no-glow';
+		}
+
 		if ( Scheme::is_dark( $design ) ) {
 			$classes[] = $modifier . 'scheme-dark';
 		}
@@ -373,7 +420,11 @@ final class Faq {
 			$classes[] = $modifier . $element . '-' . $design[ $name ];
 		}
 
-		return implode( ' ', $classes );
+		if ( '' !== $design['titleWeight'] ) {
+			$classes[] = $modifier . 'has-title-weight';
+		}
+
+		return implode( ' ', array_merge( $classes, Fonts::classes( $design['fonts'], self::ROOT ) ) );
 	}
 
 	/**
@@ -398,7 +449,12 @@ final class Faq {
 				)
 			)
 		);
+		$variables = array_merge( $variables, Fonts::variables( $design['fonts'], self::ROOT ) );
 		$theme     = Scheme::get_theme( $design );
+
+		if ( '' !== $design['titleWeight'] ) {
+			$variables['--wpdefcs-faq-title-weight'] = $design['titleWeight'];
+		}
 
 		$variables['--wpdefcs-faq-paper'] = $theme['paper'];
 
@@ -424,7 +480,7 @@ final class Faq {
 			$variables['--wpdefcs-faq-content-width'] = $design['contentWidth'] . 'px';
 		}
 
-		return CssValue::declarations( $variables + $design['backdrop'] );
+		return CssValue::declarations( $variables + $design['backdrop'] + $design['spacing'] );
 	}
 
 	/**
@@ -474,19 +530,20 @@ final class Faq {
 			);
 		}
 
-		$title = self::clean_text( $heading['text'] ?? '' );
+		$title = Design::is_shown( $attributes, 'showTitle' ) ? self::clean_text( $heading['text'] ?? '' ) : '';
 
 		if ( '' !== $title ) {
 			$level = absint( $heading['level'] ?? 2 );
 			$html .= sprintf(
-				'<h%1$d class="%2$s__title">%3$s</h%1$d>',
+				'<h%1$d class="%2$s__title"%4$s>%3$s</h%1$d>',
 				$level >= 1 && $level <= 6 ? $level : 2,
 				self::ROOT,
-				self::highlight( $title, self::clean_text( $heading['highlight'] ?? '' ) )
+				self::highlight( $title, self::clean_text( $heading['highlight'] ?? '' ) ),
+				Words::get_style( $title )
 			);
 		}
 
-		$description = self::clean_paragraph( $attributes['description'] ?? '' );
+		$description = Design::is_shown( $attributes, 'showDescription' ) ? self::clean_paragraph( $attributes['description'] ?? '' ) : '';
 
 		if ( '' !== $description ) {
 			$html .= sprintf( '<p class="%1$s__description">%2$s</p>', self::ROOT, $description );
@@ -534,11 +591,11 @@ final class Faq {
 		$image_id = absint( $attributes['imageId'] ?? 0 );
 
 		// No photo yet: the drawing that stands for it, in its place.
-		if ( ! $image_id || ! wp_attachment_is_image( $image_id ) ) {
+		if ( ! $image_id || ! Picture::is_image( $image_id ) ) {
 			return $has_place ? sprintf( '<div class="%1$s__media">%2$s</div>', self::ROOT, Placeholder::render( self::ROOT . '__photo' ) ) : '';
 		}
 
-		$image = wp_get_attachment_image(
+		$image = Picture::get_image(
 			$image_id,
 			'large',
 			false,

@@ -199,40 +199,50 @@ export function ScrollingHeader( { attributes, setAttributes } ) {
 			style={ style }
 		>
 			<div className="wpdefcs-product-scrolling__header-text">
-				{ '' !== ( attributes.headerLabel ?? '' ).trim() && (
-					<p className="wpdefcs-product-scrolling__header-label">
-						{ attributes.headerLabel }
-					</p>
+				{ false !== attributes.showHeaderLabel &&
+					'' !== ( attributes.headerLabel ?? '' ).trim() && (
+						<p className="wpdefcs-product-scrolling__header-label">
+							{ attributes.headerLabel }
+						</p>
+					) }
+				{ false !== attributes.showTitle && (
+					<RichText
+						tagName={ headingTag }
+						className="wpdefcs-product-scrolling__header-title"
+						aria-label={ __(
+							'Title',
+							'definitivo-commerce-studio'
+						) }
+						placeholder={ __(
+							'Add a title…',
+							'definitivo-commerce-studio'
+						) }
+						value={ title }
+						allowedFormats={ TITLE_FORMATS }
+						onChange={ ( value ) =>
+							setAttributes( { title: value } )
+						}
+					/>
 				) }
-				<RichText
-					tagName={ headingTag }
-					className="wpdefcs-product-scrolling__header-title"
-					aria-label={ __( 'Title', 'definitivo-commerce-studio' ) }
-					placeholder={ __(
-						'Add a title…',
-						'definitivo-commerce-studio'
-					) }
-					value={ title }
-					allowedFormats={ TITLE_FORMATS }
-					onChange={ ( value ) => setAttributes( { title: value } ) }
-				/>
-				<RichText
-					tagName="p"
-					className="wpdefcs-product-scrolling__header-subtitle"
-					aria-label={ __(
-						'Subtitle',
-						'definitivo-commerce-studio'
-					) }
-					placeholder={ __(
-						'Add a subtitle…',
-						'definitivo-commerce-studio'
-					) }
-					value={ subtitle }
-					allowedFormats={ HEADING_FORMATS }
-					onChange={ ( value ) =>
-						setAttributes( { subtitle: value } )
-					}
-				/>
+				{ false !== attributes.showSubtitle && (
+					<RichText
+						tagName="p"
+						className="wpdefcs-product-scrolling__header-subtitle"
+						aria-label={ __(
+							'Subtitle',
+							'definitivo-commerce-studio'
+						) }
+						placeholder={ __(
+							'Add a subtitle…',
+							'definitivo-commerce-studio'
+						) }
+						value={ subtitle }
+						allowedFormats={ HEADING_FORMATS }
+						onChange={ ( value ) =>
+							setAttributes( { subtitle: value } )
+						}
+					/>
+				) }
 			</div>
 			{ 'none' !== viewAllType && (
 				<div className="wpdefcs-product-scrolling__header-end">

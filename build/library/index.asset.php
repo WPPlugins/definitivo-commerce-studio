@@ -5,6 +5,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 return array(
 	'dependencies' => array(
 		'react-jsx-runtime',
+		'wp-api-fetch',
 		'wp-block-editor',
 		'wp-blocks',
 		'wp-components',
@@ -16,5 +17,5 @@ return array(
 		'wp-i18n',
 		'wp-primitives'
 	),
-	'version' => 'ac0e3c50446db7b9046e'
+	'version' => '44ea3d4c70c9f123dec9'
 );

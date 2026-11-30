@@ -12,9 +12,12 @@ use WPDef\CommerceStudio\Design\Backdrop;
 use WPDef\CommerceStudio\Design\BlockWidth;
 use WPDef\CommerceStudio\Design\CssValue;
 use WPDef\CommerceStudio\Design\Design;
+use WPDef\CommerceStudio\Design\Picture;
 use WPDef\CommerceStudio\Design\Placeholder;
 use WPDef\CommerceStudio\Design\Scheme;
+use WPDef\CommerceStudio\Design\Spacing;
 use WPDef\CommerceStudio\EditorPreview;
+use WPDef\CommerceStudio\Fonts;
 use WPDef\CommerceStudio\Icons;
 use WPDef\CommerceStudio\ProductMarkup;
 
@@ -40,6 +43,12 @@ final class About {
 	 * Root class of the block's markup.
 	 */
 	const ROOT = 'wpdefcs-about';
+
+	/**
+	 * The elements with a font of their own: the attribute and the name of the
+	 * element in the classes and the variables.
+	 */
+	const FONTS = array( 'titleFont' => 'title' );
 
 	/**
 	 * Allowed values for the enumerated design attributes, default first.
@@ -250,6 +259,8 @@ final class About {
 		$design['overlayStrength'] = is_numeric( $strength ) ? (int) round( min( 100, max( 0, (float) $strength ) ) ) : self::OVERLAY_DEFAULT;
 
 		$design['colorScheme']  = Scheme::get( $attributes );
+		$design['spacing']      = Spacing::get_variables( $attributes, self::ROOT );
+		$design['fonts']        = Fonts::get( $attributes, self::FONTS );
 		$design['blockWidth']   = self::get_block_width( $attributes['blockWidth'] ?? '' );
 		$design['contentWidth'] = self::get_content_width( $attributes['contentWidth'] ?? '' );
 		$design['blockRadius']  = self::get_block_radius( $attributes['blockRadius'] ?? '' );
@@ -359,7 +370,7 @@ final class About {
 			$classes[] = $modifier . 'dividers';
 		}
 
-		return implode( ' ', $classes );
+		return implode( ' ', array_merge( $classes, Fonts::classes( $design['fonts'], self::ROOT ) ) );
 	}
 
 	/**
@@ -421,7 +432,9 @@ final class About {
 			$variables['--wpdefcs-about-content-width'] = $design['contentWidth'] . 'px';
 		}
 
-		return CssValue::declarations( $variables );
+		$variables = array_merge( $variables, Fonts::variables( $design['fonts'], self::ROOT ) );
+
+		return CssValue::declarations( $variables + $design['spacing'] );
 	}
 
 	/**
@@ -483,11 +496,11 @@ final class About {
 	private static function render_media( array $attributes, array $design ): string {
 		$image_id = absint( $attributes['imageId'] ?? 0 );
 
-		if ( ! $image_id || ! wp_attachment_is_image( $image_id ) ) {
+		if ( ! $image_id || ! Picture::is_image( $image_id ) ) {
 			return '';
 		}
 
-		$image = wp_get_attachment_image(
+		$image = Picture::get_image(
 			$image_id,
 			self::IMAGE_SIZE,
 			false,
@@ -534,8 +547,8 @@ final class About {
 	 */
 	private static function render_content( array $attributes ): string {
 		return self::render_label( (array) ( $attributes['label'] ?? array() ) )
-			. self::render_heading( (array) ( $attributes['heading'] ?? array() ) )
-			. self::render_description( $attributes['description'] ?? '' )
+			. ( Design::is_shown( $attributes, 'showTitle' ) ? self::render_heading( (array) ( $attributes['heading'] ?? array() ) ) : '' )
+			. ( Design::is_shown( $attributes, 'showDescription' ) ? self::render_description( $attributes['description'] ?? '' ) : '' )
 			. self::render_features( (array) ( $attributes['features'] ?? array() ) )
 			. self::render_highlight( (array) ( $attributes['highlight'] ?? array() ) )
 			. self::render_buttons( (array) ( $attributes['buttons'] ?? array() ) );
@@ -578,7 +591,7 @@ final class About {
 		$level = absint( $heading['level'] ?? 2 );
 		$level = $level >= 1 && $level <= 6 ? $level : 2;
 
-		return sprintf( '<h%1$d class="%2$s__title">%3$s</h%1$d>', $level, self::ROOT, esc_html( $text ) );
+		return sprintf( '<h%1$d class="%2$s__title"%4$s>%3$s</h%1$d>', $level, self::ROOT, esc_html( $text ), Words::get_style( $text ) );
 	}
 
 	/**
@@ -661,7 +674,7 @@ final class About {
 	/**
 	 * The buttons: the first one filled, with its icon after the text, and the
 	 * second an outline, with its icon before. A button needs a text and an
-	 * address; without either it is not drawn.
+	 * address; without either, or with its switch off, it is not drawn.
 	 *
 	 * They have the markup of the core Button block, so the theme gives them
 	 * its shape and type; the colors are the block's.
@@ -678,7 +691,7 @@ final class About {
 			$text    = is_array( $button ) ? self::clean_text( $button['text'] ?? '', self::MAX_SHORT_TEXT ) : '';
 			$url     = is_array( $button ) ? esc_url( (string) ( $button['url'] ?? '' ) ) : '';
 
-			if ( '' === $text || '' === $url ) {
+			if ( '' === $text || '' === $url || ! self::is_on( $button ) ) {
 				continue;
 			}
 

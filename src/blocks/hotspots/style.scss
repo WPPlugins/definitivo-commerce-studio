@@ -1,5 +1,6 @@
 @use "../../styles/backdrop" as *;
 @use "../../styles/placeholder" as *;
+@use "../../styles/font" as *;
 
 // The Product Hotspots block: a heading over a photo of the product with
 // numbered points on it, the names of the points and the panel of the open
@@ -54,6 +55,12 @@
 		var(--wpdefcs-hotspots-surface);
 }
 
+// With the light turned off the background is one flat color: no seam under
+// a title of the page or inside a column.
+.wpdefcs-hotspots--no-glow > .wpdefcs-hotspots__panel {
+	background: var(--wpdefcs-hotspots-surface);
+}
+
 @include backdrop("wpdefcs-hotspots", "wpdefcs-hotspots__panel", var(--wpdefcs-hotspots-surface));
 
 // A block with a width of its own: as wide as that at most, centered, with
@@ -77,14 +84,14 @@
 	// The room at the sides of the content, which is outside its width: the
 	// content is as wide as the owner says, and starts where the content of the
 	// other blocks of the page does.
-	--wpdefcs-hotspots-side: clamp(1.25rem, 4cqi, 2.5rem);
+	--wpdefcs-hotspots-side: var(--wpdefcs-hotspots-pad-x, clamp(1.25rem, 4cqi, 2.5rem));
 
 	box-sizing: border-box;
 	container-type: inline-size;
 	container-name: wpdefcs-hotspots-shell;
 	width: 100%;
 	margin-inline: auto;
-	padding: clamp(2.5rem, 6cqi, 4.5rem) var(--wpdefcs-hotspots-side);
+	padding: var(--wpdefcs-hotspots-pad-y, clamp(2.5rem, 6cqi, 4.5rem)) var(--wpdefcs-hotspots-side);
 }
 
 .wpdefcs-hotspots--content-capped .wpdefcs-hotspots__shell {
@@ -129,7 +136,9 @@
 	align-self: stretch;
 	margin-block-start: 1rem;
 	color: var(--wpdefcs-hotspots-title-color, var(--wpdefcs-hotspots-ink));
-	font-size: var(--wpdefcs-hotspots-title-size, clamp(1.9rem, 4.2cqi, 3.25rem));
+	// Never so large that the longest word of the title does not fit in a
+	// line: a word is never broken in the middle (Words on the server).
+	font-size: min(var(--wpdefcs-hotspots-title-size, clamp(1.9rem, 4.2cqi, 3.25rem)), calc(var(--wpdefcs-hotspots-title-room, 92cqi) / (var(--wpdefcs-longest, 8) * 0.58)));
 	font-weight: 700;
 	line-height: 1.12;
 	letter-spacing: -0.02em;
@@ -566,3 +575,13 @@
 	max-height: none;
 	aspect-ratio: 4 / 3;
 }
+
+// The font chosen for the title (Fonts on the server): one of the fonts of
+// the site. It wins over the font of the block, whose rule comes next. A
+// weight the font does not have is not faked by the browser.
+.wpdefcs-hotspots.wpdefcs-hotspots.wpdefcs-hotspots--has-title-font .wpdefcs-hotspots__title {
+	font-family: var(--wpdefcs-hotspots-title-font);
+	font-synthesis: none;
+}
+
+@include block-font("wpdefcs-hotspots");

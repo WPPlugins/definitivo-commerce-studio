@@ -1,4 +1,6 @@
 @use "../../styles/backdrop" as *;
+@use "../../styles/zoom";
+@use "../../styles/font" as *;
 
 // The Grid Gallery block: a heading over the photos of a product in a grid,
 // each with a caption under it.
@@ -63,6 +65,12 @@
 		var(--wpdefcs-gallery-grid-surface);
 }
 
+// With the light turned off the background is one flat color: no seam under
+// a title of the page or inside a column.
+.wpdefcs-gallery-grid--no-glow > .wpdefcs-gallery-grid__panel {
+	background: var(--wpdefcs-gallery-grid-surface);
+}
+
 @include backdrop("wpdefcs-gallery-grid", "wpdefcs-gallery-grid__panel", var(--wpdefcs-gallery-grid-surface));
 
 // A block with a width of its own: as wide as that at most, centered, with
@@ -86,14 +94,14 @@
 	// The room at the sides of the content, which is outside its width: the
 	// content is as wide as the owner says, and starts where the content of the
 	// other blocks of the page does.
-	--wpdefcs-gallery-grid-side: clamp(1.25rem, 4cqi, 2.5rem);
+	--wpdefcs-gallery-grid-side: var(--wpdefcs-gallery-grid-pad-x, clamp(1.25rem, 4cqi, 2.5rem));
 
 	box-sizing: border-box;
 	container-type: inline-size;
 	container-name: wpdefcs-gallery-grid-shell;
 	width: 100%;
 	margin-inline: auto;
-	padding: clamp(2.5rem, 6cqi, 4.5rem) var(--wpdefcs-gallery-grid-side);
+	padding: var(--wpdefcs-gallery-grid-pad-y, clamp(2.5rem, 6cqi, 4.5rem)) var(--wpdefcs-gallery-grid-side);
 }
 
 .wpdefcs-gallery-grid--content-capped .wpdefcs-gallery-grid__shell {
@@ -138,7 +146,9 @@
 	align-self: stretch;
 	margin-block-start: 1rem;
 	color: var(--wpdefcs-gallery-grid-title-color, var(--wpdefcs-gallery-grid-ink));
-	font-size: var(--wpdefcs-gallery-grid-title-size, clamp(1.9rem, 4.2cqi, 3.25rem));
+	// Never so large that the longest word of the title does not fit in a
+	// line: a word is never broken in the middle (Words on the server).
+	font-size: min(var(--wpdefcs-gallery-grid-title-size, clamp(1.9rem, 4.2cqi, 3.25rem)), calc(var(--wpdefcs-gallery-grid-title-room, 92cqi) / (var(--wpdefcs-longest, 8) * 0.58)));
 	font-weight: 700;
 	line-height: 1.12;
 	letter-spacing: -0.02em;
@@ -367,3 +377,25 @@
 		border-color: CanvasText;
 	}
 }
+
+// A card whose photo opens large when it is clicked takes, under the pointer,
+// a border in the accent of the block around the whole of it
+// (styles/_zoom.scss).
+// The card has a line of its own, so the corner inside it is that much smaller.
+.wpdefcs-gallery-grid .wpdefcs-gallery-grid__card.wpdefcs-zoom-card {
+	--wpdefcs-zoom-accent: var(--wpdefcs-gallery-grid-accent);
+}
+
+.wpdefcs-gallery-grid__card.wpdefcs-zoom-card::after {
+	border-radius: max(0px, calc(var(--wpdefcs-gallery-grid-radius) - 1px));
+}
+
+// The font chosen for the title (Fonts on the server): one of the fonts of
+// the site. It wins over the font of the block, whose rule comes next. A
+// weight the font does not have is not faked by the browser.
+.wpdefcs-gallery-grid.wpdefcs-gallery-grid.wpdefcs-gallery-grid--has-title-font .wpdefcs-gallery-grid__title {
+	font-family: var(--wpdefcs-gallery-grid-title-font);
+	font-synthesis: none;
+}
+
+@include block-font("wpdefcs-gallery-grid");

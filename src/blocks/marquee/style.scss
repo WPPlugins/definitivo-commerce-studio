@@ -1,0 +1,273 @@
+// The Text Marquee block: a band of short phrases, with a mark between them,
+// that runs across the page without stopping, or stands still.
+
+// Three boxes, one inside the other, as in the blocks of the free plugin:
+// - the root is the room the block has (full by its alignment);
+// - the panel is the band as it is seen: the full width, or as wide as the
+//   owner says, centered. The background fills it;
+// - the shell is how wide the phrases are, centered in the panel.
+
+// The colors run on CSS variables the server sets on the root. Until the owner
+// chooses them, the band is the reverse of the page: the color of the text is
+// its background.
+.wpdefcs-marquee {
+	--wpdefcs-marquee-surface: currentcolor;
+	--wpdefcs-marquee-ink: #fff;
+	--wpdefcs-marquee-separator: color-mix(in srgb, var(--wpdefcs-marquee-ink) 62%, var(--wpdefcs-marquee-surface));
+	--wpdefcs-marquee-gap: clamp(1rem, 2.4cqi, 1.75rem);
+	--wpdefcs-marquee-padding: 0.9rem;
+	--wpdefcs-marquee-text-size: clamp(0.8125rem, 1.1cqi, 0.9375rem);
+	--wpdefcs-marquee-icon-size: 1em;
+	--wpdefcs-marquee-duration: 40s;
+
+	box-sizing: border-box;
+	container-type: inline-size;
+}
+
+// The block never grows past its parent, except when it is full or wide.
+.wpdefcs-marquee:where(:not(.alignfull, .alignwide)) {
+	max-width: 100%;
+}
+
+.wpdefcs-marquee__panel {
+	position: relative;
+	box-sizing: border-box;
+	overflow: clip;
+	color: var(--wpdefcs-marquee-ink);
+	background: var(--wpdefcs-marquee-surface);
+}
+
+// A band with a width of its own: as wide as that at most, centered, with
+// corners where it does not touch the edge of its room.
+.wpdefcs-marquee--block-capped > .wpdefcs-marquee__panel {
+	max-inline-size: min(100%, var(--wpdefcs-marquee-block-width));
+	margin-inline: auto;
+	border-radius: max(clamp(0px, calc((100cqi - var(--wpdefcs-marquee-block-width)) * 999), var(--wpdefcs-marquee-block-radius, 1.5rem)), min(var(--wpdefcs-marquee-block-radius, 1.5rem), max(0px, calc((100vw - 100cqi - 1.5rem) * 4))));
+}
+
+// The full width with the corners its owner chose, for a band with room at
+// its sides.
+.wpdefcs-marquee--block-rounded,
+.wpdefcs-marquee--block-rounded > .wpdefcs-marquee__panel {
+	border-radius: var(--wpdefcs-marquee-block-radius);
+}
+
+.wpdefcs-marquee__shell {
+	position: relative;
+	box-sizing: border-box;
+	width: 100%;
+	margin-inline: auto;
+	padding-block: var(--wpdefcs-marquee-padding);
+	overflow: clip;
+}
+
+.wpdefcs-marquee--content-capped .wpdefcs-marquee__shell {
+	max-inline-size: var(--wpdefcs-marquee-content-width);
+}
+
+// A row of phrases. The selectors have the root, so the list of a theme (its
+// bullets, its margins) does not reach them.
+.wpdefcs-marquee .wpdefcs-marquee__row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35em var(--wpdefcs-marquee-gap);
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0 clamp(1rem, 4cqi, 2.5rem);
+	list-style: none;
+}
+
+.wpdefcs-marquee .wpdefcs-marquee__item {
+	display: flex;
+	gap: var(--wpdefcs-marquee-gap);
+	align-items: center;
+	margin: 0;
+	padding: 0;
+	font-weight: 700;
+	font-size: var(--wpdefcs-marquee-text-size);
+	line-height: 1.3;
+	letter-spacing: 0.01em;
+	overflow-wrap: break-word;
+}
+
+.wpdefcs-marquee--uppercase .wpdefcs-marquee__item {
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+// The mark after each phrase: an icon, or a dot.
+.wpdefcs-marquee__mark {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	color: var(--wpdefcs-marquee-separator);
+	font-size: var(--wpdefcs-marquee-icon-size);
+}
+
+.wpdefcs-marquee__mark--dot::before {
+	display: block;
+	width: 0.4em;
+	height: 0.4em;
+	background: currentcolor;
+	border-radius: 50%;
+	content: "";
+}
+
+// A band that stands still has no mark after its last phrase.
+.wpdefcs-marquee--still .wpdefcs-marquee__item:last-child .wpdefcs-marquee__mark {
+	display: none;
+}
+
+// On a narrow band the phrases that stand still are one under the other,
+// with no mark, which would be left alone at the end of a line.
+@container (max-width: 37.5rem) {
+
+	.wpdefcs-marquee--still .wpdefcs-marquee__row {
+		flex-direction: column;
+	}
+
+	.wpdefcs-marquee--still .wpdefcs-marquee__item {
+		text-align: center;
+	}
+
+	.wpdefcs-marquee--still .wpdefcs-marquee__mark {
+		display: none;
+	}
+}
+
+// The band that runs: two rows side by side, each as wide as the band at
+// least and never broken in lines, which move by the length of one row. When
+// the first has left, the second is where the first was, and it starts again.
+.wpdefcs-marquee__track {
+	display: flex;
+}
+
+.wpdefcs-marquee--moving .wpdefcs-marquee__row {
+	flex: none;
+	flex-wrap: nowrap;
+	justify-content: space-around;
+	min-inline-size: 100%;
+	padding-inline: calc(var(--wpdefcs-marquee-gap) / 2);
+	animation: wpdefcs-marquee-run var(--wpdefcs-marquee-duration) linear infinite;
+}
+
+.wpdefcs-marquee--moving .wpdefcs-marquee__item {
+	flex: none;
+	white-space: nowrap;
+}
+
+.wpdefcs-marquee--to-right .wpdefcs-marquee__row {
+	animation-direction: reverse;
+}
+
+@keyframes wpdefcs-marquee-run {
+
+	from {
+		transform: translateX(0);
+	}
+
+	to {
+		transform: translateX(-100%);
+	}
+}
+
+// It stops under the pointer, while something in it has the focus and when
+// its button is on.
+.wpdefcs-marquee__shell:hover .wpdefcs-marquee__row,
+.wpdefcs-marquee__shell:focus-within .wpdefcs-marquee__row,
+.wpdefcs-marquee__pause:checked ~ .wpdefcs-marquee__track .wpdefcs-marquee__row {
+	animation-play-state: paused;
+}
+
+// The button that stops the band: a checkbox, which works with no script. The
+// box itself is not seen (it keeps its place in the order of the keyboard);
+// what is seen is its label, at the end of the band, when the pointer is over
+// the band or the box has the focus.
+.wpdefcs-marquee__pause {
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-end: 0.5rem;
+	z-index: 2;
+	width: 1.75rem;
+	height: 1.75rem;
+	margin: 0;
+	transform: translateY(-50%);
+	opacity: 0;
+	cursor: pointer;
+}
+
+.wpdefcs-marquee__pause-button {
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-end: 0.5rem;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 1.75rem;
+	height: 1.75rem;
+	color: var(--wpdefcs-marquee-surface);
+	font-size: 0.875rem;
+	background: var(--wpdefcs-marquee-ink);
+	border-radius: 50%;
+	transform: translateY(-50%);
+	opacity: 0;
+	transition: opacity 0.15s ease;
+	pointer-events: none;
+}
+
+.wpdefcs-marquee__shell:hover .wpdefcs-marquee__pause-button,
+.wpdefcs-marquee__pause:focus-visible + .wpdefcs-marquee__pause-button,
+.wpdefcs-marquee__pause:checked + .wpdefcs-marquee__pause-button {
+	opacity: 1;
+}
+
+.wpdefcs-marquee__pause:focus-visible + .wpdefcs-marquee__pause-button {
+	outline: 2px solid var(--wpdefcs-marquee-ink);
+	outline-offset: 2px;
+}
+
+.wpdefcs-marquee__pause-icon--play,
+.wpdefcs-marquee__pause:checked + .wpdefcs-marquee__pause-button .wpdefcs-marquee__pause-icon--pause {
+	display: none;
+}
+
+.wpdefcs-marquee__pause:checked + .wpdefcs-marquee__pause-button .wpdefcs-marquee__pause-icon--play {
+	display: block;
+}
+
+// A visitor who asked for less motion gets the band that stands still: the
+// phrases once, in the middle, in as many lines as they need.
+@media (prefers-reduced-motion: reduce) {
+
+	.wpdefcs-marquee--moving .wpdefcs-marquee__row {
+		flex: 1 1 auto;
+		flex-wrap: wrap;
+		justify-content: center;
+		min-inline-size: 0;
+		padding-inline: clamp(1rem, 4cqi, 2.5rem);
+		animation: none;
+	}
+
+	.wpdefcs-marquee--moving .wpdefcs-marquee__item {
+		flex: 0 1 auto;
+		white-space: normal;
+	}
+
+	.wpdefcs-marquee--moving .wpdefcs-marquee__item--copy,
+	.wpdefcs-marquee--moving .wpdefcs-marquee__row[aria-hidden="true"],
+	.wpdefcs-marquee__pause,
+	.wpdefcs-marquee__pause-button {
+		display: none;
+	}
+}
+
+// The font chosen for the phrases (Fonts on the server): one of the fonts of
+// the site. A weight the font does not have is not faked by the browser.
+.wpdefcs-marquee--has-text-font .wpdefcs-marquee__item {
+	font-family: var(--wpdefcs-marquee-text-font);
+	font-synthesis: none;
+}

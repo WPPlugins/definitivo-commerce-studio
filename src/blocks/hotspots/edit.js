@@ -198,7 +198,11 @@ export default function Edit( { attributes, setAttributes, isSelected } ) {
 		selected,
 		onSelect: setSelected,
 	};
-	const canDrag = attributes.imageId > 0 && points.length > 0;
+	// The points are dragged over a photo: the one chosen, or the one that
+	// came with a pattern.
+	const canDrag =
+		( attributes.imageId > 0 || !! attributes.sampleImage ) &&
+		points.length > 0;
 
 	return (
 		<>

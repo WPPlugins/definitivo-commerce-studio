@@ -11,11 +11,15 @@ use WPDef\CommerceStudio\Design\Backdrop;
 use WPDef\CommerceStudio\Design\BlockWidth;
 use WPDef\CommerceStudio\Design\CssValue;
 use WPDef\CommerceStudio\Design\Design;
+use WPDef\CommerceStudio\Design\Picture;
 use WPDef\CommerceStudio\Design\Placeholder;
 use WPDef\CommerceStudio\Design\Scheme;
+use WPDef\CommerceStudio\Design\Spacing;
 use WPDef\CommerceStudio\EditorPreview;
+use WPDef\CommerceStudio\Fonts;
 use WPDef\CommerceStudio\Icons;
 use WPDef\CommerceStudio\ProductMarkup;
+use WPDef\CommerceStudio\SampleImage;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -131,6 +135,14 @@ final class Hotspots {
 	const MAX_SHORT_TEXT = 120;
 
 	/**
+	 * The font of an element: attribute => the element. Empty keeps the font
+	 * of the block.
+	 */
+	const FONTS = array(
+		'titleFont' => 'title',
+	);
+
+	/**
 	 * Render the block.
 	 *
 	 * @param array     $attributes Block attributes.
@@ -208,9 +220,13 @@ final class Hotspots {
 			$design[ $name ] = in_array( $value, self::ALIGN_CHOICES, true ) ? $value : $default;
 		}
 
-		$design['colorScheme']  = Scheme::get( $attributes );
-		$design['backdrop']     = Backdrop::get_variables( $attributes );
-		$design['hasBackdrop']  = Backdrop::get_image_id( $attributes ) > 0;
+		$design['fonts']       = Fonts::get( $attributes, self::FONTS );
+		$design['colorScheme'] = Scheme::get( $attributes );
+		$design['backdrop']    = Backdrop::get_variables( $attributes );
+		$design['spacing']     = Spacing::get_variables( $attributes, self::ROOT );
+		$design['hasBackdrop'] = Backdrop::get_image_id( $attributes ) > 0;
+		// The soft light of the accent at the top of the block, until it is turned off.
+		$design['showGlow']     = false !== ( $attributes['showGlow'] ?? true );
 		$design['blockWidth']   = BlockWidth::get_block_width( $attributes['blockWidth'] ?? '' );
 		$design['contentWidth'] = BlockWidth::get_content_width( $attributes['contentWidth'] ?? '' );
 		$design['blockRadius']  = BlockWidth::get_radius( $attributes['blockRadius'] ?? '' );
@@ -261,7 +277,7 @@ final class Hotspots {
 				'title'    => $title,
 				'subtitle' => self::clean_text( $point['subtitle'] ?? '', self::MAX_SHORT_TEXT ),
 				'text'     => self::clean_paragraph( $point['text'] ?? '' ),
-				'imageId'  => $image_id && wp_attachment_is_image( $image_id ) ? $image_id : 0,
+				'imageId'  => $image_id && Picture::is_image( $image_id ) ? $image_id : 0,
 				'imageAlt' => self::clean_text( $point['imageAlt'] ?? '' ),
 			);
 
@@ -302,6 +318,10 @@ final class Hotspots {
 			$classes[] = $modifier . 'has-backdrop';
 		}
 
+		if ( ! $design['showGlow'] ) {
+			$classes[] = $modifier . 'no-glow';
+		}
+
 		if ( Scheme::is_dark( $design ) ) {
 			$classes[] = $modifier . 'scheme-dark';
 		}
@@ -320,7 +340,7 @@ final class Hotspots {
 			$classes[] = $modifier . $element . '-' . $design[ $name ];
 		}
 
-		return implode( ' ', $classes );
+		return implode( ' ', array_merge( $classes, Fonts::classes( $design['fonts'], self::ROOT ) ) );
 	}
 
 	/**
@@ -385,7 +405,7 @@ final class Hotspots {
 			$variables['--wpdefcs-hotspots-content-width'] = $design['contentWidth'] . 'px';
 		}
 
-		return CssValue::declarations( $variables + $design['backdrop'] );
+		return CssValue::declarations( $variables + $design['backdrop'] + $design['spacing'] + Fonts::variables( $design['fonts'], self::ROOT ) );
 	}
 
 	/**
@@ -410,19 +430,20 @@ final class Hotspots {
 			);
 		}
 
-		$title = self::clean_text( $heading['text'] ?? '' );
+		$title = Design::is_shown( $attributes, 'showTitle' ) ? self::clean_text( $heading['text'] ?? '' ) : '';
 
 		if ( '' !== $title ) {
 			$level = absint( $heading['level'] ?? 2 );
 			$html .= sprintf(
-				'<h%1$d class="%2$s__title">%3$s</h%1$d>',
+				'<h%1$d class="%2$s__title"%4$s>%3$s</h%1$d>',
 				$level >= 1 && $level <= 6 ? $level : 2,
 				self::ROOT,
-				self::highlight( $title, self::clean_text( $heading['highlight'] ?? '' ) )
+				self::highlight( $title, self::clean_text( $heading['highlight'] ?? '' ) ),
+				Words::get_style( $title )
 			);
 		}
 
-		$description = self::clean_paragraph( $attributes['description'] ?? '' );
+		$description = Design::is_shown( $attributes, 'showDescription' ) ? self::clean_paragraph( $attributes['description'] ?? '' ) : '';
 
 		if ( '' !== $description ) {
 			$html .= sprintf( '<p class="%1$s__description">%2$s</p>', self::ROOT, $description );
@@ -467,12 +488,19 @@ final class Hotspots {
 
 		// No photo yet: the drawing that stands for it, which the points are
 		// placed over as they will be over the photo.
-		if ( ! $image_id || ! wp_attachment_is_image( $image_id ) ) {
+		if ( ! $image_id || ! Picture::is_image( $image_id ) ) {
+			// The picture that came with a pattern, while there is no other.
+			$sample = SampleImage::render( $attributes, self::ROOT . '__photo' );
+
+			if ( '' !== $sample ) {
+				return $sample;
+			}
+
 			return $has_place ? Placeholder::render( self::ROOT . '__photo' ) : '';
 		}
 
 		return wp_kses(
-			wp_get_attachment_image(
+			Picture::get_image(
 				$image_id,
 				'large',
 				false,
@@ -596,7 +624,7 @@ final class Hotspots {
 
 		$image = $point['imageId']
 			? wp_kses(
-				wp_get_attachment_image(
+				Picture::get_image(
 					$point['imageId'],
 					'large',
 					false,

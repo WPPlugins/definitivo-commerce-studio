@@ -3,7 +3,10 @@ import { __ } from '@wordpress/i18n';
 import { alignCenter, alignLeft, alignRight, Icon } from '@wordpress/icons';
 
 import BackdropPanel from '../../../editor/BackdropPanel';
+import GlowField from '../../../editor/GlowField';
+import FontField from '../../../editor/FontField';
 import SchemePanel from '../../../editor/SchemePanel';
+import SpacingPanel from '../../../editor/SpacingPanel';
 import { useDesignControls } from '../../../editor/design-controls';
 import {
 	BlockWidthField,
@@ -63,13 +66,14 @@ export default function StylePanels( { attributes, setAttributes } ) {
 	);
 
 	// The panel of an element; the corners come only for a box.
-	const element = ( title, { colors, size, radius, align } ) =>
+	const element = ( title, { colors, size, radius, align, more } ) =>
 		panel(
 			title,
 			<>
 				{ colors && colorList( colors ) }
 				{ size && fontSize( size ) }
 				{ radius && radiusField( radius ) }
+				{ more }
 				{ align && option( align, ALIGNMENT, ALIGN_OPTIONS ) }
 			</>
 		);
@@ -127,6 +131,10 @@ export default function StylePanels( { attributes, setAttributes } ) {
 				title={ __( 'General colors', 'definitivo-commerce-studio' ) }
 				initialOpen={ false }
 			>
+				<GlowField
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+				/>
 				{ colorList( [
 					[
 						'accentColor',
@@ -142,6 +150,10 @@ export default function StylePanels( { attributes, setAttributes } ) {
 					)
 				) }
 			</PanelBody>
+			<SpacingPanel
+				attributes={ attributes }
+				setAttributes={ setAttributes }
+			/>
 			<BackdropPanel
 				attributes={ attributes }
 				setAttributes={ setAttributes }
@@ -165,6 +177,13 @@ export default function StylePanels( { attributes, setAttributes } ) {
 				],
 				size: 'titleSize',
 				align: 'titleAlign',
+				more: (
+					<FontField
+						attributes={ attributes }
+						setAttributes={ setAttributes }
+						name="titleFont"
+					/>
+				),
 			} ) }
 			{ element( TEXT, {
 				colors: [ [ 'descriptionColor', COLOR ] ],

@@ -18,5 +18,5 @@ return array(
 		'wp-primitives',
 		'wp-server-side-render'
 	),
-	'version' => '4075e12a6a15a0c133c6'
+	'version' => '7ca06111b35972673333'
 );

@@ -39,7 +39,7 @@ final class Backdrop {
 	public static function get_image_id( array $attributes ): int {
 		$image_id = absint( $attributes['backgroundImageId'] ?? 0 );
 
-		return $image_id && wp_attachment_is_image( $image_id ) ? $image_id : 0;
+		return $image_id && Picture::is_image( $image_id ) ? $image_id : 0;
 	}
 
 	/**
@@ -64,7 +64,7 @@ final class Backdrop {
 			$focal[] = ( is_numeric( $value ) ? (int) round( min( 1, max( 0, (float) $value ) ) * 100 ) : 50 ) . '%';
 		}
 
-		$image = wp_get_attachment_image(
+		$image = Picture::get_image(
 			$image_id,
 			'full',
 			false,

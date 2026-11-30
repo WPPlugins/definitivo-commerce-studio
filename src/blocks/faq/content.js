@@ -1,6 +1,7 @@
 /**
  * What the FAQ block has to show, read from its attributes.
  */
+import { hasProductSource } from '../../editor/ProductSourceField';
 
 // The most questions and the most facts a block shows (Faq::MAX_ITEMS and
 // MAX_FACTS on the server).
@@ -41,6 +42,7 @@ export function hasContent( attributes ) {
 	const { label, heading, description, imageId, items, strip } = attributes;
 
 	return (
+		hasProductSource( attributes ) ||
 		has( heading?.text ) ||
 		has( description ) ||
 		imageId > 0 ||

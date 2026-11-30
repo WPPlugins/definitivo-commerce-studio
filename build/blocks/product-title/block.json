@@ -1,0 +1,117 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "wpdefcs/product-title",
+  "version": "1.1.0",
+  "title": "Product Title",
+  "category": "definitivo-commerce-studio",
+  "icon": "heading",
+  "description": "The name of a product as a title that always fits: a long name is written smaller, so no word is broken and the name keeps to its lines.",
+  "keywords": [
+    "title",
+    "name",
+    "product",
+    "heading",
+    "landing"
+  ],
+  "textdomain": "definitivo-commerce-studio",
+  "attributes": {
+    "productSource": {
+      "type": "string",
+      "enum": [
+        "manual",
+        "page"
+      ],
+      "default": "manual",
+      "wpdefcsGroup": "content"
+    },
+    "productId": {
+      "type": "integer",
+      "default": 0,
+      "wpdefcsGroup": "content"
+    },
+    "level": {
+      "type": "integer",
+      "default": 2,
+      "wpdefcsGroup": "content"
+    },
+    "isLink": {
+      "type": "boolean",
+      "default": false,
+      "wpdefcsGroup": "content"
+    },
+    "maxLines": {
+      "type": "integer",
+      "default": 3,
+      "wpdefcsGroup": "layout"
+    },
+    "titleAlign": {
+      "type": "string",
+      "enum": [
+        "start",
+        "center",
+        "end"
+      ],
+      "default": "start",
+      "wpdefcsGroup": "layout"
+    },
+    "titleUppercase": {
+      "type": "boolean",
+      "default": false,
+      "wpdefcsGroup": "layout"
+    },
+    "titleWeight": {
+      "type": "string",
+      "enum": [
+        "",
+        "400",
+        "500",
+        "600",
+        "700",
+        "800",
+        "900"
+      ],
+      "default": "",
+      "wpdefcsGroup": "layout"
+    },
+    "titleFont": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "layout"
+    },
+    "titleSize": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "layout"
+    },
+    "letterSpacing": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "layout"
+    },
+    "lineHeight": {
+      "type": "number",
+      "wpdefcsGroup": "layout"
+    },
+    "titleColor": {
+      "type": "string",
+      "default": "",
+      "wpdefcsGroup": "color"
+    }
+  },
+  "supports": {
+    "html": false,
+    "anchor": true,
+    "spacing": {
+      "margin": true,
+      "padding": false,
+      "__experimentalDefaultControls": {
+        "margin": false
+      }
+    }
+  },
+  "editorScript": "file:./index.js",
+  "editorStyle": "file:./index.css",
+  "style": "file:./style-index.css",
+  "render": "file:./render.php"
+}

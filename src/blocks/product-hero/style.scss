@@ -8,6 +8,7 @@
 @use "own";
 @use "../../styles/backdrop" as *;
 @use "../../styles/scheme" as *;
+@use "../../styles/font" as *;
 
 // Product Hero: the opening of a page for one product.
 // The block has one layout, the Launch (Split), with a sheet of its own; this
@@ -742,3 +743,5 @@
 .wpdefcs-product-hero.wpdefcs-product-hero.wpdefcs-product-hero .wp-block-button {
 	margin-block-end: 0;
 }
+
+@include block-font("wpdefcs-product-hero");

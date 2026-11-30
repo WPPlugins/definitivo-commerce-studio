@@ -22,6 +22,7 @@ use WPDef\CommerceStudio\Design\CssValue;
 use WPDef\CommerceStudio\Design\Design;
 use WPDef\CommerceStudio\Design\Scheme;
 use WPDef\CommerceStudio\EditorPreview;
+use WPDef\CommerceStudio\Fonts;
 use WPDef\CommerceStudio\ProductContext;
 use WPDef\CommerceStudio\ProductMarkup;
 use WPDef\CommerceStudio\ProductQuery;
@@ -88,11 +89,13 @@ final class ProductHero {
 	const PHONE_MAX = 599;
 
 	/**
-	 * The layouts, default first. The block has one, the Launch (Split): any
+	 * The layouts, default first: the Launch (Split), with the text beside the
+	 * product; the Spotlight, with the text in the middle and the product on a
+	 * wide stage under it; and the Immersive, with the photo behind the text. Any
 	 * other name, as the ones of the layouts that left (the Strip was the last),
 	 * is read as the default.
 	 */
-	const LAYOUTS = array( 'split' );
+	const LAYOUTS = array( 'split', 'spotlight', 'immersive' );
 
 	/**
 	 * The size of the image on its stage, in percent of the one the layout
@@ -177,6 +180,14 @@ final class ProductHero {
 	);
 
 	/**
+	 * The font of an element: attribute => the element. Empty keeps the font
+	 * of the block or, with none, the one the theme gives its titles.
+	 */
+	const FONTS = array(
+		'titleFont' => 'title',
+	);
+
+	/**
 	 * The size of the text of each element and, for the ones that are a box, the
 	 * rounding of its corners: attribute => [ CSS variable, preset type ]. Empty
 	 * is the size of the layout, which follows the width of the block.
@@ -222,7 +233,9 @@ final class ProductHero {
 	 * Registered image size drawn for each layout.
 	 */
 	const IMAGE_SIZES = array(
-		'split' => 'large',
+		'split'     => 'large',
+		'spotlight' => '1536x1536',
+		'immersive' => '2048x2048',
 	);
 
 	/**
@@ -260,14 +273,16 @@ final class ProductHero {
 	/**
 	 * The layouts that have the widths of the block and of the content (HERO-004).
 	 */
-	const WIDTH_LAYOUTS = array( 'split' );
+	const WIDTH_LAYOUTS = array( 'split', 'spotlight', 'immersive' );
 
 	/**
 	 * The width of the content each layout has while the attribute is empty
 	 * (decision 0016); 0 is no limit, which a Hero saved before keeps (GE1).
 	 */
 	const CONTENT_WIDTH_OF_LAYOUT = array(
-		'split' => 1280,
+		'split'     => 1280,
+		'spotlight' => 1280,
+		'immersive' => 1280,
 	);
 
 	/**
@@ -921,6 +936,8 @@ final class ProductHero {
 			Design::choices( $attributes, array_fill_keys( array_keys( self::ELEMENT_ALIGNS ), self::ALIGN_CHOICES ) )
 		);
 
+		$design['fonts'] = Fonts::get( $attributes, self::FONTS );
+
 		// Each switch has its own default: some start on, some off.
 		foreach ( self::SWITCHES as $name => $default ) {
 			$design[ $name ] = isset( $attributes[ $name ] ) ? (bool) $attributes[ $name ] : $default;
@@ -1248,7 +1265,7 @@ final class ProductHero {
 
 	/**
 	 * The custom properties of what an element has of its own: its colors, the
-	 * size of its text and the rounding of its corners.
+	 * size of its text, the rounding of its corners and the font of the title.
 	 *
 	 * @param array $design Normalized design attributes.
 	 * @return array<string,string> Values by custom property.
@@ -1260,7 +1277,14 @@ final class ProductHero {
 			$sizes[ $name ] = $variable;
 		}
 
-		return Design::variables( $design, self::ELEMENT_COLORS ) + Design::variables( $design, $sizes );
+		$variables = Design::variables( $design, self::ELEMENT_COLORS ) + Design::variables( $design, $sizes );
+
+		// The font chosen for the title: one of the fonts of the site.
+		if ( isset( $design['fonts']['title'] ) ) {
+			$variables['--wpdefcs-hero-own-title-font'] = 'var(--wp--preset--font-family--' . $design['fonts']['title'] . ')';
+		}
+
+		return $variables;
 	}
 
 	/**
